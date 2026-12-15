@@ -59,7 +59,7 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Milestone:** M-22
 **Estimate:** 0.5 day
 **Status:** done
-**Commit:** pending
+**Commit:** `47cb285`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 (state machine) + §10 data-model sketch (`grade_promotion_requests`)
