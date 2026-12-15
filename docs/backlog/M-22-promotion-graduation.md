@@ -96,7 +96,7 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Milestone:** M-22
 **Estimate:** 1 day
 **Status:** done
-**Commit:** pending
+**Commit:** `34667b4`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 (per-grade initiation, exclusion checkboxes) + permissions matrix
