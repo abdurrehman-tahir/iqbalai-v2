@@ -50,6 +50,12 @@ class GradeRepository:
         await self._session.refresh(grade)
         return grade
 
+    async def add_flush(self, grade: Grade) -> Grade:
+        """Persist without committing — for multi-step atomic transactions (T-253)."""
+        self._session.add(grade)
+        await self._session.flush()
+        return grade
+
     async def update(self, grade: Grade) -> Grade:
         await self._session.commit()
         await self._session.refresh(grade)

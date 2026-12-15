@@ -88,4 +88,10 @@ BEAT_SCHEDULE: dict[str, object] = {
         "task": "review.aggregate_nightly",
         "schedule": crontab(hour=18, minute=0),  # 23:00 PKT
     },
+    # M-22 promotion expiry (T-255 / ARCH §10.6): 04:30 PKT.
+    "expire-unattended-promotions": {
+        "task": "promotion.expire_unattended",
+        "schedule": crontab(hour=23, minute=30),  # 04:30 PKT
+        "options": {"queue": "default"},
+    },
 }

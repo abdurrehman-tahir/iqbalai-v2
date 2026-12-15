@@ -145,8 +145,41 @@
       "users": "Users",
       "coordinators": "Coordinators",
       "teachers": "Teachers",
+      "promotions": "Promotions",
+      "graduation": "Graduation",
       "audit_log": "Audit Log",
       "teacher_metrics": "Teacher Metrics"
+    },
+    "graduation": {
+      "title": "Graduation approvals",
+      "subtitle": "Approve per-student graduation requests from Coordinators.",
+      "error": "Failed to load graduation requests",
+      "retry": "Retry",
+      "empty_title": "No pending graduations",
+      "empty_description": "When a Coordinator requests graduation for a student, it will appear here.",
+      "student_label": "Student {id}",
+      "pending_hint": "Pending approval",
+      "approve": "Approve",
+      "generic_error": "Could not approve the graduation request."
+    },
+    "promotions": {
+      "title": "Promotion approvals",
+      "subtitle": "Review Coordinator promotion requests for your school.",
+      "error": "Failed to load promotion requests",
+      "retry": "Retry",
+      "empty_title": "No pending promotions",
+      "empty_description": "When a Coordinator submits a promotion, it will appear here.",
+      "grade_label": "Grade {gradeId}",
+      "exclusion_count": "{count} held back",
+      "approve": "Approve",
+      "reject": "Reject",
+      "generic_error": "Could not update the promotion request.",
+      "reject_modal": {
+        "title": "Reject promotion?",
+        "reason_label": "Reason",
+        "cancel": "Cancel",
+        "confirm": "Reject"
+      }
     },
     "dashboard": {
       "title": "Welcome to your school",
@@ -253,6 +286,11 @@
         "graduation_approved": "Graduation approved",
         "graduation_migrated": "Student migrated to independent (elevated)",
         "graduation_migration_failed": "Migration failed (elevated)",
+        "promotion_requested": "Promotion requested",
+        "promotion_approved": "Promotion approved",
+        "promotion_rejected": "Promotion rejected",
+        "promotion_executed": "Promotion executed",
+        "promotion_failed": "Promotion execution failed (elevated)",
         "student_mode_changed": "Student mode switched",
         "diagnostic_started": "Diagnostic started",
         "diagnostic_completed": "Diagnostic completed",
@@ -484,6 +522,13 @@
       "graduation_banner_title": "You've graduated",
       "graduation_banner_body": "Lecture mode is read-only. Self-Study stays fully available until your account moves to Independent mode.",
       "graduation_migration_date": "Independent migration scheduled: {date}",
+      "migrate_now": "Migrate to Independent now",
+      "migrate_now_confirm_title": "Migrate now?",
+      "migrate_now_confirm_body": "This moves your account to Independent mode permanently. Same email and password. You cannot return to the school tenant.",
+      "migrate_now_confirm": "Confirm migrate",
+      "migrate_now_cancel": "Cancel",
+      "migrate_now_error": "Could not migrate. Try again or wait for the scheduled migration.",
+      "migrate_now_success": "Migration complete. Sign in again to use Independent mode.",
       "exam_frameworks_link": "Exam frameworks",
       "diagnostics_link": "Take a diagnostic",
       "lecture_section_title": "Lecture",
@@ -992,8 +1037,24 @@
       "dashboard": "Dashboard",
       "subjects": "Subjects",
       "grades": "Grades",
+      "graduation": "Graduation",
       "curriculum": "Curriculum",
       "bulk_import": "Bulk Import"
+    },
+    "graduation": {
+      "title": "Graduation requests",
+      "subtitle": "Request graduation for a final-grade student (escape hatch alongside year-end promotion).",
+      "error": "Failed to load graduation requests",
+      "retry": "Retry",
+      "empty_title": "No graduation requests yet",
+      "empty_description": "Submit a request for a final-grade student to start the School Admin approval flow.",
+      "student_id_label": "Student user ID",
+      "student_id_placeholder": "Paste the student user ID",
+      "student_id_required": "Student user ID is required",
+      "create_button": "Request graduation",
+      "create_error": "Could not create the graduation request.",
+      "student_label": "Student {id}",
+      "status_label": "Status: {status}"
     },
     "dashboard": {
       "title": "Welcome, Coordinator",
@@ -1180,6 +1241,22 @@
           "capacity_error": "Teacher is at capacity.",
           "generic_error": "Assignment failed."
         }
+      },
+      "promote": {
+        "open_button": "Promote to next session",
+        "title": "Promote {grade}",
+        "instructions": "Check students who should stay in this grade for the next session (held back). Everyone else will be promoted after School Admin approval.",
+        "roster_error": "Failed to load roster",
+        "retry": "Retry",
+        "empty_title": "No students enrolled",
+        "empty_description": "Enroll students before starting a promotion.",
+        "cancel": "Cancel",
+        "submit": "Submit for approval",
+        "submitting": "Submitting…",
+        "success": "Promotion request submitted. Waiting for School Admin approval.",
+        "done": "Done",
+        "conflict_error": "A promotion request is already pending for this grade.",
+        "generic_error": "Could not submit the promotion request."
       }
     },
     "sessions": {

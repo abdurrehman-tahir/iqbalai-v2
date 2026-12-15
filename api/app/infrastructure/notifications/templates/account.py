@@ -477,6 +477,151 @@ ACCOUNT_TEMPLATES: dict[str, dict[str, dict[str, dict[str, str]]]] = {
             },
         }
     },
+    "account.promotion_pending_approval": {
+        "default": {
+            "en": {
+                "subject": "Promotion request awaiting approval",
+                "title": "Promotion pending approval",
+                "body": "A Coordinator submitted a grade promotion request ({request_id}) that needs your approval.",
+            },
+            "ur": {
+                "subject": "پروموشن منظوری درکار",
+                "title": "پروموشن منظوری باقی",
+                "body": "کوآرڈینیٹر نے پروموشن درخواست ({request_id}) بھیجی ہے — منظوری درکار ہے۔",
+            },
+            "sd": {
+                "subject": "پروموشن منظوري گهربل",
+                "title": "پروموشن منظوري باقي",
+                "body": "ڪوآرڊينيٽر پروموشن درخواست ({request_id}) موڪلي — منظوري گهربل آهي۔",
+            },
+            "ps": {
+                "subject": "د ترفیع تصویب اړین دی",
+                "title": "د ترفیع تصویب پاتې دی",
+                "body": "همغږي کوونکي د ترفیع غوښتنه ({request_id}) واستوله — تصویب ته اړتیا لري۔",
+            },
+        }
+    },
+    "account.promotion_approved": {
+        "default": {
+            "en": {
+                "subject": "Promotion approved",
+                "title": "Promotion approved",
+                "body": "Your promotion request ({request_id}) was approved and is executing.",
+            },
+            "ur": {
+                "subject": "پروموشن منظور",
+                "title": "پروموشن منظور",
+                "body": "آپ کی پروموشن درخواست ({request_id}) منظور ہو گئی۔",
+            },
+            "sd": {
+                "subject": "پروموشن منظور",
+                "title": "پروموشن منظور",
+                "body": "توهان جي پروموشن درخواست ({request_id}) منظور ٿي۔",
+            },
+            "ps": {
+                "subject": "ترفیع تصویب شوه",
+                "title": "ترفیع تصویب شوه",
+                "body": "ستاسو د ترفیع غوښتنه ({request_id}) تصویب شوه۔",
+            },
+        }
+    },
+    "account.promotion_rejected": {
+        "default": {
+            "en": {
+                "subject": "Promotion rejected",
+                "title": "Promotion rejected",
+                "body": "Your promotion request ({request_id}) was rejected: {reason}",
+            },
+            "ur": {
+                "subject": "پروموشن مسترد",
+                "title": "پروموشن مسترد",
+                "body": "آپ کی پروموشن درخواست ({request_id}) مسترد: {reason}",
+            },
+            "sd": {
+                "subject": "پروموشن مسترد",
+                "title": "پروموشن مسترد",
+                "body": "توهان جي پروموشن درخواست ({request_id}) مسترد: {reason}",
+            },
+            "ps": {
+                "subject": "ترفیع رد شوه",
+                "title": "ترفیع رد شوه",
+                "body": "ستاسو د ترفیع غوښتنه ({request_id}) رد شوه: {reason}",
+            },
+        }
+    },
+    "account.promotion_execution_failed": {
+        "default": {
+            "en": {
+                "subject": "Promotion execution failed",
+                "title": "Promotion execution failed",
+                "body": "Promotion request {request_id} failed after retries: {reason}",
+            },
+            "ur": {
+                "subject": "پروموشن عمل ناکام",
+                "title": "پروموشن عمل ناکام",
+                "body": "پروموشن درخواست {request_id} ناکام: {reason}",
+            },
+            "sd": {
+                "subject": "پروموشن عمل ناڪام",
+                "title": "پروموشن عمل ناڪام",
+                "body": "پروموشن درخواست {request_id} ناڪام: {reason}",
+            },
+            "ps": {
+                "subject": "د ترفیع اجرا ناکام",
+                "title": "د ترفیع اجرا ناکام",
+                "body": "د ترفیع غوښتنه {request_id} ناکامه: {reason}",
+            },
+        }
+    },
+    # T-255 reminder — polished with T-257 account keys.
+    "account.promotion_approval_reminder": {
+        "default": {
+            "en": {
+                "subject": "Promotion request awaiting approval",
+                "title": "Promotion approval reminder",
+                "body": "A grade promotion request ({request_id}) has been pending for 30 days and still needs approval.",  # noqa: E501
+            },
+            "ur": {
+                "subject": "پروموشن منظوری باقی",
+                "title": "پروموشن یاد دہانی",
+                "body": "پروموشن درخواست ({request_id}) 30 دن سے منظوری کی منتظر ہے۔",
+            },
+            "sd": {
+                "subject": "پروموشن منظوري باقي",
+                "title": "پروموشن يادگيري",
+                "body": "پروموشن درخواست ({request_id}) 30 ڏينهن کان منظوري جي منتظر آهي۔",
+            },
+            "ps": {
+                "subject": "د ترفیع تصویب پاتې دی",
+                "title": "د ترفیع یادونه",
+                "body": "د ترفیع غوښتنه ({request_id}) د 30 ورځو راهیسې تصویب ته اړتیا لري۔",
+            },
+        }
+    },
+    "account.promotion_expired": {
+        "default": {
+            "en": {
+                "subject": "Promotion request expired",
+                "title": "Promotion request expired",
+                "body": "Your promotion request ({request_id}) expired after 60 days without approval. You can re-initiate it.",  # noqa: E501
+            },
+            "ur": {
+                "subject": "پروموشن درخواست ختم",
+                "title": "پروموشن درخواست ختم",
+                "body": "آپ کی پروموشن درخواست ({request_id}) 60 دن بعد ختم ہو گئی۔ دوبارہ شروع کر سکتے ہیں۔",  # noqa: E501
+            },
+            "sd": {
+                "subject": "پروموشن درخواست ختم",
+                "title": "پروموشن درخواست ختم",
+                "body": "توهان جي پروموشن درخواست ({request_id}) 60 ڏينهن کان پوءِ ختم ٿي۔ ٻيهر شروع ڪري سگهو ٿا۔",  # noqa: E501
+            },
+            "ps": {
+                "subject": "د ترفیع غوښتنه پای ته ورسېده",
+                "title": "د ترفیع غوښتنه پای ته ورسېده",
+                "body": "ستاسو د ترفیع غوښتنه ({request_id}) د 60 ورځو وروسته پای ته ورسېده۔ بیا پیل کولی شئ۔",  # noqa: E501
+            },
+        }
+    },
 }
 
 TEMPLATE_CHANNELS: dict[str, frozenset[str]] = {
@@ -499,6 +644,12 @@ TEMPLATE_CHANNELS: dict[str, frozenset[str]] = {
     "account.migration_reminder_30": frozenset({"email", "in_app"}),
     "account.migration_reminder_7": frozenset({"email", "in_app"}),
     "account.migration_complete": frozenset({"email", "in_app"}),
+    "account.promotion_pending_approval": frozenset({"in_app"}),
+    "account.promotion_approved": frozenset({"in_app"}),
+    "account.promotion_rejected": frozenset({"in_app"}),
+    "account.promotion_approval_reminder": frozenset({"in_app"}),
+    "account.promotion_expired": frozenset({"in_app"}),
+    "account.promotion_execution_failed": frozenset({"in_app"}),
 }
 
 

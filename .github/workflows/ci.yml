@@ -466,6 +466,9 @@ jobs:
           (cd api && DB_URL=postgresql+asyncpg://iqbalai:ci-only-not-a-real-secret@localhost:5432/iqbalai \
             uv run alembic upgrade heads)
           docker compose up -d api --wait
+          # M-22 T-259: promotion approve enqueues Celery execute — worker must be
+          # up for @journey @real to observe executed + promoted_from_grade_id.
+          docker compose --profile workers up -d celery-worker --wait
           # Fail fast if the OIDC blueprint did not apply (otherwise @auth @real
           # burns ~26m timing out on input[name=uidField] against a 404 authorize).
           # Fresh Authentik boots apply blueprints concurrently; the signing cert

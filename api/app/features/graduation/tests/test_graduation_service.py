@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -191,3 +192,114 @@ def test_build_graduation_status_for_graduated_student() -> None:
     status = svc.build_student_graduation_status(profile=profile, migration_log=log)
     assert status.school_read_only is True
     assert status.lecture_read_only is True
+
+
+@pytest.mark.asyncio
+async def test_migrate_now_rejects_non_graduated(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.exceptions import PreconditionFailedError
+
+    _FakeUserRepo.store = {STUDENT.id: STUDENT}
+    _FakeProfileRepo.store = {
+        STUDENT.id: StudentProfile(
+            user_id=STUDENT.id,
+            display_name="Student One",
+            language_preference="en",
+            is_graduated=False,
+        )
+    }
+    monkeypatch.setattr("app.features.graduation.service.UserRepository", _FakeUserRepo)
+    monkeypatch.setattr(
+        "app.features.graduation.service.StudentProfileRepository", _FakeProfileRepo
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.GraduationMigrationLogRepository",
+        lambda _s: SimpleNamespace(get_by_student=AsyncMock(return_value=None)),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.StudentEnrollmentRepository", _FakeEnrollmentRepo
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.GraduationRequestRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.ParentChildLinkRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.IndependentUserRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.IndependentStudentProfileRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.ExamSyllabiRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr("app.features.graduation.service.get_authentik_client", lambda: MagicMock())
+
+    svc = GraduationService(AsyncMock())
+    with pytest.raises(PreconditionFailedError):
+        await svc.migrate_now({"sub": STUDENT.authentik_id})
+
+
+@pytest.mark.asyncio
+async def test_migrate_now_calls_migrate_student(monkeypatch: pytest.MonkeyPatch) -> None:
+    _FakeUserRepo.store = {STUDENT.id: STUDENT}
+    profile = StudentProfile(
+        user_id=STUDENT.id,
+        display_name="Student One",
+        language_preference="en",
+        is_graduated=True,
+        graduated_at=datetime.now(timezone.utc),
+    )
+    _FakeProfileRepo.store = {STUDENT.id: profile}
+    log = GraduationMigrationLog(
+        student_user_id=STUDENT.id,
+        graduated_at=profile.graduated_at or datetime.now(timezone.utc),
+        migration_scheduled_at=datetime.now(timezone.utc) + timedelta(days=180),
+        migration_status=GraduationMigrationStatus.PENDING,
+    )
+
+    monkeypatch.setattr("app.features.graduation.service.UserRepository", _FakeUserRepo)
+    monkeypatch.setattr(
+        "app.features.graduation.service.StudentProfileRepository", _FakeProfileRepo
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.GraduationMigrationLogRepository",
+        lambda _s: SimpleNamespace(get_by_student=AsyncMock(return_value=log)),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.StudentEnrollmentRepository", _FakeEnrollmentRepo
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.GraduationRequestRepository",
+        lambda _s: SimpleNamespace(get_pending_for_student=AsyncMock(return_value=None)),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.ParentChildLinkRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.IndependentUserRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.IndependentStudentProfileRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr(
+        "app.features.graduation.service.ExamSyllabiRepository",
+        lambda _s: SimpleNamespace(),
+    )
+    monkeypatch.setattr("app.features.graduation.service.get_authentik_client", lambda: MagicMock())
+
+    migrate = AsyncMock(return_value=True)
+    monkeypatch.setattr(GraduationService, "_migrate_student", migrate)
+
+    svc = GraduationService(AsyncMock())
+    status = await svc.migrate_now({"sub": STUDENT.authentik_id})
+    migrate.assert_awaited_once_with(log)
+    assert status.is_graduated is True

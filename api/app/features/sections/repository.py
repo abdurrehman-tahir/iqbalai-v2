@@ -50,6 +50,12 @@ class SectionRepository:
         await self._session.refresh(section)
         return section
 
+    async def add_flush(self, section: Section) -> Section:
+        """Persist without committing — for multi-step atomic transactions (T-253)."""
+        self._session.add(section)
+        await self._session.flush()
+        return section
+
     async def update(self, section: Section) -> Section:
         await self._session.commit()
         await self._session.refresh(section)

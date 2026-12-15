@@ -7,10 +7,12 @@ from typing import Any
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dependencies import get_current_user, get_db, require_role
+from app.core.dependencies import get_current_user, get_db, require_role, require_school_tenant
 from app.core.responses import SuccessEnvelope, success
 from app.features.graduation.schemas import GraduationRequestCreate, GraduationRequestRead
 from app.features.graduation.service import GraduationService
+
+_SCHOOL_ONLY = [require_school_tenant()]
 
 router = APIRouter(prefix="/graduation", tags=["graduation"])
 
@@ -20,7 +22,7 @@ router = APIRouter(prefix="/graduation", tags=["graduation"])
     response_model=SuccessEnvelope[list[GraduationRequestRead]],
     operation_id="list_graduation_requests",
     summary="List graduation requests for the caller's school",
-    dependencies=[require_role("coordinator")],
+    dependencies=[*_SCHOOL_ONLY, require_role("coordinator")],
 )
 async def list_graduation_requests(
     claims: dict[str, object] = Depends(get_current_user),
@@ -37,7 +39,7 @@ async def list_graduation_requests(
     operation_id="create_graduation_request",
     status_code=201,
     summary="Request graduation for a final-grade student",
-    dependencies=[require_role("coordinator")],
+    dependencies=[*_SCHOOL_ONLY, require_role("coordinator")],
 )
 async def create_graduation_request(
     payload: GraduationRequestCreate,
