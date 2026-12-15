@@ -283,7 +283,7 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Milestone:** M-22
 **Estimate:** 1 day
 **Status:** done
-**Commit:** pending
+**Commit:** `a3e8490`
 
 ### Spec source
 - `flow-4-student-onboarding.md` §3.9 (student communication; early migrate recommendation / acceptance)
