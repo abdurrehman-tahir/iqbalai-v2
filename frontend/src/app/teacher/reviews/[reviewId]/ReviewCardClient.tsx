@@ -160,7 +160,7 @@ export function ReviewCardClient({ reviewId }: { reviewId: string }) {
 
   if (!mounted || isLoading) {
     return (
-      <main className="mx-auto w-full max-w-6xl space-y-4 px-4 py-8" data-testid="review-loading">
+      <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-8" data-testid="review-loading">
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="h-24 w-full" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -168,19 +168,19 @@ export function ReviewCardClient({ reviewId }: { reviewId: string }) {
           <Skeleton className="h-48 w-full" />
           <Skeleton className="h-48 w-full" />
         </div>
-      </main>
+      </div>
     );
   }
 
   if (isError || !review) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-4 py-8">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8">
         <ErrorState
           description={t("card.error")}
           onRetry={() => void refetch()}
           retryLabel={t("card.retry")}
         />
-      </main>
+      </div>
     );
   }
 
@@ -191,7 +191,7 @@ export function ReviewCardClient({ reviewId }: { reviewId: string }) {
   const openDrillDown = (c: ReviewClusterView) => setOpenRef(c.cluster_ref);
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8" data-testid="review-card">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8" data-testid="review-card">
       <Link
         href="/teacher/reviews"
         className="inline-flex min-h-11 items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
@@ -259,6 +259,6 @@ export function ReviewCardClient({ reviewId }: { reviewId: string }) {
           onClose={() => setOpenRef(null)}
         />
       )}
-    </main>
+    </div>
   );
 }

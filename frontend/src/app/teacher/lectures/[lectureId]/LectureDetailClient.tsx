@@ -40,7 +40,7 @@ export function LectureDetailClient({
   ];
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8" data-testid="lecture-detail">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8" data-testid="lecture-detail">
       <Link
         href="/teacher/reviews"
         className="inline-flex min-h-11 items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
@@ -107,6 +107,6 @@ export function LectureDetailClient({
           <ReviewsList lectureId={lectureId} />
         )}
       </div>
-    </main>
+    </div>
   );
 }
