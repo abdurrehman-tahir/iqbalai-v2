@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dependencies import get_current_user, get_db, require_role
+from app.core.dependencies import get_current_user, get_db, require_role, require_school_tenant
 from app.core.responses import SuccessEnvelope, success
 from app.features.promotions.models import GradePromotionRequestStatus
 from app.features.promotions.schemas import (
@@ -18,6 +18,9 @@ from app.features.promotions.schemas import (
 )
 from app.features.promotions.service import PromotionService
 
+# School-tenant only — independent → 404 (T-258 / ARCH §3.13).
+_SCHOOL_ONLY = [require_school_tenant()]
+
 grade_router = APIRouter(prefix="/grades/{grade_id}", tags=["promotions"])
 request_router = APIRouter(prefix="/promotion-requests", tags=["promotions"])
 
@@ -27,7 +30,7 @@ request_router = APIRouter(prefix="/promotion-requests", tags=["promotions"])
     response_model=SuccessEnvelope[list[PromotionRosterStudentRead]],
     operation_id="list_promotion_roster",
     summary="List active grade roster for promotion exclusion checkboxes",
-    dependencies=[require_role("coordinator")],
+    dependencies=[*_SCHOOL_ONLY, require_role("coordinator")],
 )
 async def list_promotion_roster(
     grade_id: str,
@@ -45,7 +48,7 @@ async def list_promotion_roster(
     operation_id="create_promotion_request",
     status_code=201,
     summary="Initiate a grade promotion request with exclusion list",
-    dependencies=[require_role("coordinator")],
+    dependencies=[*_SCHOOL_ONLY, require_role("coordinator")],
 )
 async def create_promotion_request(
     grade_id: str,
@@ -68,7 +71,7 @@ async def create_promotion_request(
     response_model=SuccessEnvelope[list[GradePromotionRequestRead]],
     operation_id="list_promotion_requests",
     summary="List promotion requests for the caller's school (School Admin+)",
-    dependencies=[require_role("school_admin")],
+    dependencies=[*_SCHOOL_ONLY, require_role("school_admin")],
 )
 async def list_promotion_requests(
     status: GradePromotionRequestStatus | None = GradePromotionRequestStatus.PENDING_APPROVAL,
@@ -85,7 +88,7 @@ async def list_promotion_requests(
     response_model=SuccessEnvelope[GradePromotionRequestRead],
     operation_id="get_promotion_request",
     summary="View a promotion request (scoped coordinator+)",
-    dependencies=[require_role("coordinator")],
+    dependencies=[*_SCHOOL_ONLY, require_role("coordinator")],
 )
 async def get_promotion_request(
     request_id: str,
@@ -102,7 +105,7 @@ async def get_promotion_request(
     response_model=SuccessEnvelope[GradePromotionRequestRead],
     operation_id="approve_promotion_request",
     summary="Approve a pending promotion request",
-    dependencies=[require_role("school_admin")],
+    dependencies=[*_SCHOOL_ONLY, require_role("school_admin")],
 )
 async def approve_promotion_request(
     request_id: str,
@@ -119,7 +122,7 @@ async def approve_promotion_request(
     response_model=SuccessEnvelope[GradePromotionRequestRead],
     operation_id="reject_promotion_request",
     summary="Reject a pending promotion request",
-    dependencies=[require_role("school_admin")],
+    dependencies=[*_SCHOOL_ONLY, require_role("school_admin")],
 )
 async def reject_promotion_request(
     request_id: str,
