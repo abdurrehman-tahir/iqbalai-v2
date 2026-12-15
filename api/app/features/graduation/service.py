@@ -248,30 +248,9 @@ class GraduationService:
         if student is None:
             raise NotFoundError("Student not found")
 
-        profile = await self._profiles.get_by_user_id(student.id)
-        if profile is None:
-            raise PreconditionFailedError("Student profile not found")
-
-        enrollment = await self._active_enrollment(student.id)
-        if enrollment is None:
-            raise PreconditionFailedError("Student enrollment not found")
-
-        profile.is_graduated = True
-        profile.graduated_at = now
-        await self._profiles.update(profile)
-
-        enrollment.status = StudentEnrollmentStatus.GRADUATED
-        await self._enrollments.update(enrollment)
-
-        settings = get_settings()
-        migration_log = GraduationMigrationLog(
-            student_user_id=student.id,
-            graduated_at=now,
-            migration_scheduled_at=now + timedelta(days=settings.GRADUATION_GRACE_DAYS),
-            migration_status=GraduationMigrationStatus.PENDING,
+        migration_log = await self.apply_school_read_only_graduation(
+            student.id, commit=True, notify=True
         )
-        await self._migration_logs.create(migration_log)
-        await self._session.commit()
 
         await audit(
             session=self._session,
@@ -286,11 +265,72 @@ class GraduationService:
                 "migration_scheduled_at": migration_log.migration_scheduled_at.isoformat(),
             },
         )
+        return GraduationRequestRead.model_validate(request)
 
+    async def apply_school_read_only_graduation(
+        self,
+        student_user_id: str,
+        *,
+        commit: bool = True,
+        notify: bool = True,
+    ) -> GraduationMigrationLog:
+        """Mark a student GRADUATED / school-read-only and schedule migration (T-085/T-254).
+
+        When ``commit=False``, only flushes — callers (promotion execute) own the
+        surrounding transaction. Idempotent if already graduated with a migration log.
+        """
+        student = await self._users.get_by_id(student_user_id)
+        if student is None:
+            raise NotFoundError("Student not found")
+
+        profile = await self._profiles.get_by_user_id(student.id)
+        if profile is None:
+            raise PreconditionFailedError("Student profile not found")
+
+        existing_log = await self._migration_logs.get_by_student(student.id)
+        if profile.is_graduated and existing_log is not None:
+            return existing_log
+
+        enrollment = await self._active_enrollment(student.id)
+        if enrollment is None:
+            raise PreconditionFailedError("Student enrollment not found")
+
+        now = datetime.now(timezone.utc)
+        profile.is_graduated = True
+        profile.graduated_at = now
+        await self._profiles.update_flush(profile)
+
+        enrollment.status = StudentEnrollmentStatus.GRADUATED
+        await self._enrollments.update(enrollment)
+
+        settings = get_settings()
+        migration_log = GraduationMigrationLog(
+            student_user_id=student.id,
+            graduated_at=now,
+            migration_scheduled_at=now + timedelta(days=settings.GRADUATION_GRACE_DAYS),
+            migration_status=GraduationMigrationStatus.PENDING,
+        )
+        await self._migration_logs.create(migration_log)
+
+        if commit:
+            await self._session.commit()
+
+        if notify:
+            await self.notify_graduated_student(student.id)
+        logger.info("student_graduated", student_user_id=student.id)
+        return migration_log
+
+    async def notify_graduated_student(self, student_user_id: str) -> None:
+        """Emit graduated notification + NATS event (safe to call after commit)."""
+        student = await self._users.get_by_id(student_user_id)
+        if student is None:
+            return
+        profile = await self._profiles.get_by_user_id(student.id)
+        locale = profile.language_preference if profile is not None else "en"
         await notify_account_event(
             session=self._session,
             template_key="account.graduated",
-            locale=profile.language_preference,
+            locale=locale,
             recipient_user_id=student.authentik_id,
             recipient_email=student.email,
             school_id=student.school_id,
@@ -300,8 +340,6 @@ class GraduationService:
             event_type="student.graduated",
             payload={"student_user_id": student.id, "school_id": student.school_id},
         )
-        logger.info("student_graduated", student_user_id=student.id)
-        return GraduationRequestRead.model_validate(request)
 
     async def list_graduation_requests(
         self, claims: dict[str, object]

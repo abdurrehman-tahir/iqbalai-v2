@@ -33,6 +33,11 @@ class StudentProfileRepository:
         await self._session.refresh(profile)
         return profile
 
+    async def update_flush(self, profile: StudentProfile) -> StudentProfile:
+        """Persist without committing — for multi-step atomic transactions (T-254)."""
+        await self._session.flush()
+        return profile
+
     async def list_with_exam_dates(self) -> list[StudentProfile]:
         result = await self._session.execute(
             select(StudentProfile).where(

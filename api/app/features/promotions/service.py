@@ -296,17 +296,30 @@ class PromotionService:
         if initiating is None:
             raise NotFoundError("Initiating grade not found")
 
-        settings = get_settings()
-        if initiating.level_ordinal >= settings.FINAL_GRADE_LEVEL_ORDINAL:
-            # T-254 wires graduation cascade; do not invent a Grade 13.
-            raise PreconditionFailedError(
-                "Final-grade promotion requires graduation cascade (T-254)"
-            )
-
         request.status = GradePromotionRequestStatus.EXECUTING
         request.retry_count = int(request.retry_count or 0) + 1
         await self._requests.update(request)
 
+        settings = get_settings()
+        if initiating.level_ordinal >= settings.FINAL_GRADE_LEVEL_ORDINAL:
+            return await self._execute_final_grade_cascade(
+                request=request,
+                initiating=initiating,
+                school_id=school_id,
+            )
+        return await self._execute_non_final(
+            request=request,
+            initiating=initiating,
+            school_id=school_id,
+        )
+
+    async def _execute_non_final(
+        self,
+        *,
+        request: GradePromotionRequest,
+        initiating: Grade,
+        school_id: str,
+    ) -> dict[str, object]:
         target_session = next_academic_session(initiating.academic_session)
         target_ordinal = initiating.level_ordinal + 1
         target_name = next_grade_name(initiating.name, target_ordinal)
@@ -395,6 +408,102 @@ class PromotionService:
             "held_back_count": held_back_count,
             "skipped_deactivated": skipped_deactivated,
             "target_grade_id": target_grade.id,
+            "graduated_count": 0,
+            "idempotent": False,
+        }
+
+    async def _execute_final_grade_cascade(
+        self,
+        *,
+        request: GradePromotionRequest,
+        initiating: Grade,
+        school_id: str,
+    ) -> dict[str, object]:
+        """Final grade: eligible → GraduationService; held-back → new-session same grade."""
+        from app.features.graduation.service import GraduationService
+
+        target_session = next_academic_session(initiating.academic_session)
+        held_back_grade = await self._ensure_grade(
+            school_id=school_id,
+            name=initiating.name,
+            academic_session=target_session,
+            level_ordinal=initiating.level_ordinal,
+            promoted_from_grade_id=None,
+        )
+        held_back_section = await self._ensure_default_section(held_back_grade.id)
+
+        exclusion = set(request.exclusion_list or [])
+        enrollments = await self._enrollments.list_active_for_grade(
+            initiating.id, initiating.academic_session
+        )
+
+        now = datetime.now(timezone.utc)
+        graduation = GraduationService(self._session)
+        graduated_ids: list[str] = []
+        held_back_count = 0
+        skipped_deactivated = 0
+
+        for enrollment in enrollments:
+            student = await self._users.get_by_id(enrollment.student_user_id)
+            if student is None:
+                continue
+            if student.status == UserAccountStatus.DEACTIVATED:
+                skipped_deactivated += 1
+                continue
+
+            if enrollment.student_user_id in exclusion:
+                existing = await self._enrollments.get_active_by_student_session(
+                    enrollment.student_user_id, target_session
+                )
+                if existing is None:
+                    await self._enrollments.add_flush(
+                        StudentEnrollment(
+                            school_id=school_id,
+                            student_user_id=enrollment.student_user_id,
+                            grade_id=held_back_grade.id,
+                            section_id=held_back_section.id,
+                            academic_session=target_session,
+                            status=StudentEnrollmentStatus.ACTIVE,
+                            enrolled_at=now,
+                        )
+                    )
+                    held_back_count += 1
+                continue
+
+            await graduation.apply_school_read_only_graduation(
+                enrollment.student_user_id,
+                commit=False,
+                notify=False,
+            )
+            graduated_ids.append(enrollment.student_user_id)
+
+        graduated_count = len(graduated_ids)
+        # Cohort marker: no next-grade target; count encoded for ops/debug.
+        request.target_grade_id = None
+        request.status = GradePromotionRequestStatus.EXECUTED
+        request.executed_at = now
+        request.failure_reason = f"graduation_cohort:{graduated_count}"
+        await self._requests.update(request)
+        await self._session.commit()
+
+        # Post-commit notifies (best-effort; graduation state already durable).
+        for student_id in graduated_ids:
+            await graduation.notify_graduated_student(student_id)
+
+        logger.info(
+            "promotion_executed_graduation_cascade",
+            request_id=request.id,
+            graduated_count=graduated_count,
+            held_back_count=held_back_count,
+            skipped_deactivated=skipped_deactivated,
+        )
+        return {
+            "status": request.status.value,
+            "promoted_count": 0,
+            "held_back_count": held_back_count,
+            "skipped_deactivated": skipped_deactivated,
+            "graduated_count": graduated_count,
+            "target_grade_id": None,
             "idempotent": False,
         }
 
