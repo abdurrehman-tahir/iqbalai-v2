@@ -174,7 +174,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** `45d82a2`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 (atomic transaction, held-back rules) + §5.5 edge cases
