@@ -149,7 +149,38 @@ class PromotionService:
         await self._requests.create(request)
         await self._session.commit()
 
-        # NATS promotion.requested wired in T-257 — stub log for now.
+        from app.infrastructure.audit.log import audit
+        from app.infrastructure.events.promotion import publish_promotion_event
+        from app.infrastructure.notifications.account import notify_account_event
+
+        await audit(
+            session=self._session,
+            action="promotion.requested",
+            actor_id=actor_id,
+            actor_role=actor.role.value,
+            target_type="grade_promotion_request",
+            target_id=request.id,
+            school_id=school_id,
+            metadata={"grade_id": grade.id, "exclusion_count": len(exclusion)},
+        )
+        for admin in await self._users.list_by_school_and_role(school_id, UserRole.SCHOOL_ADMIN):
+            if admin.status != UserAccountStatus.ACTIVE:
+                continue
+            await notify_account_event(
+                session=self._session,
+                template_key="account.promotion_pending_approval",
+                recipient_user_id=admin.authentik_id,
+                school_id=school_id,
+                params={"request_id": request.id},
+            )
+        await publish_promotion_event(
+            event_type="promotion.requested",
+            payload={
+                "request_id": request.id,
+                "school_id": school_id,
+                "grade_id": grade.id,
+            },
+        )
         logger.info(
             "promotion_requested",
             request_id=request.id,
@@ -236,6 +267,32 @@ class PromotionService:
         await self._session.commit()
 
         from app.features.promotions.tasks import execute_promotion
+        from app.infrastructure.audit.log import audit
+        from app.infrastructure.events.promotion import publish_promotion_event
+        from app.infrastructure.notifications.account import notify_account_event
+
+        await audit(
+            session=self._session,
+            action="promotion.approved",
+            actor_id=actor_id,
+            actor_role=actor.role.value,
+            target_type="grade_promotion_request",
+            target_id=request.id,
+            school_id=request.school_id,
+        )
+        initiator = await self._users.get_by_id(request.initiated_by_user_id)
+        if initiator is not None:
+            await notify_account_event(
+                session=self._session,
+                template_key="account.promotion_approved",
+                recipient_user_id=initiator.authentik_id,
+                school_id=request.school_id,
+                params={"request_id": request.id},
+            )
+        await publish_promotion_event(
+            event_type="promotion.approved",
+            payload={"request_id": request.id, "school_id": request.school_id},
+        )
 
         execute_promotion.delay(
             school_id=request.school_id,
@@ -267,6 +324,29 @@ class PromotionService:
         request.rejection_reason = payload.reason
         await self._requests.update(request)
         await self._session.commit()
+
+        from app.infrastructure.audit.log import audit
+        from app.infrastructure.notifications.account import notify_account_event
+
+        await audit(
+            session=self._session,
+            action="promotion.rejected",
+            actor_id=actor_id,
+            actor_role=actor.role.value,
+            target_type="grade_promotion_request",
+            target_id=request.id,
+            school_id=request.school_id,
+            metadata={"reason": payload.reason[:200]},
+        )
+        initiator = await self._users.get_by_id(request.initiated_by_user_id)
+        if initiator is not None:
+            await notify_account_event(
+                session=self._session,
+                template_key="account.promotion_rejected",
+                recipient_user_id=initiator.authentik_id,
+                school_id=request.school_id,
+                params={"request_id": request.id, "reason": payload.reason[:200]},
+            )
         logger.info("promotion_rejected", request_id=request.id)
         return GradePromotionRequestRead.model_validate(request)
 
@@ -396,7 +476,14 @@ class PromotionService:
         await self._requests.update(request)
         await self._session.commit()
 
-        # NATS promotion.executed + student/parent notifs land in T-257.
+        await self._emit_executed_side_effects(
+            request=request,
+            exclusion=exclusion,
+            enrollments=enrollments,
+            target_grade_id=target_grade.id,
+            promoted_count=promoted_count,
+            held_back_count=held_back_count,
+        )
         logger.info(
             "promotion_executed",
             request_id=request.id,
@@ -492,6 +579,16 @@ class PromotionService:
         # Post-commit notifies (best-effort; graduation state already durable).
         for student_id in graduated_ids:
             await graduation.notify_graduated_student(student_id)
+
+        await self._emit_executed_side_effects(
+            request=request,
+            exclusion=exclusion,
+            enrollments=enrollments,
+            target_grade_id=None,
+            promoted_count=0,
+            held_back_count=held_back_count,
+            skip_student_lecture_notifs=True,
+        )
 
         logger.info(
             "promotion_executed_graduation_cascade",
@@ -598,20 +695,43 @@ class PromotionService:
         await self._requests.update(request)
         await self._session.commit()
 
+        from app.infrastructure.audit.log import audit
+        from app.infrastructure.events.promotion import publish_promotion_event
+        from app.infrastructure.notifications.account import notify_account_event
         from app.infrastructure.notifications.system import notify_all_platform_admins
 
+        await audit(
+            session=self._session,
+            action="promotion.failed",
+            actor_id="system",
+            actor_role="system",
+            target_type="grade_promotion_request",
+            target_id=request.id,
+            school_id=school_id,
+            metadata={"flagged": True, "reason": reason[:200]},
+        )
         await notify_all_platform_admins(
             self._session,
             template_key="system.promotion_execution_failed",
-            metadata={
-                "request_id": request.id,
-                "school_id": school_id,
-            },
+            metadata={"request_id": request.id, "school_id": school_id},
             params={
                 "request_id": request.id,
                 "school_id": school_id,
                 "reason": reason[:200],
             },
+        )
+        initiator = await self._users.get_by_id(request.initiated_by_user_id)
+        if initiator is not None:
+            await notify_account_event(
+                session=self._session,
+                template_key="account.promotion_execution_failed",
+                recipient_user_id=initiator.authentik_id,
+                school_id=school_id,
+                params={"request_id": request.id, "reason": reason[:200]},
+            )
+        await publish_promotion_event(
+            event_type="promotion.failed",
+            payload={"request_id": request.id, "school_id": school_id},
         )
         await self._session.commit()
         logger.error(
@@ -620,6 +740,58 @@ class PromotionService:
             school_id=school_id,
             reason=reason,
         )
+
+    async def _emit_executed_side_effects(
+        self,
+        *,
+        request: GradePromotionRequest,
+        exclusion: set[str],
+        enrollments: list[StudentEnrollment],
+        target_grade_id: str | None,
+        promoted_count: int,
+        held_back_count: int,
+        skip_student_lecture_notifs: bool = False,
+    ) -> None:
+        from app.infrastructure.audit.log import audit
+        from app.infrastructure.events.promotion import publish_promotion_event
+        from app.infrastructure.notifications.lectures import notify_lecture_event
+
+        await audit(
+            session=self._session,
+            action="promotion.executed",
+            actor_id="system",
+            actor_role="system",
+            target_type="grade_promotion_request",
+            target_id=request.id,
+            school_id=request.school_id,
+            metadata={
+                "promoted_count": promoted_count,
+                "held_back_count": held_back_count,
+                "target_grade_id": target_grade_id,
+            },
+        )
+        await publish_promotion_event(
+            event_type="promotion.executed",
+            payload={
+                "request_id": request.id,
+                "school_id": request.school_id,
+                "promoted_count": promoted_count,
+                "held_back_count": held_back_count,
+            },
+        )
+        if skip_student_lecture_notifs:
+            return
+        for enrollment in enrollments:
+            student = await self._users.get_by_id(enrollment.student_user_id)
+            if student is None or student.status == UserAccountStatus.DEACTIVATED:
+                continue
+            held = enrollment.student_user_id in exclusion
+            await notify_lecture_event(
+                session=self._session,
+                template_key="lectures.held_back" if held else "lectures.promoted",
+                recipient_user_id=student.authentik_id,
+                school_id=request.school_id,
+            )
 
     async def _ensure_grade(
         self,

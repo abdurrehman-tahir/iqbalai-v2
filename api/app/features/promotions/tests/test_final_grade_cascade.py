@@ -9,6 +9,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+# AsyncMock used for T-257 side-effect stubs.
+
 from app.features.grades.models import Grade, GradeStatus
 from app.features.promotions.models import GradePromotionRequest, GradePromotionRequestStatus
 from app.features.promotions.service import PromotionService
@@ -141,6 +143,13 @@ def mem(monkeypatch: pytest.MonkeyPatch) -> _MemSession:
     monkeypatch.setattr(
         "app.features.promotions.service.get_settings",
         lambda: SimpleNamespace(FINAL_GRADE_LEVEL_ORDINAL=12),
+    )
+    monkeypatch.setattr("app.infrastructure.audit.log.audit", AsyncMock())
+    monkeypatch.setattr(
+        "app.infrastructure.events.promotion.publish_promotion_event", AsyncMock()
+    )
+    monkeypatch.setattr(
+        "app.infrastructure.notifications.lectures.notify_lecture_event", AsyncMock()
     )
     return session
 

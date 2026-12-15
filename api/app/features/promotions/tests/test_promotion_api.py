@@ -11,6 +11,16 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+
+def _stub_promotion_side_effects(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.infrastructure.audit.log.audit", AsyncMock())
+    monkeypatch.setattr(
+        "app.infrastructure.events.promotion.publish_promotion_event", AsyncMock()
+    )
+    monkeypatch.setattr(
+        "app.infrastructure.notifications.account.notify_account_event", AsyncMock()
+    )
+
 from app.api.v1.router import router as v1_router
 from app.core.dependencies import get_current_user, get_db
 from app.core.exceptions import setup_exception_handlers
@@ -44,6 +54,13 @@ class _FakeUserRepo:
             if user.id == user_id:
                 return user
         return None
+
+    async def list_by_school_and_role(self, school_id: str, role: UserRole) -> list[User]:
+        return [
+            u
+            for u in self.users.values()
+            if u.school_id == school_id and u.role == role
+        ]
 
 
 class _FakeEnrollmentRepo:
@@ -146,6 +163,7 @@ def _grade() -> Grade:
 
 @pytest.fixture
 async def client(monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[AsyncClient, None]:
+    _stub_promotion_side_effects(monkeypatch)
     _FakeGradeRepo.store = {"grade-9": _grade()}
     _FakeUserRepo.users = {
         "coord-1": _coordinator(),
@@ -280,6 +298,7 @@ async def test_get_promotion_request(client: AsyncClient) -> None:
 
 @pytest.fixture
 async def admin_client(monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[AsyncClient, None]:
+    _stub_promotion_side_effects(monkeypatch)
     _FakeGradeRepo.store = {"grade-9": _grade()}
     admin = User(
         id="admin-1",

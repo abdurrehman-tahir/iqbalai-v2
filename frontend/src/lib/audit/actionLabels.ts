@@ -47,12 +47,21 @@ const M11_ACTION_KEYS: Record<string, string> = {
   "quiz.results_accessed": "quiz_results_accessed",
 };
 
+const M22_ACTION_KEYS: Record<string, string> = {
+  "promotion.requested": "promotion_requested",
+  "promotion.approved": "promotion_approved",
+  "promotion.rejected": "promotion_rejected",
+  "promotion.executed": "promotion_executed",
+  "promotion.failed": "promotion_failed",
+};
+
 export function auditActionLabelKey(action: string): string | null {
   return (
     M04_ACTION_KEYS[action] ??
     M06_ACTION_KEYS[action] ??
     M08_ACTION_KEYS[action] ??
     M11_ACTION_KEYS[action] ??
+    M22_ACTION_KEYS[action] ??
     null
   );
 }
@@ -64,6 +73,7 @@ const ELEVATED_ACTIONS = new Set([
   "data_rights.deletion_cancelled",
   "graduation.migrated",
   "graduation.migration_failed",
+  "promotion.failed",
   "lecture.override_published",
   "quiz.results_accessed",
 ]);
