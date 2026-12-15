@@ -553,7 +553,13 @@ class PromotionService:
     async def _notify_promotion_reminder(self, request: GradePromotionRequest) -> None:
         from app.infrastructure.notifications.account import notify_account_event
 
-        admins = await self._users.list_by_school_and_role(request.school_id, UserRole.SCHOOL_ADMIN)
+        admins = [
+            u
+            for u in await self._users.list_by_school_and_role(
+                request.school_id, UserRole.SCHOOL_ADMIN
+            )
+            if u.status == UserAccountStatus.ACTIVE
+        ]
         for admin in admins:
             await notify_account_event(
                 session=self._session,

@@ -250,7 +250,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `a6dadec`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 / acceptance (60-day expire, 30-day reminder)
