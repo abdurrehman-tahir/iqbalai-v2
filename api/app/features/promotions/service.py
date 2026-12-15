@@ -1,4 +1,4 @@
-"""Promotion request business logic — T-251."""
+"""Promotion request business logic — T-251 / T-252 / T-253."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.core.dependencies import ROLE_HIERARCHY
 from app.core.exceptions import (
     ConflictError,
@@ -14,7 +15,7 @@ from app.core.exceptions import (
     PermissionDeniedError,
     PreconditionFailedError,
 )
-from app.features.grades.models import Grade
+from app.features.grades.models import Grade, GradeStatus
 from app.features.grades.repository import GradeRepository
 from app.features.grades.scope import assert_grade_in_scope
 from app.features.promotions.models import GradePromotionRequest, GradePromotionRequestStatus
@@ -25,8 +26,12 @@ from app.features.promotions.schemas import (
     GradePromotionRequestRead,
     PromotionRosterStudentRead,
 )
+from app.features.promotions.session_labels import next_academic_session, next_grade_name
+from app.features.sections.models import DEFAULT_INTERNAL_NAME, Section, SectionStatus
+from app.features.sections.repository import SectionRepository
+from app.features.student_enrollments.models import StudentEnrollment, StudentEnrollmentStatus
 from app.features.student_enrollments.repository import StudentEnrollmentRepository
-from app.features.users.models import User, UserRole
+from app.features.users.models import User, UserAccountStatus, UserRole
 from app.features.users.repository import UserRepository
 
 logger = structlog.get_logger(__name__)
@@ -41,6 +46,7 @@ class PromotionService:
         self._grades = GradeRepository(session)
         self._users = UserRepository(session)
         self._enrollments = StudentEnrollmentRepository(session)
+        self._sections = SectionRepository(session)
 
     async def _actor(self, actor_id: str) -> User:
         actor = await self._users.get_by_authentik_id(actor_id)
@@ -226,8 +232,13 @@ class PromotionService:
         await self._requests.update(request)
         await self._session.commit()
 
-        # T-253 wires Celery execute_promotion.delay(request.id) here.
-        logger.info("promotion_approved_enqueue_stub", request_id=request.id)
+        from app.features.promotions.tasks import execute_promotion
+
+        execute_promotion.delay(
+            school_id=request.school_id,
+            promotion_request_id=request.id,
+        )
+        logger.info("promotion_approved_enqueued", request_id=request.id)
         return GradePromotionRequestRead.model_validate(request)
 
     async def reject_request(
@@ -255,3 +266,213 @@ class PromotionService:
         await self._session.commit()
         logger.info("promotion_rejected", request_id=request.id)
         return GradePromotionRequestRead.model_validate(request)
+
+    async def execute_approved(
+        self, *, school_id: str, promotion_request_id: str
+    ) -> dict[str, object]:
+        """Atomic non-final-grade promotion (T-253). Single commit at the end."""
+        request = await self._requests.get_by_id(promotion_request_id)
+        if request is None or request.school_id != school_id:
+            raise NotFoundError("Promotion request not found")
+
+        if request.status == GradePromotionRequestStatus.EXECUTED:
+            return {
+                "status": request.status.value,
+                "promoted_count": 0,
+                "held_back_count": 0,
+                "skipped_deactivated": 0,
+                "idempotent": True,
+            }
+
+        if request.status not in (
+            GradePromotionRequestStatus.APPROVED,
+            GradePromotionRequestStatus.EXECUTING,
+        ):
+            raise PreconditionFailedError(
+                f"Promotion request status is '{request.status.value}', expected approved"
+            )
+
+        initiating = await self._grades.get_by_id(request.initiating_grade_id)
+        if initiating is None:
+            raise NotFoundError("Initiating grade not found")
+
+        settings = get_settings()
+        if initiating.level_ordinal >= settings.FINAL_GRADE_LEVEL_ORDINAL:
+            # T-254 wires graduation cascade; do not invent a Grade 13.
+            raise PreconditionFailedError(
+                "Final-grade promotion requires graduation cascade (T-254)"
+            )
+
+        request.status = GradePromotionRequestStatus.EXECUTING
+        request.retry_count = int(request.retry_count or 0) + 1
+        await self._requests.update(request)
+
+        target_session = next_academic_session(initiating.academic_session)
+        target_ordinal = initiating.level_ordinal + 1
+        target_name = next_grade_name(initiating.name, target_ordinal)
+
+        target_grade = await self._ensure_grade(
+            school_id=school_id,
+            name=target_name,
+            academic_session=target_session,
+            level_ordinal=target_ordinal,
+            promoted_from_grade_id=initiating.id,
+        )
+        held_back_grade = await self._ensure_grade(
+            school_id=school_id,
+            name=initiating.name,
+            academic_session=target_session,
+            level_ordinal=initiating.level_ordinal,
+            promoted_from_grade_id=None,
+        )
+
+        target_section = await self._ensure_default_section(target_grade.id)
+        held_back_section = await self._ensure_default_section(held_back_grade.id)
+
+        exclusion = set(request.exclusion_list or [])
+        enrollments = await self._enrollments.list_active_for_grade(
+            initiating.id, initiating.academic_session
+        )
+
+        now = datetime.now(timezone.utc)
+        promoted_count = 0
+        held_back_count = 0
+        skipped_deactivated = 0
+
+        for enrollment in enrollments:
+            student = await self._users.get_by_id(enrollment.student_user_id)
+            if student is None:
+                continue
+            if student.status == UserAccountStatus.DEACTIVATED:
+                skipped_deactivated += 1
+                continue
+
+            held_back = enrollment.student_user_id in exclusion
+            dest_grade = held_back_grade if held_back else target_grade
+            dest_section = held_back_section if held_back else target_section
+
+            existing = await self._enrollments.get_active_by_student_session(
+                enrollment.student_user_id, target_session
+            )
+            if existing is not None:
+                continue
+
+            await self._enrollments.add_flush(
+                StudentEnrollment(
+                    school_id=school_id,
+                    student_user_id=enrollment.student_user_id,
+                    grade_id=dest_grade.id,
+                    section_id=dest_section.id,
+                    academic_session=target_session,
+                    status=StudentEnrollmentStatus.ACTIVE,
+                    enrolled_at=now,
+                )
+            )
+            if held_back:
+                held_back_count += 1
+            else:
+                promoted_count += 1
+
+        request.target_grade_id = target_grade.id
+        request.status = GradePromotionRequestStatus.EXECUTED
+        request.executed_at = now
+        request.failure_reason = None
+        await self._requests.update(request)
+        await self._session.commit()
+
+        # NATS promotion.executed + student/parent notifs land in T-257.
+        logger.info(
+            "promotion_executed",
+            request_id=request.id,
+            target_grade_id=target_grade.id,
+            promoted_count=promoted_count,
+            held_back_count=held_back_count,
+            skipped_deactivated=skipped_deactivated,
+        )
+        return {
+            "status": request.status.value,
+            "promoted_count": promoted_count,
+            "held_back_count": held_back_count,
+            "skipped_deactivated": skipped_deactivated,
+            "target_grade_id": target_grade.id,
+            "idempotent": False,
+        }
+
+    async def mark_terminal_failure(
+        self, *, school_id: str, promotion_request_id: str, reason: str
+    ) -> None:
+        """Persist ``failed`` after Celery retries are exhausted; notify Platform Admins."""
+        request = await self._requests.get_by_id(promotion_request_id)
+        if request is None or request.school_id != school_id:
+            return
+        if request.status == GradePromotionRequestStatus.EXECUTED:
+            return
+
+        request.status = GradePromotionRequestStatus.FAILED
+        request.failure_reason = reason[:2000]
+        await self._requests.update(request)
+        await self._session.commit()
+
+        from app.infrastructure.notifications.system import notify_all_platform_admins
+
+        await notify_all_platform_admins(
+            self._session,
+            template_key="system.promotion_execution_failed",
+            metadata={
+                "request_id": request.id,
+                "school_id": school_id,
+            },
+            params={
+                "request_id": request.id,
+                "school_id": school_id,
+                "reason": reason[:200],
+            },
+        )
+        await self._session.commit()
+        logger.error(
+            "promotion_execution_terminal_failure",
+            request_id=request.id,
+            school_id=school_id,
+            reason=reason,
+        )
+
+    async def _ensure_grade(
+        self,
+        *,
+        school_id: str,
+        name: str,
+        academic_session: str,
+        level_ordinal: int,
+        promoted_from_grade_id: str | None,
+    ) -> Grade:
+        existing = await self._grades.get_by_name_session(school_id, name, academic_session)
+        if existing is not None:
+            if promoted_from_grade_id is not None and existing.promoted_from_grade_id is None:
+                existing.promoted_from_grade_id = promoted_from_grade_id
+                await self._session.flush()
+            return existing
+        grade = Grade(
+            school_id=school_id,
+            name=name,
+            academic_session=academic_session,
+            level_ordinal=level_ordinal,
+            promoted_from_grade_id=promoted_from_grade_id,
+            status=GradeStatus.ACTIVE,
+        )
+        return await self._grades.add_flush(grade)
+
+    async def _ensure_default_section(self, grade_id: str) -> Section:
+        sections = await self._sections.list_by_grade(grade_id)
+        for section in sections:
+            if section.is_default_internal:
+                return section
+        if sections:
+            return sections[0]
+        return await self._sections.add_flush(
+            Section(
+                grade_id=grade_id,
+                name=DEFAULT_INTERNAL_NAME,
+                is_default_internal=True,
+                status=SectionStatus.ACTIVE,
+            )
+        )

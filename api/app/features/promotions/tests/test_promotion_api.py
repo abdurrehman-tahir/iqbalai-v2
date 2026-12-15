@@ -103,6 +103,10 @@ class _FakePromotionRepo:
         self.store[request.id] = request
         return request
 
+    async def update(self, request: GradePromotionRequest) -> GradePromotionRequest:
+        self.store[request.id] = request
+        return request
+
 
 def _coordinator(scope: str = "Grade 9,Grade 10") -> User:
     return User(
@@ -349,7 +353,21 @@ async def admin_client(monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[AsyncC
 
 
 @pytest.mark.asyncio
-async def test_admin_lists_and_approves(admin_client: AsyncClient) -> None:
+async def test_admin_lists_and_approves(
+    admin_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    delay_calls: list[dict[str, str]] = []
+
+    class _FakeTask:
+        @staticmethod
+        def delay(**kwargs: str) -> None:
+            delay_calls.append(kwargs)
+
+    monkeypatch.setattr(
+        "app.features.promotions.tasks.execute_promotion",
+        _FakeTask,
+    )
+
     listed = await admin_client.get("/api/v1/promotion-requests?status=pending_approval")
     assert listed.status_code == 200
     assert len(listed.json()["data"]) == 1
@@ -357,6 +375,7 @@ async def test_admin_lists_and_approves(admin_client: AsyncClient) -> None:
     approved = await admin_client.post("/api/v1/promotion-requests/req-pending/approve")
     assert approved.status_code == 200
     assert approved.json()["data"]["status"] == "approved"
+    assert delay_calls == [{"school_id": "school-1", "promotion_request_id": "req-pending"}]
 
 
 @pytest.mark.asyncio

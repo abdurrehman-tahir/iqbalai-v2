@@ -84,4 +84,9 @@ try:
 except ImportError:
     pass
 
+try:
+    import app.features.promotions.tasks  # noqa: F401
+except ImportError:
+    pass
+
 __all__ = ["celery_app"]
