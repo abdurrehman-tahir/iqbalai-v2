@@ -1,4 +1,4 @@
-"""Student graduation status endpoint — T-085."""
+"""Student graduation status + early-migrate endpoints — T-085 / T-256."""
 
 from __future__ import annotations
 
@@ -28,4 +28,20 @@ async def get_graduation_status(
 ) -> dict[str, Any]:
     svc = GraduationService(db)
     status = await svc.get_student_graduation_status(claims)
+    return success(status.model_dump())
+
+
+@router.post(
+    "/graduation/migrate-now",
+    response_model=SuccessEnvelope[StudentGraduationStatusRead],
+    operation_id="student_migrate_now",
+    summary="Student-initiated early migration to independent tenant",
+    dependencies=[require_role("student")],
+)
+async def migrate_now(
+    claims: dict[str, object] = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    svc = GraduationService(db)
+    status = await svc.migrate_now(claims)
     return success(status.model_dump())

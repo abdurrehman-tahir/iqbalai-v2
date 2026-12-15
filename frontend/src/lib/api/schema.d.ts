@@ -2559,6 +2559,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/students/me/graduation/migrate-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Student-initiated early migration to independent tenant */
+        post: operations["student_migrate_now"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/students/me/highlights": {
         parameters: {
             query?: never;
@@ -14408,6 +14425,26 @@ export interface operations {
         };
     };
     student_get_graduation_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_StudentGraduationStatusRead_"];
+                };
+            };
+        };
+    };
+    student_migrate_now: {
         parameters: {
             query?: never;
             header?: never;

@@ -41,6 +41,9 @@ import type {
   GradePromotionRequestRead,
   GradePromotionRejectRequest,
   PromotionRosterStudentRead,
+  GraduationRequestCreate,
+  GraduationRequestRead,
+  StudentGraduationStatusRead,
   SectionCreate,
   SectionRead,
   StudentEnrollmentCreate,
@@ -221,6 +224,10 @@ export type {
   TosVersion,
   TeacherBenchmarkRead,
   TeacherMetricsRead,
+  GradePromotionRequestRead,
+  GraduationRequestCreate,
+  GraduationRequestRead,
+  StudentGraduationStatusRead,
 } from "./types";
 
 export class ApiError extends Error {
@@ -2097,6 +2104,39 @@ export const promotionsApi = {
     request<GradePromotionRequestRead>(
       `/promotion-requests/${requestId}/reject`,
       { method: "POST", body: JSON.stringify(data) },
+      token
+    ),
+};
+
+// ── Graduation (Coordinator / School Admin / student early-migrate) — T-256 ──
+
+export const graduationApi = {
+  listRequests: (token: string) =>
+    request<GraduationRequestRead[]>(`/graduation/requests`, {}, token),
+  createRequest: (token: string, data: GraduationRequestCreate) =>
+    request<GraduationRequestRead>(
+      `/graduation/requests`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      },
+      token
+    ),
+  adminListRequests: (token: string) =>
+    request<GraduationRequestRead[]>(`/school/admin/graduation/requests`, {}, token),
+  adminApprove: (token: string, requestId: string) =>
+    request<GraduationRequestRead>(
+      `/school/admin/graduation/requests/${requestId}/approve`,
+      { method: "POST" },
+      token
+    ),
+  getMyStatus: (token: string) =>
+    request<StudentGraduationStatusRead>(`/students/me/graduation`, {}, token),
+  migrateNow: (token: string) =>
+    request<StudentGraduationStatusRead>(
+      `/students/me/graduation/migrate-now`,
+      { method: "POST" },
       token
     ),
 };

@@ -19701,6 +19701,27 @@
         ]
       }
     },
+    "/api/v1/students/me/graduation/migrate-now": {
+      "post": {
+        "operationId": "student_migrate_now",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_StudentGraduationStatusRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Student-initiated early migration to independent tenant",
+        "tags": [
+          "graduation"
+        ]
+      }
+    },
     "/api/v1/students/me/highlights": {
       "get": {
         "operationId": "student_list_my_highlights",

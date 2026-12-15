@@ -352,6 +352,29 @@ class GraduationService:
         rows = await self._requests.list_for_school(actor.school_id)
         return [GraduationRequestRead.model_validate(row) for row in rows]
 
+    async def migrate_now(self, claims: dict[str, object]) -> StudentGraduationStatusRead:
+        """Student-initiated early migration during SCHOOL_READ_ONLY (T-256)."""
+        user = await self._users.get_by_authentik_id(str(claims.get("sub", "")))
+        if user is None or user.role != UserRole.STUDENT:
+            raise PermissionDeniedError()
+
+        profile = await self._profiles.get_by_user_id(user.id)
+        if profile is None or not profile.is_graduated:
+            raise PreconditionFailedError(
+                "Student must be graduated (school read-only) before early migration"
+            )
+        if profile.migrated_out:
+            raise PreconditionFailedError("Student has already migrated to independent")
+
+        log = await self._migration_logs.get_by_student(user.id)
+        if log is None:
+            raise PreconditionFailedError("No migration schedule found for this student")
+
+        ok = await self._migrate_student(log)
+        if not ok:
+            raise PreconditionFailedError("Migration failed; try again later or contact support")
+        return await self.get_student_graduation_status(claims)
+
     async def migrate_eligible_students(self) -> int:
         settings = get_settings()
         now = datetime.now(timezone.utc)

@@ -3,7 +3,15 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, GraduationCap, LayoutDashboard, Library, LogOut, Upload } from "lucide-react";
+import {
+  BookOpen,
+  GraduationCap,
+  LayoutDashboard,
+  Library,
+  LogOut,
+  Upload,
+  Award,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { performLogout } from "@/lib/auth";
@@ -17,6 +25,7 @@ const NAV = [
   { key: "dashboard", href: "/coordinator", icon: LayoutDashboard },
   { key: "subjects", href: "/coordinator/subjects", icon: BookOpen },
   { key: "grades", href: "/coordinator/grades", icon: GraduationCap },
+  { key: "graduation", href: "/coordinator/graduation", icon: Award },
   { key: "curriculum", href: "/coordinator/library/curriculum/upload", icon: Library },
   { key: "bulk_import", href: "/coordinator/bulk-import", icon: Upload },
 ] as const;
