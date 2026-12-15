@@ -48,6 +48,18 @@ class GradePromotionRequestRepository:
         result = await self._session.execute(stmt)
         return list(result.scalars().all())
 
+    async def list_by_status(
+        self, status: GradePromotionRequestStatus
+    ) -> list[GradePromotionRequest]:
+        """Platform-wide list for beat sweeps (T-255)."""
+        result = await self._session.execute(
+            select(GradePromotionRequest).where(
+                GradePromotionRequest.status == status,
+                not_deleted(GradePromotionRequest),
+            )
+        )
+        return list(result.scalars().all())
+
     async def create(self, request: GradePromotionRequest) -> GradePromotionRequest:
         self._session.add(request)
         await self._session.flush()

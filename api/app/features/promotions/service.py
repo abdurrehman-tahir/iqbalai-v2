@@ -37,6 +37,9 @@ from app.features.users.repository import UserRepository
 logger = structlog.get_logger(__name__)
 
 MAX_PENDING_PER_SCHOOL = 12
+PROMOTION_REMINDER_DAYS = 30
+PROMOTION_EXPIRE_DAYS = 60
+_REMINDER_REDIS_TTL_SECONDS = 60 * 60 * 24 * 40  # cover the 30→60 window
 
 
 class PromotionService:
@@ -506,6 +509,73 @@ class PromotionService:
             "target_grade_id": None,
             "idempotent": False,
         }
+
+    async def sweep_unattended_promotions(self, *, now: datetime | None = None) -> dict[str, int]:
+        """Daily beat: 30-day School Admin reminder; 60-day expire (T-255)."""
+        from app.infrastructure.cache.client import get_redis
+
+        clock = now or datetime.now(timezone.utc)
+        pending = await self._requests.list_by_status(GradePromotionRequestStatus.PENDING_APPROVAL)
+        reminded = 0
+        expired = 0
+
+        for request in pending:
+            requested_at = request.requested_at
+            if requested_at.tzinfo is None:
+                requested_at = requested_at.replace(tzinfo=timezone.utc)
+            age_days = (clock - requested_at).total_seconds() / 86400.0
+
+            if age_days >= PROMOTION_EXPIRE_DAYS:
+                request.status = GradePromotionRequestStatus.EXPIRED
+                await self._requests.update(request)
+                await self._notify_promotion_expired(request)
+                expired += 1
+                continue
+
+            if age_days >= PROMOTION_REMINDER_DAYS:
+                redis = get_redis()
+                key = f"promotion:sla_reminder30:{request.id}"
+                claimed = await redis.set(key, "1", nx=True, ex=_REMINDER_REDIS_TTL_SECONDS)
+                if claimed:
+                    await self._notify_promotion_reminder(request)
+                    reminded += 1
+
+        if expired:
+            await self._session.commit()
+        logger.info(
+            "promotion_unattended_sweep",
+            reminded=reminded,
+            expired=expired,
+            pending_scanned=len(pending),
+        )
+        return {"reminded": reminded, "expired": expired}
+
+    async def _notify_promotion_reminder(self, request: GradePromotionRequest) -> None:
+        from app.infrastructure.notifications.account import notify_account_event
+
+        admins = await self._users.list_by_school_and_role(request.school_id, UserRole.SCHOOL_ADMIN)
+        for admin in admins:
+            await notify_account_event(
+                session=self._session,
+                template_key="account.promotion_approval_reminder",
+                recipient_user_id=admin.authentik_id,
+                school_id=request.school_id,
+                params={"request_id": request.id},
+            )
+
+    async def _notify_promotion_expired(self, request: GradePromotionRequest) -> None:
+        from app.infrastructure.notifications.account import notify_account_event
+
+        initiator = await self._users.get_by_id(request.initiated_by_user_id)
+        if initiator is None:
+            return
+        await notify_account_event(
+            session=self._session,
+            template_key="account.promotion_expired",
+            recipient_user_id=initiator.authentik_id,
+            school_id=request.school_id,
+            params={"request_id": request.id},
+        )
 
     async def mark_terminal_failure(
         self, *, school_id: str, promotion_request_id: str, reason: str

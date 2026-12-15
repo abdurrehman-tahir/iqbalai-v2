@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 import structlog
+from celery import shared_task
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.celery_async import run_db
@@ -129,3 +130,19 @@ async def _mark_failed(
         promotion_request_id=promotion_request_id,
         reason=reason,
     )
+
+
+@shared_task(  # type: ignore[misc]
+    name="promotion.expire_unattended",
+    queue="default",
+)
+def expire_unattended() -> dict[str, int]:
+    """Daily beat: remind at 30 days; expire pending promotions at 60 days (T-255)."""
+    return run_db(_sweep_unattended)
+
+
+async def _sweep_unattended(session: AsyncSession) -> dict[str, int]:
+    from app.features.promotions.service import PromotionService
+
+    svc = PromotionService(session)
+    return await svc.sweep_unattended_promotions()
