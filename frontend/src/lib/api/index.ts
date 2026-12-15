@@ -37,6 +37,9 @@ import type {
   ActiveSessionRead,
   GradeCreate,
   GradeRead,
+  GradePromotionRequestCreate,
+  GradePromotionRequestRead,
+  PromotionRosterStudentRead,
   SectionCreate,
   SectionRead,
   StudentEnrollmentCreate,
@@ -2058,4 +2061,23 @@ export const studentEnrollmentsApi = {
       },
       token
     ),
+};
+
+// ── Grade promotion (Coordinator initiate) — T-251 ─────────────────────────────
+
+export const promotionsApi = {
+  listRoster: (token: string, gradeId: string) =>
+    request<PromotionRosterStudentRead[]>(`/grades/${gradeId}/promotion-roster`, {}, token),
+  create: (token: string, gradeId: string, data: GradePromotionRequestCreate) =>
+    request<GradePromotionRequestRead>(
+      `/grades/${gradeId}/promotion-requests`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      },
+      token
+    ),
+  get: (token: string, requestId: string) =>
+    request<GradePromotionRequestRead>(`/promotion-requests/${requestId}`, {}, token),
 };

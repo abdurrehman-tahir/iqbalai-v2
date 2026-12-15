@@ -10,13 +10,20 @@ from app.features.promotions.models import GradePromotionRequestStatus
 
 
 class GradePromotionRequestCreate(BaseModel):
-    """Intent for creating a pending promotion request (used by T-251 service)."""
+    """Body for POST /grades/{grade_id}/promotion-requests (T-251)."""
 
     initiating_grade_id: str
     exclusion_list: list[str] = Field(default_factory=list)
     # Optional preview fields — target Grade may be created at execute time.
     target_grade_name: str | None = None
     target_academic_session: str | None = None
+
+
+class PromotionRosterStudentRead(BaseModel):
+    student_user_id: str
+    display_name: str
+    email: str
+    section_id: str | None = None
 
 
 class GradePromotionRequestRead(BaseModel):

@@ -1180,6 +1180,22 @@
           "capacity_error": "Teacher is at capacity.",
           "generic_error": "Assignment failed."
         }
+      },
+      "promote": {
+        "open_button": "Promote to next session",
+        "title": "Promote {grade}",
+        "instructions": "Check students who should stay in this grade for the next session (held back). Everyone else will be promoted after School Admin approval.",
+        "roster_error": "Failed to load roster",
+        "retry": "Retry",
+        "empty_title": "No students enrolled",
+        "empty_description": "Enroll students before starting a promotion.",
+        "cancel": "Cancel",
+        "submit": "Submit for approval",
+        "submitting": "Submitting…",
+        "success": "Promotion request submitted. Waiting for School Admin approval.",
+        "done": "Done",
+        "conflict_error": "A promotion request is already pending for this grade.",
+        "generic_error": "Could not submit the promotion request."
       }
     },
     "sessions": {
