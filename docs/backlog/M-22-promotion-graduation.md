@@ -387,7 +387,7 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Milestone:** M-22
 **Estimate:** 0.5 day
 **Status:** done
-**Commit:** pending
+**Commit:** `9d6458b`
 
 ### Spec source
 - Flow 2 promotion acceptance block + Flow 4 §3.9 cascade
