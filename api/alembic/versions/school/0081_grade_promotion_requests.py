@@ -168,8 +168,30 @@ def upgrade() -> None:
         schema=_SCHEMA,
     )
 
+    # Tenant isolation (ARCH §3.7) — platform_admin bypasses school_id filter.
+    op.execute(
+        f"ALTER TABLE {_SCHEMA}.grade_promotion_requests ENABLE ROW LEVEL SECURITY"
+    )
+    op.execute(
+        f"ALTER TABLE {_SCHEMA}.grade_promotion_requests FORCE ROW LEVEL SECURITY"
+    )
+    op.execute(
+        f"""
+        CREATE POLICY grade_promotion_requests_isolation
+        ON {_SCHEMA}.grade_promotion_requests
+        USING (
+            current_setting('app.current_role', true) = 'platform_admin'
+            OR school_id = current_setting('app.current_school_id', true)
+        )
+        """
+    )
+
 
 def downgrade() -> None:
+    op.execute(
+        f"DROP POLICY IF EXISTS grade_promotion_requests_isolation "
+        f"ON {_SCHEMA}.grade_promotion_requests"
+    )
     op.drop_index(
         "ix_grade_promotion_requests_deleted_at",
         table_name="grade_promotion_requests",
