@@ -34,6 +34,7 @@ export type GradeStatus = Schemas["GradeStatus"];
 export type GradePromotionRequestCreate = Schemas["GradePromotionRequestCreate"];
 export type GradePromotionRequestRead = Schemas["GradePromotionRequestRead"];
 export type GradePromotionRequestStatus = Schemas["GradePromotionRequestStatus"];
+export type GradePromotionRejectRequest = Schemas["GradePromotionRejectRequest"];
 export type PromotionRosterStudentRead = Schemas["PromotionRosterStudentRead"];
 export type SectionCreate = Schemas["SectionCreate"];
 export type SectionRead = Schemas["SectionRead"];

@@ -26,6 +26,10 @@ class PromotionRosterStudentRead(BaseModel):
     section_id: str | None = None
 
 
+class GradePromotionRejectRequest(BaseModel):
+    reason: str = Field(min_length=1, max_length=2000)
+
+
 class GradePromotionRequestRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -145,8 +145,28 @@
       "users": "Users",
       "coordinators": "Coordinators",
       "teachers": "Teachers",
+      "promotions": "Promotions",
       "audit_log": "Audit Log",
       "teacher_metrics": "Teacher Metrics"
+    },
+    "promotions": {
+      "title": "Promotion approvals",
+      "subtitle": "Review Coordinator promotion requests for your school.",
+      "error": "Failed to load promotion requests",
+      "retry": "Retry",
+      "empty_title": "No pending promotions",
+      "empty_description": "When a Coordinator submits a promotion, it will appear here.",
+      "grade_label": "Grade {gradeId}",
+      "exclusion_count": "{count} held back",
+      "approve": "Approve",
+      "reject": "Reject",
+      "generic_error": "Could not update the promotion request.",
+      "reject_modal": {
+        "title": "Reject promotion?",
+        "reason_label": "Reason",
+        "cancel": "Cancel",
+        "confirm": "Reject"
+      }
     },
     "dashboard": {
       "title": "Welcome to your school",

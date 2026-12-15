@@ -2574,6 +2574,21 @@
         "title": "GradeCreate",
         "type": "object"
       },
+      "GradePromotionRejectRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "GradePromotionRejectRequest",
+        "type": "object"
+      },
       "GradePromotionRequestCreate": {
         "description": "Body for POST /grades/{grade_id}/promotion-requests (T-251).",
         "properties": {
@@ -10081,6 +10096,27 @@
           "data"
         ],
         "title": "SuccessEnvelope[list[FrameworkStudyPlanRead]]",
+        "type": "object"
+      },
+      "SuccessEnvelope_list_GradePromotionRequestRead__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GradePromotionRequestRead"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "message": {
+            "default": "ok",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SuccessEnvelope[list[GradePromotionRequestRead]]",
         "type": "object"
       },
       "SuccessEnvelope_list_GradeRead__": {
@@ -17916,6 +17952,56 @@
         ]
       }
     },
+    "/api/v1/promotion-requests": {
+      "get": {
+        "operationId": "list_promotion_requests",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/GradePromotionRequestStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "pending_approval",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_list_GradePromotionRequestRead__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List promotion requests for the caller's school (School Admin+)",
+        "tags": [
+          "promotions"
+        ]
+      }
+    },
     "/api/v1/promotion-requests/{request_id}": {
       "get": {
         "operationId": "get_promotion_request",
@@ -17953,6 +18039,100 @@
           }
         },
         "summary": "View a promotion request (scoped coordinator+)",
+        "tags": [
+          "promotions"
+        ]
+      }
+    },
+    "/api/v1/promotion-requests/{request_id}/approve": {
+      "post": {
+        "operationId": "approve_promotion_request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_GradePromotionRequestRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve a pending promotion request",
+        "tags": [
+          "promotions"
+        ]
+      }
+    },
+    "/api/v1/promotion-requests/{request_id}/reject": {
+      "post": {
+        "operationId": "reject_promotion_request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GradePromotionRejectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_GradePromotionRequestRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject a pending promotion request",
         "tags": [
           "promotions"
         ]

@@ -1895,6 +1895,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/promotion-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List promotion requests for the caller's school (School Admin+) */
+        get: operations["list_promotion_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/promotion-requests/{request_id}": {
         parameters: {
             query?: never;
@@ -1906,6 +1923,40 @@ export interface paths {
         get: operations["get_promotion_request"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotion-requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a pending promotion request */
+        post: operations["approve_promotion_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotion-requests/{request_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a pending promotion request */
+        post: operations["reject_promotion_request"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4935,6 +4986,11 @@ export interface components {
         GradeCreate: {
             /** Name */
             name: string;
+        };
+        /** GradePromotionRejectRequest */
+        GradePromotionRejectRequest: {
+            /** Reason */
+            reason: string;
         };
         /**
          * GradePromotionRequestCreate
@@ -8160,6 +8216,16 @@ export interface components {
         SuccessEnvelope_list_FrameworkStudyPlanRead__: {
             /** Data */
             data: components["schemas"]["FrameworkStudyPlanRead"][];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
+        /** SuccessEnvelope[list[GradePromotionRequestRead]] */
+        SuccessEnvelope_list_GradePromotionRequestRead__: {
+            /** Data */
+            data: components["schemas"]["GradePromotionRequestRead"][];
             /**
              * Message
              * @default ok
@@ -13186,6 +13252,37 @@ export interface operations {
             };
         };
     };
+    list_promotion_requests: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["GradePromotionRequestStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_list_GradePromotionRequestRead__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_promotion_request: {
         parameters: {
             query?: never;
@@ -13196,6 +13293,72 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GradePromotionRequestRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_promotion_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GradePromotionRequestRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_promotion_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradePromotionRejectRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

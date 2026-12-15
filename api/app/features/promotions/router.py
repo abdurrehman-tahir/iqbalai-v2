@@ -9,7 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_user, get_db, require_role
 from app.core.responses import SuccessEnvelope, success
+from app.features.promotions.models import GradePromotionRequestStatus
 from app.features.promotions.schemas import (
+    GradePromotionRejectRequest,
     GradePromotionRequestCreate,
     GradePromotionRequestRead,
     PromotionRosterStudentRead,
@@ -62,6 +64,23 @@ async def create_promotion_request(
 
 
 @request_router.get(
+    "",
+    response_model=SuccessEnvelope[list[GradePromotionRequestRead]],
+    operation_id="list_promotion_requests",
+    summary="List promotion requests for the caller's school (School Admin+)",
+    dependencies=[require_role("school_admin")],
+)
+async def list_promotion_requests(
+    status: GradePromotionRequestStatus | None = GradePromotionRequestStatus.PENDING_APPROVAL,
+    claims: dict[str, object] = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    svc = PromotionService(db)
+    rows = await svc.list_requests(claims, actor_id=str(claims.get("sub", "")), status=status)
+    return success([row.model_dump() for row in rows])
+
+
+@request_router.get(
     "/{request_id}",
     response_model=SuccessEnvelope[GradePromotionRequestRead],
     operation_id="get_promotion_request",
@@ -75,4 +94,41 @@ async def get_promotion_request(
 ) -> dict[str, Any]:
     svc = PromotionService(db)
     result = await svc.get_request(request_id, claims, actor_id=str(claims.get("sub", "")))
+    return success(result.model_dump())
+
+
+@request_router.post(
+    "/{request_id}/approve",
+    response_model=SuccessEnvelope[GradePromotionRequestRead],
+    operation_id="approve_promotion_request",
+    summary="Approve a pending promotion request",
+    dependencies=[require_role("school_admin")],
+)
+async def approve_promotion_request(
+    request_id: str,
+    claims: dict[str, object] = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    svc = PromotionService(db)
+    result = await svc.approve_request(request_id, claims, actor_id=str(claims.get("sub", "")))
+    return success(result.model_dump())
+
+
+@request_router.post(
+    "/{request_id}/reject",
+    response_model=SuccessEnvelope[GradePromotionRequestRead],
+    operation_id="reject_promotion_request",
+    summary="Reject a pending promotion request",
+    dependencies=[require_role("school_admin")],
+)
+async def reject_promotion_request(
+    request_id: str,
+    payload: GradePromotionRejectRequest,
+    claims: dict[str, object] = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    svc = PromotionService(db)
+    result = await svc.reject_request(
+        request_id, payload, claims, actor_id=str(claims.get("sub", ""))
+    )
     return success(result.model_dump())

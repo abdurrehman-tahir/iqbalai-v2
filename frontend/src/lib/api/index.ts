@@ -39,6 +39,7 @@ import type {
   GradeRead,
   GradePromotionRequestCreate,
   GradePromotionRequestRead,
+  GradePromotionRejectRequest,
   PromotionRosterStudentRead,
   SectionCreate,
   SectionRead,
@@ -2080,4 +2081,22 @@ export const promotionsApi = {
     ),
   get: (token: string, requestId: string) =>
     request<GradePromotionRequestRead>(`/promotion-requests/${requestId}`, {}, token),
+  list: (token: string, status = "pending_approval") =>
+    request<GradePromotionRequestRead[]>(
+      `/promotion-requests?status=${encodeURIComponent(status)}`,
+      {},
+      token
+    ),
+  approve: (token: string, requestId: string) =>
+    request<GradePromotionRequestRead>(
+      `/promotion-requests/${requestId}/approve`,
+      { method: "POST" },
+      token
+    ),
+  reject: (token: string, requestId: string, data: GradePromotionRejectRequest) =>
+    request<GradePromotionRequestRead>(
+      `/promotion-requests/${requestId}/reject`,
+      { method: "POST", body: JSON.stringify(data) },
+      token
+    ),
 };
