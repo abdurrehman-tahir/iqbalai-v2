@@ -1,8 +1,9 @@
 # Session state (live)
 
-**Milestone:** M-17 Self-Study Mode
-**Branch:** milestone/M-17-self-study-mode
-**PR:** https://github.com/abdurrehman-tahir/iqbalai-v2/pull/41
-**Done (ledger):** T-209 → T-222 (SHA 0cdac2d for T-211–T-222)
-**Next:** Push CI fixes (migration headers, i18n, FullCalendar dynamic, e2e profile_complete); wait green
-**gh account:** shahabkhalid253-dev
+**Milestone:** M-23 Subscriptions (drafting)
+**Branch:** docs/M-23-subscriptions-draft
+**PR:** pending docs-only PR vs staging
+**Done (ledger):** draft file `docs/backlog/M-23-subscriptions.md` (T-260–T-267)
+**Next:** commit `docs(M-23): draft subscriptions backlog`, push with shahabkhalid253-dev, open PR, wait CI
+**gh account:** shahabkhalid253-dev for push; hamza5588 for merge after checks
+**Note:** drafting mode — no product code this session
