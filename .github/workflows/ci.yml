@@ -371,7 +371,8 @@ jobs:
     name: Playwright E2E (smoke, on PR)
     # PR/push only — the heavy full suite runs nightly via e2e-full (CI invariant 7).
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    # Pin 24.04: ubuntu-latest now maps to 26.04, which Playwright 1.60 cannot install.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - id: detect
@@ -562,7 +563,8 @@ jobs:
     # Nightly only (schedule cron in the `on:` block). Keeps the heavy suite off
     # the PR path so it never blocks a merge (CI invariant 7).
     if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
+    # Pin 24.04: ubuntu-latest now maps to 26.04, which Playwright 1.60 cannot install.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - id: detect
