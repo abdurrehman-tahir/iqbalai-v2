@@ -11,16 +11,6 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-
-def _stub_promotion_side_effects(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("app.infrastructure.audit.log.audit", AsyncMock())
-    monkeypatch.setattr(
-        "app.infrastructure.events.promotion.publish_promotion_event", AsyncMock()
-    )
-    monkeypatch.setattr(
-        "app.infrastructure.notifications.account.notify_account_event", AsyncMock()
-    )
-
 from app.api.v1.router import router as v1_router
 from app.core.dependencies import get_current_user, get_db
 from app.core.exceptions import setup_exception_handlers
@@ -28,6 +18,14 @@ from app.features.grades.models import Grade, GradeStatus
 from app.features.promotions.models import GradePromotionRequest, GradePromotionRequestStatus
 from app.features.student_enrollments.models import StudentEnrollment, StudentEnrollmentStatus
 from app.features.users.models import User, UserAccountStatus, UserRole
+
+
+def _stub_promotion_side_effects(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.infrastructure.audit.log.audit", AsyncMock())
+    monkeypatch.setattr("app.infrastructure.events.promotion.publish_promotion_event", AsyncMock())
+    monkeypatch.setattr(
+        "app.infrastructure.notifications.account.notify_account_event", AsyncMock()
+    )
 
 
 class _FakeGradeRepo:
@@ -56,11 +54,7 @@ class _FakeUserRepo:
         return None
 
     async def list_by_school_and_role(self, school_id: str, role: UserRole) -> list[User]:
-        return [
-            u
-            for u in self.users.values()
-            if u.school_id == school_id and u.role == role
-        ]
+        return [u for u in self.users.values() if u.school_id == school_id and u.role == role]
 
 
 class _FakeEnrollmentRepo:

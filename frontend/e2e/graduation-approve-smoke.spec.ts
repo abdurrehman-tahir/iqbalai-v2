@@ -20,7 +20,7 @@ async function installAdminMocks(page: Page) {
       approved_by_user_id: null,
       status: "pending",
       requested_at: new Date().toISOString(),
-      approved_at: null,
+      approved_at: null as string | null,
     },
   ];
 

@@ -95,8 +95,10 @@ async def test_approve_emits_audit_and_nats(monkeypatch: pytest.MonkeyPatch) -> 
     result = await svc.approve_request("req-1", {}, actor_id="admin-1")
     assert result.status == GradePromotionRequestStatus.APPROVED
     audit.assert_awaited()
+    assert audit.await_args is not None
     assert audit.await_args.kwargs["action"] == "promotion.approved"
     publish.assert_awaited()
+    assert publish.await_args is not None
     assert publish.await_args.kwargs["event_type"] == "promotion.approved"
     notify.assert_awaited()
 
@@ -147,5 +149,7 @@ async def test_execute_notifies_promoted_and_held_back(
     keys = [c.kwargs["template_key"] for c in lecture_notify.await_args_list]
     assert "lectures.promoted" in keys
     assert "lectures.held_back" in keys
+    assert publish.await_args is not None
     assert publish.await_args.kwargs["event_type"] == "promotion.executed"
+    assert audit.await_args is not None
     assert audit.await_args.kwargs["action"] == "promotion.executed"

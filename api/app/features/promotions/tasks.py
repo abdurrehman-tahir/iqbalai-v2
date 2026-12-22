@@ -39,7 +39,7 @@ def execute_promotion(
     promotion_request_id: str,
 ) -> dict[str, object]:
     """Atomically execute an approved non-final-grade promotion request."""
-    from celery.exceptions import SoftTimeLimitExceeded  # type: ignore[import-untyped]
+    from celery.exceptions import SoftTimeLimitExceeded
 
     logger.info(
         "promotion_execute_started",

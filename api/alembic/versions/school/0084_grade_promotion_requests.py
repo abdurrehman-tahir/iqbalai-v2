@@ -1,7 +1,7 @@
 """Add grade_promotion_requests table (T-250, Flow 2 §3.4 / ARCH §6.21).
 
-Revision ID: school_0081
-Revises: school_0080
+Revision ID: school_0084
+Revises: school_0083
 Create Date: 2026-12-15
 
 Purpose: Coordinator-initiated promotion request store (exclusion list +
@@ -18,8 +18,8 @@ from sqlalchemy.dialects import postgresql
 
 from alembic import op
 
-revision: str = "school_0081"
-down_revision: str = "school_0080"
+revision: str = "school_0084"
+down_revision: str = "school_0083"
 branch_labels: tuple[()] = ()
 depends_on: str | None = None
 
@@ -169,12 +169,8 @@ def upgrade() -> None:
     )
 
     # Tenant isolation (ARCH §3.7) — platform_admin bypasses school_id filter.
-    op.execute(
-        f"ALTER TABLE {_SCHEMA}.grade_promotion_requests ENABLE ROW LEVEL SECURITY"
-    )
-    op.execute(
-        f"ALTER TABLE {_SCHEMA}.grade_promotion_requests FORCE ROW LEVEL SECURITY"
-    )
+    op.execute(f"ALTER TABLE {_SCHEMA}.grade_promotion_requests ENABLE ROW LEVEL SECURITY")
+    op.execute(f"ALTER TABLE {_SCHEMA}.grade_promotion_requests FORCE ROW LEVEL SECURITY")
     op.execute(
         f"""
         CREATE POLICY grade_promotion_requests_isolation

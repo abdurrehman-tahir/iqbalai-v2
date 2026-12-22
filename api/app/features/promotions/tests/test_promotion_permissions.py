@@ -133,7 +133,7 @@ async def _client_as(
 async def test_independent_promotion_endpoints_404(
     monkeypatch: pytest.MonkeyPatch, role: str
 ) -> None:
-    claims = {
+    claims: dict[str, object] = {
         "sub": f"indie-{role}",
         "role": role,
         "tenant_type": "independent",
@@ -162,7 +162,7 @@ async def test_initiate_role_matrix_exhaustive(monkeypatch: pytest.MonkeyPatch, 
     """Every ROLE_HIERARCHY member: initiate allowed iff level >= coordinator."""
     if role.startswith("independent_"):
         pytest.skip("independent covered by dedicated 404 test")
-    claims = {
+    claims: dict[str, object] = {
         "sub": f"actor-{role}",
         "role": role,
         "tenant_type": "school",
@@ -186,7 +186,7 @@ async def test_approve_role_matrix_exhaustive(monkeypatch: pytest.MonkeyPatch, r
     """Coordinator cannot approve; school_admin+ can (district/platform inherit)."""
     if role.startswith("independent_"):
         pytest.skip("independent covered by dedicated 404 test")
-    claims = {
+    claims: dict[str, object] = {
         "sub": f"actor-{role}",
         "role": role,
         "tenant_type": "school",

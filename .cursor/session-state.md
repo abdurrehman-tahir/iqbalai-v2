@@ -1,8 +1,8 @@
 # Session state (live)
 
-**Milestone:** M-22 Promotion + Graduation
-**Branch:** milestone/M-22-promotion
-**Done:** T-250–T-259
-**Current ticket:** T-259 close-out (commit + open milestone PR vs staging)
-**Next:** push + `gh pr create --base staging`
-**Note:** Draft docs PR #43 is on `docs/M-22-promotion-draft` — implementation PR is separate
+**Milestone:** M-17 Self-Study Mode
+**Branch:** milestone/M-17-self-study-mode
+**PR:** https://github.com/abdurrehman-tahir/iqbalai-v2/pull/41
+**Done (ledger):** T-209 → T-222 (SHA 0cdac2d for T-211–T-222)
+**Next:** Push CI fixes (migration headers, i18n, FullCalendar dynamic, e2e profile_complete); wait green
+**gh account:** shahabkhalid253-dev

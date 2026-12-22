@@ -34,7 +34,8 @@ class _FakeUserRepo:
         self._session = session
 
     async def get_by_id(self, user_id: str) -> User | None:
-        return self._session.users.get(user_id)
+        user: User | None = self._session.users.get(user_id)
+        return user
 
     async def list_by_school_and_role(self, school_id: str, role: UserRole) -> list[User]:
         return [

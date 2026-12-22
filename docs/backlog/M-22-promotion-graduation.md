@@ -8,7 +8,7 @@
 > The per-ticket fields (API contract / Tests / UX acceptance) are added just-in-time when each ticket is implemented; their absence here does **not** waive the gates.
 
 
-**Status:** drafted
+**Status:** done
 **Estimated duration:** ~2-3 days (gap-only; graduation backend already shipped)
 **Tickets:** T-250 through T-259
 **Spec source:** `flow-2-admin-coordinator-setup.md` v3 §3.4 / §5.5 / acceptance "Promotion workflow"; `flow-4-student-onboarding.md` v3 §3.9 (graduation cascade trigger + early migrate)

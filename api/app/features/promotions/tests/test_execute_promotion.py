@@ -10,7 +10,6 @@ from unittest.mock import AsyncMock
 import pytest
 
 # AsyncMock imported for T-257 side-effect stubs in mem fixture.
-
 from app.features.grades.models import Grade, GradeStatus
 from app.features.promotions.models import GradePromotionRequest, GradePromotionRequestStatus
 from app.features.promotions.service import PromotionService
@@ -171,9 +170,7 @@ def mem(monkeypatch: pytest.MonkeyPatch) -> _MemSession:
     )
     # T-257 side effects — stub so unit execute tests stay DB-free.
     monkeypatch.setattr("app.infrastructure.audit.log.audit", AsyncMock())
-    monkeypatch.setattr(
-        "app.infrastructure.events.promotion.publish_promotion_event", AsyncMock()
-    )
+    monkeypatch.setattr("app.infrastructure.events.promotion.publish_promotion_event", AsyncMock())
     monkeypatch.setattr(
         "app.infrastructure.notifications.lectures.notify_lecture_event", AsyncMock()
     )
