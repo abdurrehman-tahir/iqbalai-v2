@@ -17,19 +17,25 @@ export function StudentOnboardingGate({ children }: { children: React.ReactNode 
     enabled: mounted && !!token,
   });
 
+  // Graduated students keep school_read_only access for 6 months (Flow 4 §3.9);
+  // the backend reports ready_to_study=false in that window, so the gate must
+  // still let them onto /student to see the graduation banner + migrate-now.
+  const mayUseStudentShell =
+    !!onboarding && (onboarding.ready_to_study || onboarding.school_read_only);
+
   useEffect(() => {
     if (isLoading || !onboarding) return;
     if (pathname.startsWith("/student/onboarding")) return;
-    if (!onboarding.ready_to_study) {
+    if (!mayUseStudentShell) {
       router.replace("/student/onboarding");
     }
-  }, [isLoading, onboarding, pathname, router]);
+  }, [isLoading, onboarding, pathname, router, mayUseStudentShell]);
 
   if (pathname.startsWith("/student/onboarding")) {
     return children;
   }
 
-  if (isLoading || (onboarding && !onboarding.ready_to_study)) {
+  if (isLoading || (onboarding && !mayUseStudentShell)) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
         <p className="text-sm text-gray-500">Loading…</p>

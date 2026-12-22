@@ -71,9 +71,7 @@ async function installAdminMocks(page: Page) {
 
       if (method === "POST" && path === "/school/admin/graduation/requests/gr-1/approve") {
         pending = pending.map((r) =>
-          r.id === "gr-1"
-            ? { ...r, status: "approved", approved_at: new Date().toISOString() }
-            : r
+          r.id === "gr-1" ? { ...r, status: "approved", approved_at: new Date().toISOString() } : r
         );
         await route.fulfill({
           status: 200,
@@ -125,6 +123,9 @@ async function installStudentMocks(page: Page) {
           contentType: "application/json",
           body: envelope({
             state: "school_read_only",
+            profile_basic_complete: true,
+            mode_selected: true,
+            ready_to_study: false,
             school_read_only: true,
             lecture_read_only: true,
             self_study_enabled: true,

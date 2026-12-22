@@ -81,8 +81,7 @@ export function StudentOnboardingClient() {
   });
 
   const modeMutation = useMutation({
-    mutationFn: (values: ModeFormValues) =>
-      studentOnboardingApi.selectModes(token ?? "", values),
+    mutationFn: (values: ModeFormValues) => studentOnboardingApi.selectModes(token ?? "", values),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["student"] });
       router.replace("/student");
@@ -96,7 +95,7 @@ export function StudentOnboardingClient() {
     return <Skeleton className="mx-auto h-64 max-w-lg w-full" />;
   }
 
-  if (onboarding.ready_to_study) {
+  if (onboarding.ready_to_study || onboarding.school_read_only) {
     router.replace("/student");
     return null;
   }
@@ -115,7 +114,10 @@ export function StudentOnboardingClient() {
       </div>
 
       {formError && (
-        <p className="text-sm text-red-600 rounded-md bg-red-50 border border-red-200 p-3" role="alert">
+        <p
+          className="text-sm text-red-600 rounded-md bg-red-50 border border-red-200 p-3"
+          role="alert"
+        >
           {formError}
         </p>
       )}
@@ -129,18 +131,24 @@ export function StudentOnboardingClient() {
           })}
         >
           <div>
-            <Label htmlFor="student-name" required>{t("name_label")}</Label>
+            <Label htmlFor="student-name" required>
+              {t("name_label")}
+            </Label>
             <Input id="student-name" {...profileForm.register("display_name")} />
           </div>
           <div>
-            <Label htmlFor="student-language" required>{t("language_label")}</Label>
+            <Label htmlFor="student-language" required>
+              {t("language_label")}
+            </Label>
             <select
               id="student-language"
               className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
               {...profileForm.register("language_preference")}
             >
               {LANGUAGES.map((lang) => (
-                <option key={lang} value={lang}>{t(`language_${lang}`)}</option>
+                <option key={lang} value={lang}>
+                  {t(`language_${lang}`)}
+                </option>
               ))}
             </select>
           </div>
