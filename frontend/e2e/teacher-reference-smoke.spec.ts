@@ -41,6 +41,20 @@ async function installTeacherReferenceMocks(page: Page) {
         return;
       }
 
+      if (method === "GET" && path === "/teachers/me/onboarding") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: envelope({
+            profile_complete: true,
+            ready_to_teach: true,
+            assignment_count: 1,
+            capacity: 5,
+          }),
+        });
+        return;
+      }
+
       if (method === "GET" && path === "/subjects") {
         await route.fulfill({
           status: 200,
@@ -159,18 +173,27 @@ test.describe("Teacher reference upload @smoke", () => {
     await page.goto(`${BASE_URL}/teacher/library/reference/upload`);
 
     await expect(page.getByRole("heading", { name: /Upload reference book/i })).toBeVisible();
+    // Wait for client hydration + subjects query so controlled inputs keep fill().
+    await expect(page.locator("#reference-subject")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByLabel(/Make available to the school/i)).not.toBeChecked();
 
-    await page.getByLabel(/^Title/i).fill("Physics Notes");
-    await page.getByLabel(/Reference PDF/i).setInputFiles({
+    const title = page.locator("#reference-title");
+    await title.click();
+    await title.pressSequentially("Physics Notes", { delay: 15 });
+    await expect(title).toHaveValue("Physics Notes");
+    await page.locator("#reference-file").setInputFiles({
       name: "notes.pdf",
       mimeType: "application/pdf",
       buffer: Buffer.from("%PDF-1.4 test"),
     });
+    await expect(page.getByText(/Selected:\s*notes\.pdf/i)).toBeVisible();
 
-    await page.getByRole("button", { name: /Upload reference book/i }).click();
-
-    await expect(page).toHaveURL(/\/teacher\/library\/reference\/reference-item-1$/);
+    const submit = page.getByRole("button", { name: /Upload reference book/i });
+    await expect(submit).toBeEnabled({ timeout: 15_000 });
+    await Promise.all([
+      page.waitForURL(/\/teacher\/library\/reference\/reference-item-1/, { timeout: 30_000 }),
+      submit.click(),
+    ]);
     await expect(page.getByText("Private — only you")).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole("button", { name: /Make available to school/i }).click();
@@ -183,19 +206,25 @@ test.describe("Teacher reference upload @smoke", () => {
     await page.goto(`${BASE_URL}/teacher/library/reference/upload`);
 
     await expect(page.getByRole("heading", { name: /Upload reference book/i })).toBeVisible();
-    await page.getByLabel(/^Title/i).fill("Shared Notes");
-    await page.getByLabel(/Reference PDF/i).setInputFiles({
+    await expect(page.locator("#reference-subject")).toBeVisible({ timeout: 15_000 });
+    const title = page.locator("#reference-title");
+    await title.click();
+    await title.pressSequentially("Shared Notes", { delay: 15 });
+    await expect(title).toHaveValue("Shared Notes");
+    await page.locator("#reference-file").setInputFiles({
       name: "notes.pdf",
       mimeType: "application/pdf",
       buffer: Buffer.from("%PDF-1.4 test"),
     });
+    await expect(page.getByText(/Selected:\s*notes\.pdf/i)).toBeVisible();
     await page.getByRole("checkbox", { name: /Make available to the school/i }).check();
 
     const submit = page.getByRole("button", { name: /Upload reference book/i });
     await expect(submit).toBeEnabled({ timeout: 15_000 });
-    await submit.click();
-
-    await expect(page).toHaveURL(/\/teacher\/library\/reference\/reference-item-1$/);
+    await Promise.all([
+      page.waitForURL(/\/teacher\/library\/reference\/reference-item-1/, { timeout: 30_000 }),
+      submit.click(),
+    ]);
     await expect(page.getByText("School public")).toBeVisible({ timeout: 15_000 });
   });
 });
