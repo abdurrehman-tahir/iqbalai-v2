@@ -146,6 +146,45 @@ async function installStudentMocks(page: Page) {
         return;
       }
 
+      if (method === "GET" && path === "/self-study/me/entry") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: envelope({
+            tenant_type: "school",
+            locked_to_self_study: false,
+            active_mode: "self_study",
+            state: {
+              last_goal_id: null,
+              last_material_id: null,
+              last_plan_view: null,
+            },
+            subscription_gate: {
+              enforced: false,
+              allowed: true,
+              max_active_plans: null,
+              max_monthly_uploads: null,
+            },
+            lecture_mode_redirect_to: null,
+          }),
+        });
+        return;
+      }
+
+      if (path.includes("link") || path.includes("connections") || path.includes("parent")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: envelope({
+            pending: [],
+            linked_parents: [],
+            access_state: "UNLINKED",
+            link_history: [],
+          }),
+        });
+        return;
+      }
+
       if (method === "POST" && path === "/students/me/graduation/migrate-now") {
         await route.fulfill({
           status: 200,

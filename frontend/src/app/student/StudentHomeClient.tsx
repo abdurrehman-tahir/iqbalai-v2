@@ -149,7 +149,7 @@ export function StudentHomeClient() {
               {t("self_study_loading_entry")}
             </p>
           )}
-          {selfStudyEntry &&
+          {selfStudyEntry?.state &&
             (selfStudyEntry.state.last_goal_id ||
               selfStudyEntry.state.last_material_id ||
               selfStudyEntry.state.last_plan_view) && (
