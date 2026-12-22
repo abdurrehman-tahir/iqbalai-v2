@@ -65,7 +65,12 @@ async def test_require_school_tenant_404s_independent() -> None:
     app = FastAPI()
     setup_exception_handlers(app)
 
-    @app.get("/school-only", dependencies=[require_school_tenant()])
+    @app.get(
+        "/school-only",
+        dependencies=[require_school_tenant()],
+        response_model=dict[str, str],
+        operation_id="test_require_school_tenant_independent",
+    )
     async def _ok() -> dict[str, str]:
         return {"ok": "1"}
 
@@ -84,7 +89,12 @@ async def test_require_school_tenant_allows_school() -> None:
     app = FastAPI()
     setup_exception_handlers(app)
 
-    @app.get("/school-only", dependencies=[require_school_tenant()])
+    @app.get(
+        "/school-only",
+        dependencies=[require_school_tenant()],
+        response_model=dict[str, str],
+        operation_id="test_require_school_tenant_school",
+    )
     async def _ok(_claims: dict[str, object] = Depends(get_current_user)) -> dict[str, str]:
         return {"ok": "1"}
 
