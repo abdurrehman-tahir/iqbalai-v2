@@ -1,8 +1,7 @@
 # Session state (live)
 
-**Milestone:** M-17 Self-Study Mode
-**Branch:** milestone/M-17-self-study-mode
-**PR:** https://github.com/abdurrehman-tahir/iqbalai-v2/pull/41
-**Done (ledger):** T-209 → T-222 (SHA 0cdac2d for T-211–T-222)
-**Next:** Push CI fixes (migration headers, i18n, FullCalendar dynamic, e2e profile_complete); wait green
-**gh account:** shahabkhalid253-dev
+**Milestone:** M-16 Next-Day Review
+**Branch:** milestone/M-16-next-day-review
+**PR:** https://github.com/abdurrehman-tahir/iqbalai-v2/pull/42
+**Status:** merging origin/staging (M-17 landed) to clear PR conflicts
+**Next:** finish merge, regenerate OpenAPI client, re-point school_0084 onto school_0083, push
