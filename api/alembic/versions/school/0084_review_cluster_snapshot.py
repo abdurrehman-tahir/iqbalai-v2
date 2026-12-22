@@ -1,7 +1,7 @@
 """School migration: review card cluster snapshot + timing columns (T-200, Flow 7 §3.1).
 
 Revision ID: school_0084
-Revises: school_0080
+Revises: school_0083
 Create Date: 2026-10-23
 
 Purpose: lecture_reviews.clusters_jsonb (classified-cluster snapshot the card,
@@ -12,9 +12,8 @@ Risk: low — additive columns; clusters_jsonb has a server default so existing
 rows backfill to ``[]``.
 Reversible: yes
 
-Numbered 0084 (not 0081) because the open M-17 branch already owns
-school_0081–0083; whichever milestone merges second re-points down_revision at
-the other's head.
+Numbered 0084 (not 0081) because M-17 (merged to staging as PR #41) owns
+school_0081–0083; this revision now follows school_0083.
 
 Hand-authored to match LectureReview (model-first; no DB available for
 autogenerate in this session — columns mirror the model exactly).
@@ -28,7 +27,7 @@ from sqlalchemy.dialects import postgresql
 from alembic import op
 
 revision: str = "school_0084"
-down_revision: str = "school_0080"
+down_revision: str = "school_0083"
 branch_labels: tuple[()] = ()
 depends_on: str | None = None
 
