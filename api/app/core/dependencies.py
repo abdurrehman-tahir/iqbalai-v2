@@ -10,6 +10,7 @@ from fastapi import Depends, Request, params
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AuthenticationError, NotFoundError, PermissionDeniedError
+from app.core.tenant import get_tenant_type
 from app.db.session import async_session_factory
 
 logger = structlog.get_logger(__name__)
@@ -40,6 +41,17 @@ def get_current_user(request: Request) -> dict[str, object]:
     if claims is None:
         raise AuthenticationError()
     return claims
+
+
+def require_school_tenant() -> params.Depends:
+    """School-tenant-only surfaces: independent callers get 404 (ARCH §3.13 / §3.16)."""
+
+    def _check(claims: dict[str, object] = Depends(get_current_user)) -> dict[str, object]:
+        if get_tenant_type(claims) == "independent":
+            raise NotFoundError("Not found")
+        return claims
+
+    return cast(params.Depends, Depends(_check))
 
 
 def require_role(required_role: str) -> params.Depends:

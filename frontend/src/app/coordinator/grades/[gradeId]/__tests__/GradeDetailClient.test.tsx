@@ -37,6 +37,10 @@ vi.mock("@/lib/api", () => ({
   subjectsApi: { list: (...a: unknown[]) => listSubjectsMock(...a) },
   usersApi: { getMe: (...a: unknown[]) => getMeMock(...a) },
   studentEnrollmentsApi: { enroll: (...a: unknown[]) => enrollMock(...a) },
+  promotionsApi: {
+    listRoster: vi.fn().mockResolvedValue([]),
+    create: vi.fn(),
+  },
   ApiError: class ApiError extends Error {
     constructor(public status: number) {
       super("api error");

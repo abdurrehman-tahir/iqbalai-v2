@@ -7,12 +7,14 @@ import {
   studentOnboardingApi,
   parentChildLinksApi,
   studentModeApi,
+  graduationApi,
   selfStudyApi,
 } from "@/lib/api";
 import { useClientAuth } from "@/hooks/use-client-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Modal } from "@/components/ui/modal";
 import { StudentQuizzesPanel } from "./StudentQuizzesPanel";
 import { StudentLecturesPanel } from "./StudentLecturesPanel";
 
@@ -24,6 +26,9 @@ export function StudentHomeClient() {
   const [examDateError, setExamDateError] = useState<string | null>(null);
   const [examDateSuccess, setExamDateSuccess] = useState<string | null>(null);
   const [futureWarning, setFutureWarning] = useState<string | null>(null);
+  const [migrateOpen, setMigrateOpen] = useState(false);
+  const [migrateError, setMigrateError] = useState<string | null>(null);
+  const [migrateSuccess, setMigrateSuccess] = useState<string | null>(null);
 
   const { data: onboarding } = useQuery({
     queryKey: ["student", "onboarding"],
@@ -58,6 +63,17 @@ export function StudentHomeClient() {
   const dismissMutation = useMutation({
     mutationFn: () => studentOnboardingApi.dismissBanner(token ?? ""),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["student"] }),
+  });
+
+  const migrateMutation = useMutation({
+    mutationFn: () => graduationApi.migrateNow(token!),
+    onSuccess: () => {
+      setMigrateOpen(false);
+      setMigrateError(null);
+      setMigrateSuccess(t("migrate_now_success"));
+      qc.invalidateQueries({ queryKey: ["student"] });
+    },
+    onError: () => setMigrateError(t("migrate_now_error")),
   });
 
   const examDateMutation = useMutation({
@@ -133,7 +149,7 @@ export function StudentHomeClient() {
               {t("self_study_loading_entry")}
             </p>
           )}
-          {selfStudyEntry &&
+          {selfStudyEntry?.state &&
             (selfStudyEntry.state.last_goal_id ||
               selfStudyEntry.state.last_material_id ||
               selfStudyEntry.state.last_plan_view) && (
@@ -152,7 +168,10 @@ export function StudentHomeClient() {
       )}
 
       {onboarding?.school_read_only && onboarding.graduation_message && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 space-y-2">
+        <div
+          className="rounded-lg border border-blue-200 bg-blue-50 p-4 space-y-3"
+          data-testid="graduation-read-only-banner"
+        >
           <h3 className="text-sm font-semibold text-blue-900">{t("graduation_banner_title")}</h3>
           <p className="text-sm text-blue-800">{onboarding.graduation_message}</p>
           {onboarding.migration_scheduled_at && (
@@ -162,6 +181,47 @@ export function StudentHomeClient() {
               })}
             </p>
           )}
+          {migrateSuccess ? (
+            <p className="text-sm text-green-800" role="status">
+              {migrateSuccess}
+            </p>
+          ) : (
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                setMigrateError(null);
+                setMigrateOpen(true);
+              }}
+              data-testid="migrate-now-open"
+            >
+              {t("migrate_now")}
+            </Button>
+          )}
+          <Modal
+            open={migrateOpen}
+            onClose={() => setMigrateOpen(false)}
+            title={t("migrate_now_confirm_title")}
+          >
+            <p className="text-sm text-gray-600 mb-4">{t("migrate_now_confirm_body")}</p>
+            {migrateError ? (
+              <p className="text-sm text-red-600 mb-3" role="alert">
+                {migrateError}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-2 justify-end">
+              <Button variant="outline" onClick={() => setMigrateOpen(false)}>
+                {t("migrate_now_cancel")}
+              </Button>
+              <Button
+                loading={migrateMutation.isPending}
+                onClick={() => migrateMutation.mutate()}
+                data-testid="migrate-now-confirm"
+              >
+                {t("migrate_now_confirm")}
+              </Button>
+            </div>
+          </Modal>
         </div>
       )}
 
@@ -182,7 +242,9 @@ export function StudentHomeClient() {
           </div>
           {examDateError && <p className="text-sm text-red-600">{examDateError}</p>}
           {examDateSuccess && <p className="text-sm text-green-800">{examDateSuccess}</p>}
-          {futureWarning && <p className="text-sm text-amber-800">{t("exam_date_future_warning")}</p>}
+          {futureWarning && (
+            <p className="text-sm text-amber-800">{t("exam_date_future_warning")}</p>
+          )}
           <Button
             variant="primary"
             size="sm"
@@ -209,7 +271,9 @@ export function StudentHomeClient() {
           </div>
           {examDateError && <p className="text-sm text-red-600">{examDateError}</p>}
           {examDateSuccess && <p className="text-sm text-green-800">{examDateSuccess}</p>}
-          {futureWarning && <p className="text-sm text-amber-800">{t("exam_date_future_warning")}</p>}
+          {futureWarning && (
+            <p className="text-sm text-amber-800">{t("exam_date_future_warning")}</p>
+          )}
           <div className="flex flex-wrap gap-3">
             <Button
               variant="primary"

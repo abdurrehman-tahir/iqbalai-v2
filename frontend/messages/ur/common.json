@@ -33,7 +33,13 @@
         "no_code": "__TODO__ No authorisation code received.",
         "generic": "__TODO__ An error occurred during sign in.",
         "tos_accept_failed": "__TODO__ Failed to record your acceptance.",
-        "back_to_login": "__TODO__ Back to login"
+        "back_to_login": "__TODO__ Back to login",
+        "account_suspended": "__TODO__ Your account has been suspended. Contact your administrator.",
+        "tos_decline_failed": "__TODO__ Failed to record your decline. Please try again."
+      },
+      "suspended": {
+        "title": "__TODO__ Account suspended",
+        "message": "__TODO__ Your account has been suspended. Contact your administrator to regain access."
       }
     },
     "tos_modal": {
@@ -57,7 +63,13 @@
       "success": "__TODO__ Your account is active. Sign in to continue.",
       "go_login": "__TODO__ Go to sign in",
       "declined": "__TODO__ Invitation declined.",
-      "error_generic": "__TODO__ Could not process invitation. The link may be expired or invalid."
+      "error_generic": "__TODO__ Could not process invitation. The link may be expired or invalid.",
+      "success_sign_in_hint": "__TODO__ Use the email address that received this invitation and the password you just set."
+    },
+    "suspended": {
+      "title": "__TODO__ Account Suspended",
+      "description": "__TODO__ You declined the Terms of Service. Your account is suspended until you accept the current version.",
+      "back_to_login": "__TODO__ Back to login"
     }
   },
   "admin": {
@@ -195,7 +207,8 @@
         "description": "__TODO__ Description",
         "version": "__TODO__ Version",
         "status": "__TODO__ Status",
-        "actions": "__TODO__ Actions"
+        "actions": "__TODO__ Actions",
+        "exam_board": "__TODO__ Exam board"
       },
       "status": {
         "active": "__TODO__ Active",
@@ -215,7 +228,9 @@
         "cancel": "__TODO__ Cancel",
         "save": "__TODO__ Save changes",
         "create": "__TODO__ Create",
-        "close": "__TODO__ Close"
+        "close": "__TODO__ Close",
+        "exam_board_label": "__TODO__ Exam board",
+        "exam_board_placeholder": "__TODO__ e.g. Punjab Board, Cambridge"
       },
       "delete_modal": {
         "title": "__TODO__ Delete syllabus?",
@@ -372,14 +387,21 @@
         "cancel": "__TODO__ Cancel",
         "save": "__TODO__ Save changes",
         "create": "__TODO__ Create",
-        "close": "__TODO__ Close"
+        "close": "__TODO__ Close",
+        "slug_label": "__TODO__ Slug",
+        "slug_placeholder": "__TODO__ e.g. basic-district",
+        "applies_to_label": "__TODO__ Applies to",
+        "applies_to_school": "__TODO__ School",
+        "applies_to_district": "__TODO__ District"
       },
       "delete_modal": {
         "title": "__TODO__ Delete tier?",
         "description": "__TODO__ Are you sure you want to delete \"{name}\"?",
         "cancel": "__TODO__ Cancel",
         "confirm": "__TODO__ Delete"
-      }
+      },
+      "applies_to_label": "__TODO__ Applies to",
+      "slug_label": "__TODO__ Slug"
     },
     "tos": {
       "title": "__TODO__ Terms of Service",
@@ -537,6 +559,62 @@
         "pending_reviews": "زیر التوا جائزے",
         "days_to_act": "کارروائی میں دن"
       }
+    },
+    "users": {
+      "title": "__TODO__ Users",
+      "subtitle": "__TODO__ Manage user accounts in your scope — suspend, reactivate, or deactivate.",
+      "error": "__TODO__ Failed to load users",
+      "retry": "__TODO__ Retry",
+      "table_label": "__TODO__ Users table",
+      "empty": {
+        "title": "__TODO__ No users yet",
+        "description": "__TODO__ Users appear here after they accept an invitation or are created in your scope."
+      },
+      "col": {
+        "name": "__TODO__ Name",
+        "email": "__TODO__ Email",
+        "role": "__TODO__ Role",
+        "status": "__TODO__ Status",
+        "created": "__TODO__ Created",
+        "actions": "__TODO__ Actions"
+      },
+      "status": {
+        "active": "__TODO__ Active",
+        "suspended": "__TODO__ Suspended",
+        "deactivated": "__TODO__ Deactivated"
+      },
+      "roles": {
+        "platform_admin": "__TODO__ Platform Admin",
+        "district_admin": "__TODO__ District Admin",
+        "school_admin": "__TODO__ School Admin",
+        "coordinator": "__TODO__ Coordinator",
+        "teacher": "__TODO__ Teacher",
+        "student": "__TODO__ Student",
+        "parent": "__TODO__ Parent"
+      },
+      "actions": {
+        "suspend": "__TODO__ Suspend",
+        "reactivate": "__TODO__ Reactivate",
+        "deactivate": "__TODO__ Deactivate"
+      },
+      "confirm": {
+        "cancel": "__TODO__ Cancel",
+        "suspend": {
+          "title": "__TODO__ Suspend user?",
+          "description": "__TODO__ Suspend \"{name}\"? They will be unable to sign in until reactivated.",
+          "confirm": "__TODO__ Suspend"
+        },
+        "reactivate": {
+          "title": "__TODO__ Reactivate user?",
+          "description": "__TODO__ Reactivate \"{name}\"? They will be able to sign in again.",
+          "confirm": "__TODO__ Reactivate"
+        },
+        "deactivate": {
+          "title": "__TODO__ Deactivate user?",
+          "description": "__TODO__ Permanently deactivate \"{name}\"? This cannot be undone.",
+          "confirm": "__TODO__ Deactivate"
+        }
+      }
     }
   },
   "diagnostics": {
@@ -569,7 +647,43 @@
       "self_study_resumed_state": "__TODO__ Resumed last goal / material / plan view when available.",
       "self_study_loading_entry": "__TODO__ Loading self-study…",
       "self_study_entry_error": "__TODO__ Could not load self-study state.",
-      "self_study_session_link": "__TODO__ Open self-study session"
+      "self_study_session_link": "__TODO__ Open self-study session",
+      "title": "__TODO__ Welcome, Student",
+      "subtitle": "__TODO__ Your student dashboard. Lectures and study tools arrive in upcoming milestones.",
+      "profile_banner": "__TODO__ Add your target exam date to personalize your study plan — or skip for now.",
+      "profile_banner_dismiss": "__TODO__ Skip for now",
+      "exam_date_label": "__TODO__ Target exam date",
+      "exam_date_save": "__TODO__ Save exam date",
+      "exam_date_saved": "__TODO__ Exam date saved.",
+      "exam_date_error": "__TODO__ Could not save exam date. Choose today or a future date.",
+      "exam_date_future_warning": "__TODO__ That date is far in the future — you can change it anytime.",
+      "link_requests_title": "__TODO__ Parent link requests",
+      "link_requests_empty": "__TODO__ No pending parent link requests.",
+      "link_request_from": "__TODO__ {name} wants to link to your account",
+      "link_request_approve": "__TODO__ Approve",
+      "link_request_error": "__TODO__ Could not update link request. Please try again.",
+      "linked_parents_title": "__TODO__ Linked parents",
+      "linked_parents_empty": "__TODO__ No linked parents.",
+      "revoke_parent": "__TODO__ Revoke",
+      "access_state_label": "__TODO__ Parent access",
+      "access_state_LINKED": "__TODO__ At least one parent has read-only access",
+      "access_state_UNLINKED": "__TODO__ No parent read-only access",
+      "data_rights_link": "__TODO__ Data & privacy",
+      "graduation_banner_title": "__TODO__ You've graduated",
+      "graduation_banner_body": "__TODO__ Lecture mode is read-only. Self-Study stays fully available until your account moves to Independent mode.",
+      "graduation_migration_date": "__TODO__ Independent migration scheduled: {date}",
+      "migrate_now": "__TODO__ Migrate to Independent now",
+      "migrate_now_confirm_title": "__TODO__ Migrate now?",
+      "migrate_now_confirm_body": "__TODO__ This moves your account to Independent mode permanently. Same email and password. You cannot return to the school tenant.",
+      "migrate_now_confirm": "__TODO__ Confirm migrate",
+      "migrate_now_cancel": "__TODO__ Cancel",
+      "migrate_now_error": "__TODO__ Could not migrate. Try again or wait for the scheduled migration.",
+      "migrate_now_success": "__TODO__ Migration complete. Sign in again to use Independent mode.",
+      "exam_frameworks_link": "__TODO__ Exam frameworks",
+      "lecture_section_title": "__TODO__ Lecture",
+      "lecture_section_body": "__TODO__ Class lectures, teacher Q&A, and assigned materials appear here while you are in Lecture mode.",
+      "self_study_section_title": "__TODO__ Self-Study",
+      "self_study_section_body": "__TODO__ Your self-study plan and diagnostic focus areas guide this mode. Full planning arrives in a later milestone — coaching focus from your diagnostic already seeds Cognitive DNA for AI personalization."
     },
     "quizzes": {
       "title": "آپ کے کوئز",
@@ -750,6 +864,84 @@
       "error": "Could not load study mode. Try again.",
       "retry": "Retry",
       "switch_error": "Could not switch mode. Please try again."
+    },
+    "onboarding": {
+      "header_title": "__TODO__ Complete your profile",
+      "title": "__TODO__ Welcome — confirm your details",
+      "subtitle": "__TODO__ Confirm your name, choose your language, and accept the Terms of Service to continue.",
+      "modes_title": "__TODO__ Choose how you study",
+      "modes_subtitle": "__TODO__ Pick at least one mode. You can use both Lecture and Self-Study.",
+      "name_label": "__TODO__ Full name",
+      "language_label": "__TODO__ Preferred language",
+      "language_en": "__TODO__ English",
+      "language_ur": "__TODO__ Urdu",
+      "language_sd": "__TODO__ Sindhi",
+      "language_ps": "__TODO__ Pashto",
+      "tos_label": "__TODO__ I accept the Terms of Service",
+      "profile_submit": "__TODO__ Continue",
+      "lecture_mode": "__TODO__ Lecture mode (class-based)",
+      "self_study_mode": "__TODO__ Self-study mode",
+      "modes_submit": "__TODO__ Start studying",
+      "error_generic": "__TODO__ Something went wrong. Please try again."
+    },
+    "data_rights": {
+      "title": "__TODO__ Data & privacy",
+      "subtitle": "__TODO__ Under Pakistan's PDPB 2025 you can export your personal data or request account deletion.",
+      "back_to_dashboard": "__TODO__ Back to dashboard",
+      "export_title": "__TODO__ Download your data",
+      "export_policy": "__TODO__ Request a ZIP bundle of your personal data. Exports are ready within 24 hours and downloadable for 7 days.",
+      "export_request": "__TODO__ Request export",
+      "export_download": "__TODO__ Download export",
+      "export_requested": "__TODO__ Export requested — we will notify you when it is ready.",
+      "export_status": "__TODO__ Latest export status: {status}",
+      "deletion_title": "__TODO__ Delete your account",
+      "deletion_policy": "__TODO__ Deletion requests enter a 30-day grace period and are queued for review. We do not hard-delete immediately because audit records must be retained.",
+      "deletion_confirm_label": "__TODO__ I understand my request enters a 30-day grace period and is queued for review — not an instant deletion.",
+      "deletion_request": "__TODO__ Submit deletion request",
+      "deletion_requested": "__TODO__ Deletion request received. You may cancel during the grace period.",
+      "deletion_grace_active": "__TODO__ Deletion scheduled for review after {date}. You may cancel until then.",
+      "deletion_cancel": "__TODO__ Cancel deletion request",
+      "deletion_cancelled": "__TODO__ Deletion request cancelled.",
+      "download_started": "__TODO__ Download started.",
+      "error_generic": "__TODO__ Something went wrong. Please try again."
+    },
+    "frameworks": {
+      "title": "__TODO__ Exam Frameworks",
+      "subtitle": "__TODO__ Pick an exam target to get an AI-built study plan — topics, weekly pacing, and exam strategy.",
+      "error": "__TODO__ Couldn't load your frameworks.",
+      "retry": "__TODO__ Retry",
+      "my_title": "__TODO__ My frameworks",
+      "my_empty_title": "__TODO__ No frameworks selected yet",
+      "my_empty_description": "__TODO__ Browse below and select an exam target to start a study plan.",
+      "status": {
+        "active": "__TODO__ Active",
+        "abandoned": "__TODO__ Dropped"
+      },
+      "version_label": "__TODO__ Study plan v{version}",
+      "update_available": "__TODO__ An updated plan (v{version}) is available.",
+      "switch": "__TODO__ Switch to new version",
+      "view_plan": "__TODO__ View study plan",
+      "drop": "__TODO__ Drop",
+      "browse_title": "__TODO__ Browse frameworks",
+      "region_label": "__TODO__ Region",
+      "region_placeholder": "__TODO__ e.g. Punjab",
+      "grade_label": "__TODO__ Grade",
+      "browse_button": "__TODO__ Browse",
+      "browse_hint": "__TODO__ Enter your region and grade to see matching exam frameworks.",
+      "browse_empty_title": "__TODO__ No frameworks match",
+      "browse_empty_description": "__TODO__ No published frameworks for that region and grade yet.",
+      "select": "__TODO__ Select",
+      "selected": "__TODO__ Selected",
+      "plan_modal": {
+        "title": "__TODO__ {name} — study plan",
+        "close": "__TODO__ Close",
+        "error": "__TODO__ Couldn't load the study plan.",
+        "version": "__TODO__ Version",
+        "topics": "__TODO__ Topics",
+        "weeks": "__TODO__ Weeks planned",
+        "topics_heading": "__TODO__ Topics (by past-paper weight)",
+        "no_topics": "__TODO__ No topics in this plan yet."
+      }
     }
   },
   "independent": {
@@ -853,6 +1045,30 @@
           "coaching_act": "__TODO__ I'll try this",
           "coaching_dismiss": "__TODO__ Not now"
         }
+      },
+      "header_title": "__TODO__ Independent Teacher",
+      "logout": "__TODO__ Sign out",
+      "nav": {
+        "aria_label": "__TODO__ Independent teacher navigation",
+        "dashboard": "__TODO__ Dashboard",
+        "lectures": "__TODO__ Create Lecture"
+      },
+      "onboarding": {
+        "header_title": "__TODO__ Complete your profile",
+        "title": "__TODO__ Welcome — complete your profile",
+        "subtitle": "__TODO__ Tell us your name and preferred language to get started.",
+        "name_label": "__TODO__ Full name",
+        "language_label": "__TODO__ Preferred language",
+        "language_en": "__TODO__ English",
+        "language_ur": "__TODO__ Urdu",
+        "language_sd": "__TODO__ Sindhi",
+        "language_ps": "__TODO__ Pashto",
+        "submit": "__TODO__ Save profile and continue",
+        "error_generic": "__TODO__ Could not save profile. Please try again."
+      },
+      "home": {
+        "ready_banner": "__TODO__ You are ready to use IqbalAI.",
+        "welcome": "__TODO__ Welcome, {name}. Your independent workspace is ready."
       }
     },
     "student": {
@@ -890,6 +1106,31 @@
         "self_study_only": "__TODO__ Self-Study Mode is your only mode — no lecture mode switcher.",
         "diagnostic_deferred": "__TODO__ Diagnostic: coming soon (M-08 hook present)."
       }
+    },
+    "signup": {
+      "title": "__TODO__ Create your independent account",
+      "subtitle": "__TODO__ Sign up as an independent teacher or student — no school required.",
+      "role_label": "__TODO__ I am a",
+      "role_teacher": "__TODO__ Independent Teacher",
+      "role_student": "__TODO__ Independent Student",
+      "name_label": "__TODO__ Full name",
+      "email_label": "__TODO__ Email",
+      "language_label": "__TODO__ Preferred language",
+      "language_en": "__TODO__ English",
+      "language_ur": "__TODO__ Urdu",
+      "language_sd": "__TODO__ Sindhi",
+      "language_ps": "__TODO__ Pashto",
+      "password_label": "__TODO__ Password",
+      "confirm_password_label": "__TODO__ Confirm password",
+      "passwords_must_match": "__TODO__ Passwords must match",
+      "submit": "__TODO__ Create account",
+      "have_account": "__TODO__ Already have an account? Sign in",
+      "success": "__TODO__ Your account is ready. Sign in to continue.",
+      "go_login": "__TODO__ Sign in",
+      "error_generic": "__TODO__ Could not create account. Please try again.",
+      "grade_label": "__TODO__ Grade level",
+      "exam_framework_label": "__TODO__ Exam framework",
+      "exam_framework_placeholder": "__TODO__ Select your exam target"
     }
   },
   "school_admin": {
@@ -899,8 +1140,56 @@
         "diagnostic_started": "__TODO__ Diagnostic started",
         "diagnostic_completed": "__TODO__ Diagnostic completed",
         "diagnostic_retaken": "__TODO__ Diagnostic retaken",
-        "cognitive_dna_seeded": "__TODO__ Cognitive DNA seeded from diagnostic"
-      }
+        "cognitive_dna_seeded": "__TODO__ Cognitive DNA seeded from diagnostic",
+        "school_library_item_uploaded": "__TODO__ Library item uploaded",
+        "school_library_item_published": "__TODO__ Reference published to school",
+        "school_library_item_deleted": "__TODO__ Library item deleted",
+        "school_library_item_ingested": "__TODO__ Library item ingested",
+        "school_library_item_selection_removed": "__TODO__ Library selection removed",
+        "capacity_updated": "__TODO__ Teacher capacity updated",
+        "capacity_override": "__TODO__ Capacity override (elevated)",
+        "student_enrolled": "__TODO__ Student enrolled",
+        "bulk_import_dry_run_complete": "__TODO__ Bulk import validated",
+        "bulk_import_committed": "__TODO__ Bulk import committed",
+        "user_parent_signup": "__TODO__ Parent self-signup",
+        "student_profile_basic_completed": "__TODO__ Student profile basics completed",
+        "student_modes_selected": "__TODO__ Student study modes selected",
+        "student_exam_date_set": "__TODO__ Student exam date set",
+        "parent_link_requested": "__TODO__ Parent link requested",
+        "parent_link_approved": "__TODO__ Parent link approved",
+        "parent_link_revoked_by_parent": "__TODO__ Parent link revoked (parent)",
+        "parent_link_revoked_by_student": "__TODO__ Parent link revoked (student)",
+        "parent_link_re_requested": "__TODO__ Parent link re-requested",
+        "data_rights_export_requested": "__TODO__ Data export requested (elevated)",
+        "data_rights_deletion_requested": "__TODO__ Deletion requested (elevated)",
+        "data_rights_deletion_cancelled": "__TODO__ Deletion cancelled (elevated)",
+        "graduation_requested": "__TODO__ Graduation requested",
+        "graduation_approved": "__TODO__ Graduation approved",
+        "graduation_migrated": "__TODO__ Student migrated to independent (elevated)",
+        "graduation_migration_failed": "__TODO__ Migration failed (elevated)",
+        "promotion_requested": "__TODO__ Promotion requested",
+        "promotion_approved": "__TODO__ Promotion approved",
+        "promotion_rejected": "__TODO__ Promotion rejected",
+        "promotion_executed": "__TODO__ Promotion executed",
+        "promotion_failed": "__TODO__ Promotion execution failed (elevated)"
+      },
+      "title": "__TODO__ Audit Log",
+      "subtitle": "__TODO__ Recent actions in your school. Last 50 entries shown.",
+      "error": "__TODO__ Failed to load audit log",
+      "retry": "__TODO__ Retry",
+      "table_label": "__TODO__ School audit log entries",
+      "showing_last": "__TODO__ Showing {count} most recent entries",
+      "empty": {
+        "title": "__TODO__ No audit entries yet",
+        "description": "__TODO__ Actions in your school will appear here."
+      },
+      "col": {
+        "when": "__TODO__ When",
+        "action": "__TODO__ Action",
+        "actor": "__TODO__ Actor (ID)",
+        "target": "__TODO__ Target"
+      },
+      "flagged": "__TODO__ Flagged"
     },
     "nav": {
       "aria_label": "__TODO__ School admin navigation",
@@ -909,7 +1198,102 @@
       "coordinators": "__TODO__ Coordinators",
       "teachers": "__TODO__ Teachers",
       "audit_log": "__TODO__ Audit Log",
-      "teacher_metrics": "__TODO__ Teacher Metrics"
+      "teacher_metrics": "__TODO__ Teacher Metrics",
+      "promotions": "__TODO__ Promotions",
+      "graduation": "__TODO__ Graduation"
+    },
+    "header_title": "__TODO__ School dashboard",
+    "logout": "__TODO__ Sign out",
+    "graduation": {
+      "title": "__TODO__ Graduation approvals",
+      "subtitle": "__TODO__ Approve per-student graduation requests from Coordinators.",
+      "error": "__TODO__ Failed to load graduation requests",
+      "retry": "__TODO__ Retry",
+      "empty_title": "__TODO__ No pending graduations",
+      "empty_description": "__TODO__ When a Coordinator requests graduation for a student, it will appear here.",
+      "student_label": "__TODO__ Student {id}",
+      "pending_hint": "__TODO__ Pending approval",
+      "approve": "__TODO__ Approve",
+      "generic_error": "__TODO__ Could not approve the graduation request."
+    },
+    "promotions": {
+      "title": "__TODO__ Promotion approvals",
+      "subtitle": "__TODO__ Review Coordinator promotion requests for your school.",
+      "error": "__TODO__ Failed to load promotion requests",
+      "retry": "__TODO__ Retry",
+      "empty_title": "__TODO__ No pending promotions",
+      "empty_description": "__TODO__ When a Coordinator submits a promotion, it will appear here.",
+      "grade_label": "__TODO__ Grade {gradeId}",
+      "exclusion_count": "__TODO__ {count} held back",
+      "approve": "__TODO__ Approve",
+      "reject": "__TODO__ Reject",
+      "generic_error": "__TODO__ Could not update the promotion request.",
+      "reject_modal": {
+        "title": "__TODO__ Reject promotion?",
+        "reason_label": "__TODO__ Reason",
+        "cancel": "__TODO__ Cancel",
+        "confirm": "__TODO__ Reject"
+      }
+    },
+    "dashboard": {
+      "title": "__TODO__ Welcome to your school",
+      "subtitle": "__TODO__ Your school dashboard is ready. User and coordinator management arrives in upcoming milestones."
+    },
+    "coordinators": {
+      "title": "__TODO__ Coordinators",
+      "subtitle": "__TODO__ Invite coordinators and assign their grade scope.",
+      "invite_button": "__TODO__ Invite coordinator",
+      "error": "__TODO__ Failed to load coordinators",
+      "retry": "__TODO__ Retry",
+      "table_label": "__TODO__ Coordinators table",
+      "empty": {
+        "title": "__TODO__ No coordinators yet",
+        "description": "__TODO__ Invite your first coordinator with a grade scope."
+      },
+      "col": {
+        "name": "__TODO__ Name",
+        "email": "__TODO__ Email",
+        "scope": "__TODO__ Grade scope",
+        "status": "__TODO__ Status"
+      },
+      "invite_modal": {
+        "title": "__TODO__ Invite Coordinator",
+        "email_label": "__TODO__ Email",
+        "name_label": "__TODO__ Display name",
+        "scope_label": "__TODO__ Grade scope",
+        "cancel": "__TODO__ Cancel",
+        "send": "__TODO__ Send invite",
+        "close": "__TODO__ Close",
+        "success": "__TODO__ Invitation sent to {email}. They have 7 days to accept.",
+        "done": "__TODO__ Done"
+      }
+    },
+    "teachers": {
+      "title": "__TODO__ Teachers",
+      "subtitle": "__TODO__ Invite teachers to your school.",
+      "invite_button": "__TODO__ Invite teacher",
+      "error": "__TODO__ Failed to load teachers",
+      "retry": "__TODO__ Retry",
+      "table_label": "__TODO__ Teachers table",
+      "empty": {
+        "title": "__TODO__ No teachers yet",
+        "description": "__TODO__ Invite your first teacher to get started."
+      },
+      "col": {
+        "name": "__TODO__ Name",
+        "email": "__TODO__ Email",
+        "status": "__TODO__ Status"
+      },
+      "invite_modal": {
+        "title": "__TODO__ Invite Teacher",
+        "email_label": "__TODO__ Email",
+        "name_label": "__TODO__ Display name",
+        "cancel": "__TODO__ Cancel",
+        "send": "__TODO__ Send invite",
+        "close": "__TODO__ Close",
+        "success": "__TODO__ Invitation sent to {email}. They have 7 days to accept.",
+        "done": "__TODO__ Done"
+      }
     }
   },
   "teacher": {
@@ -1199,6 +1583,61 @@
       "tab_reviews": "جائزے",
       "from_review": "آپ نے یہ لیکچر روزانہ جائزے سے کھولا ہے — ترمیم کے لیے طلبہ کے سوالات سے رہنمائی لیں۔",
       "back_to_review": "جائزے پر واپس"
+    },
+    "onboarding": {
+      "header_title": "__TODO__ Complete your profile",
+      "title": "__TODO__ Welcome — complete your teacher profile",
+      "subtitle": "__TODO__ Tell us about yourself before you can use the teacher dashboard. This step is required on first login.",
+      "name_label": "__TODO__ Full name",
+      "name_required": "__TODO__ Name is required",
+      "province_label": "__TODO__ Province / region",
+      "district_label": "__TODO__ District (optional)",
+      "language_label": "__TODO__ Preferred language",
+      "language_en": "__TODO__ English",
+      "language_ur": "__TODO__ Urdu",
+      "language_sd": "__TODO__ Sindhi",
+      "language_ps": "__TODO__ Pashto",
+      "subjects_label": "__TODO__ Subjects you teach",
+      "subjects_help": "__TODO__ Select all subjects that apply. Your Coordinator will assign Grade-Subject offerings separately.",
+      "subjects_required": "__TODO__ Select at least one subject",
+      "subjects_empty": "__TODO__ No subjects are configured for your school yet. Ask your Coordinator to add subjects first.",
+      "bio_label": "__TODO__ Brief bio (optional)",
+      "submit": "__TODO__ Save profile and continue",
+      "saving": "__TODO__ Saving…",
+      "load_error": "__TODO__ Could not load subject options",
+      "retry": "__TODO__ Retry",
+      "error_generic": "__TODO__ Could not save your profile. Please try again."
+    },
+    "dashboard": {
+      "title": "__TODO__ Welcome, Teacher",
+      "subtitle": "__TODO__ Your teacher dashboard. Content library and lecture tools arrive in upcoming milestones.",
+      "awaiting_assignment": "__TODO__ Profile complete — waiting for your Coordinator to assign at least one Grade-Subject offering ({count} assigned so far).",
+      "ready_banner": "__TODO__ You are ready to teach. Your Coordinator has assigned you to at least one Grade-Subject offering."
+    },
+    "capacity": {
+      "title": "__TODO__ Teaching capacity",
+      "subtitle": "__TODO__ Set how many Grade-Subject offerings you can hold at once.",
+      "field_label": "__TODO__ Capacity",
+      "field_help": "__TODO__ Between {min} and {max}. You currently have {count} assignment(s).",
+      "below_assignments_warning": "__TODO__ Capacity {capacity} is below your {count} current assignment(s). This is allowed, but new assignments are blocked until you are under cap.",
+      "currently_below_assignments": "__TODO__ Your saved capacity is below your {count} current assignment(s).",
+      "admin_override_help": "__TODO__ If you need more assignments than your capacity allows, ask your School Admin — they can override when assigning offerings.",
+      "save": "__TODO__ Save capacity",
+      "saving": "__TODO__ Saving…",
+      "saved": "__TODO__ Capacity saved.",
+      "error_generic": "__TODO__ Could not save capacity. Please try again."
+    },
+    "library_upload": {
+      "title": "__TODO__ Upload reference material",
+      "subtitle": "__TODO__ Upload a PDF to your school content library. Files are deduplicated per school.",
+      "title_label": "__TODO__ Title",
+      "file_label": "__TODO__ PDF file",
+      "file_help": "__TODO__ PDF only, up to 100 MB.",
+      "submit": "__TODO__ Upload PDF",
+      "uploading": "__TODO__ Uploading…",
+      "success_new": "__TODO__ \"{title}\" uploaded and pending ingestion.",
+      "success_deduped": "__TODO__ \"{title}\" already exists in your school library — storage reused.",
+      "error_generic": "__TODO__ Upload failed. Check the file and try again."
     }
   },
   "district_admin": {
@@ -1208,6 +1647,61 @@
       "schools": "__TODO__ Schools",
       "users": "__TODO__ Users",
       "teacher_metrics": "__TODO__ Teacher Metrics"
+    },
+    "badge": "__TODO__ District",
+    "role": "__TODO__ District Admin",
+    "logout": "__TODO__ Sign out",
+    "schools": {
+      "title": "__TODO__ Schools",
+      "subtitle": "__TODO__ Manage schools within your district.",
+      "platform_subtitle": "__TODO__ Select a district to view and manage its schools.",
+      "district_filter_label": "__TODO__ District",
+      "district_filter_placeholder": "__TODO__ Select a district…",
+      "error": "__TODO__ Failed to load schools",
+      "retry": "__TODO__ Retry",
+      "add_button": "__TODO__ Add school",
+      "table_label": "__TODO__ Schools table",
+      "empty": {
+        "title": "__TODO__ No schools yet",
+        "description": "__TODO__ Create the first school in this district.",
+        "cta": "__TODO__ Add first school"
+      },
+      "col": {
+        "name": "__TODO__ Name",
+        "created": "__TODO__ Created",
+        "actions": "__TODO__ Actions"
+      },
+      "actions": {
+        "delete": "__TODO__ Delete {name}",
+        "invite": "__TODO__ Invite admin for {name}"
+      },
+      "invite_modal": {
+        "title": "__TODO__ Invite School Admin — {name}",
+        "email_label": "__TODO__ Email",
+        "email_placeholder": "__TODO__ admin@school.example",
+        "name_label": "__TODO__ Display name",
+        "name_placeholder": "__TODO__ Full name",
+        "cancel": "__TODO__ Cancel",
+        "send": "__TODO__ Send invite",
+        "close": "__TODO__ Close",
+        "success": "__TODO__ Invitation sent to {email}. They have 7 days to accept.",
+        "done": "__TODO__ Done"
+      },
+      "modal": {
+        "create_title": "__TODO__ New school",
+        "district_label": "__TODO__ District",
+        "name_label": "__TODO__ Name",
+        "name_placeholder": "__TODO__ e.g. Sample School",
+        "cancel": "__TODO__ Cancel",
+        "create": "__TODO__ Create",
+        "close": "__TODO__ Close"
+      },
+      "delete_modal": {
+        "title": "__TODO__ Delete school?",
+        "description": "__TODO__ Are you sure you want to delete \"{name}\"?",
+        "cancel": "__TODO__ Cancel",
+        "confirm": "__TODO__ Delete"
+      }
     }
   },
   "widgets": {
@@ -1325,6 +1819,537 @@
       "due_loading": "فلش کارڈز لوڈ ہو رہے ہیں…",
       "due_error": "فلش کارڈز لوڈ نہیں ہو سکے۔",
       "due_empty": "ابھی کوئی فلش کارڈ نہیں۔"
+    }
+  },
+  "school_library": {
+    "curriculum": {
+      "upload": {
+        "page_title": "__TODO__ Upload curriculum",
+        "page_subtitle": "__TODO__ Add an official curriculum PDF for your school. Curricula are always shared school-wide.",
+        "public_notice": "__TODO__ Curricula are always visible to everyone in your school — there is no private option.",
+        "title_label": "__TODO__ Title",
+        "title_placeholder": "__TODO__ Punjab Physics Grade 9",
+        "subject_label": "__TODO__ Subject",
+        "subject_placeholder": "__TODO__ Select a subject",
+        "grade_label": "__TODO__ Grade",
+        "grade_placeholder": "__TODO__ Select a grade",
+        "language_label": "__TODO__ Language",
+        "language_en": "__TODO__ English",
+        "language_ur": "__TODO__ Urdu",
+        "language_sd": "__TODO__ Sindhi",
+        "language_ps": "__TODO__ Pashto",
+        "file_label": "__TODO__ Curriculum PDF",
+        "file_help": "__TODO__ PDF only, up to 100 MB.",
+        "file_selected": "__TODO__ Selected: {name}",
+        "submit": "__TODO__ Upload curriculum",
+        "submitting": "__TODO__ Uploading…",
+        "error_generic": "__TODO__ Upload failed. Check the file and try again.",
+        "file_read_error": "__TODO__ Could not read the PDF. Copy it to your Desktop, close any editor, then try again.",
+        "invalid_pdf": "__TODO__ This file is not a valid PDF. In Word or Google Docs use File → Save as PDF / Export as PDF — renaming .docx to .pdf does not work."
+      },
+      "detail": {
+        "subtitle": "__TODO__ School curriculum — shared with all teachers in your school.",
+        "error": "__TODO__ Could not load this curriculum item.",
+        "visibility_label": "__TODO__ Visibility",
+        "visibility_public": "__TODO__ School public",
+        "language_label": "__TODO__ Language",
+        "grade_label": "__TODO__ Grade level",
+        "grade_unknown": "__TODO__ Not tagged",
+        "content_type_label": "__TODO__ Type",
+        "content_type_curriculum": "__TODO__ Curriculum",
+        "topic_tree_title": "__TODO__ Topic tree",
+        "topic_tree_pending": "__TODO__ Topic tree will appear once ingestion completes.",
+        "topic_tree_empty": "__TODO__ No topics were extracted for this curriculum.",
+        "topic_tree_degraded": "__TODO__ Structured parsing could not build a topic tree. You can still use this curriculum, but topic picking may be freeform.",
+        "upload_another": "__TODO__ Upload another curriculum",
+        "status": {
+          "pending": "__TODO__ Pending",
+          "ingesting": "__TODO__ Ingesting",
+          "available": "__TODO__ Available",
+          "failed": "__TODO__ Failed"
+        }
+      }
+    },
+    "reference": {
+      "upload": {
+        "page_title": "__TODO__ Upload reference book",
+        "page_subtitle": "__TODO__ Add supplementary material to your library. Reference books are private by default — share with the school only when you choose.",
+        "privacy_toggle_label": "__TODO__ Make available to the school in the Content Library",
+        "privacy_toggle_help": "__TODO__ When unchecked, only you can see this reference book.",
+        "admin_public_notice": "__TODO__ Reference books uploaded by administrators are always shared with the whole school.",
+        "title_label": "__TODO__ Title",
+        "title_placeholder": "__TODO__ Physics past papers 2024",
+        "subject_label": "__TODO__ Subject (optional)",
+        "subject_placeholder": "__TODO__ Select a subject",
+        "grade_label": "__TODO__ Grade (optional)",
+        "grade_placeholder": "__TODO__ Select a grade",
+        "language_label": "__TODO__ Language",
+        "language_en": "__TODO__ English",
+        "language_ur": "__TODO__ Urdu",
+        "language_sd": "__TODO__ Sindhi",
+        "language_ps": "__TODO__ Pashto",
+        "file_label": "__TODO__ Reference PDF",
+        "file_help": "__TODO__ PDF only, up to 100 MB.",
+        "file_selected": "__TODO__ Selected: {name}",
+        "submit": "__TODO__ Upload reference book",
+        "submitting": "__TODO__ Uploading…",
+        "error_generic": "__TODO__ Upload failed. Check the file and try again.",
+        "file_read_error": "__TODO__ Could not read the PDF. Copy it to your Desktop, close any editor, then try again.",
+        "invalid_pdf": "__TODO__ This file is not a valid PDF. In Word or Google Docs use File → Save as PDF / Export as PDF — renaming .docx to .pdf does not work.",
+        "dedup_public_notice": "__TODO__ This material is already in the school library — using the existing public version."
+      },
+      "detail": {
+        "subtitle": "__TODO__ Reference book in your school content library.",
+        "error": "__TODO__ Could not load this reference book.",
+        "visibility_label": "__TODO__ Visibility",
+        "visibility_public": "__TODO__ School public",
+        "visibility_private": "__TODO__ Private — only you",
+        "language_label": "__TODO__ Language",
+        "grade_label": "__TODO__ Grade level",
+        "grade_unknown": "__TODO__ Not tagged",
+        "content_type_label": "__TODO__ Type",
+        "content_type_reference": "__TODO__ Reference book",
+        "unpublish_blocked": "__TODO__ Once shared with the school, content cannot be made private. You can remove your selection but the content stays available to others.",
+        "publish_section_title": "__TODO__ Share with your school",
+        "publish_section_help": "__TODO__ Publishing makes this reference book visible to other teachers in your school. This cannot be undone.",
+        "publish_button": "__TODO__ Make available to school",
+        "publishing": "__TODO__ Publishing…",
+        "publish_success": "__TODO__ This reference book is now available to your school.",
+        "publish_error": "__TODO__ Could not publish this reference book.",
+        "remove_selection_section_title": "__TODO__ Remove from your library",
+        "remove_selection_help": "__TODO__ Removes this item from your selections. The reference book stays available to others in the school.",
+        "remove_selection_button": "__TODO__ Remove my selection",
+        "removing_selection": "__TODO__ Removing…",
+        "remove_selection_error": "__TODO__ Could not remove your selection.",
+        "upload_another": "__TODO__ Upload another reference book",
+        "status": {
+          "pending": "__TODO__ Pending",
+          "ingesting": "__TODO__ Ingesting",
+          "available": "__TODO__ Available",
+          "failed": "__TODO__ Failed"
+        }
+      }
+    },
+    "browse": {
+      "page_title": "__TODO__ Content Library",
+      "page_subtitle": "__TODO__ Browse curricula and reference books shared with your school, plus your private uploads.",
+      "search_label": "__TODO__ Search by title",
+      "search_placeholder": "__TODO__ Physics notes",
+      "subject_label": "__TODO__ Subject",
+      "grade_label": "__TODO__ Grade context",
+      "grade_help": "__TODO__ Shows content for this grade and lower. Untagged reference books always appear.",
+      "language_label": "__TODO__ Language",
+      "content_type_label": "__TODO__ Content type",
+      "all_subjects": "__TODO__ All subjects",
+      "all_grades": "__TODO__ All grades",
+      "all_languages": "__TODO__ All languages",
+      "all_content_types": "__TODO__ All types",
+      "clear_filters": "__TODO__ Clear filters",
+      "column_title": "__TODO__ Title",
+      "column_type": "__TODO__ Type",
+      "column_visibility": "__TODO__ Visibility",
+      "column_status": "__TODO__ Status",
+      "column_language": "__TODO__ Language",
+      "grade_tag": "__TODO__ Grade {grade}",
+      "visibility_public": "__TODO__ School public",
+      "visibility_private": "__TODO__ Private",
+      "content_type_curriculum": "__TODO__ Curriculum",
+      "content_type_reference": "__TODO__ Reference",
+      "language_en": "__TODO__ English",
+      "language_ur": "__TODO__ Urdu",
+      "language_sd": "__TODO__ Sindhi",
+      "language_ps": "__TODO__ Pashto",
+      "empty_title": "__TODO__ No library items yet",
+      "empty_description": "__TODO__ Upload a curriculum or reference book, or adjust your filters.",
+      "error": "__TODO__ Could not load the content library.",
+      "status": {
+        "pending": "__TODO__ Pending",
+        "ingesting": "__TODO__ Ingesting",
+        "available": "__TODO__ Available",
+        "failed": "__TODO__ Failed"
+      }
+    },
+    "ingestion": {
+      "failed_title": "__TODO__ Ingestion failed",
+      "failed_unknown": "__TODO__ Ingestion failed for an unknown reason.",
+      "retry_button": "__TODO__ Retry ingestion",
+      "retrying": "__TODO__ Retrying…",
+      "retry_error": "__TODO__ Could not retry ingestion.",
+      "status_help": {
+        "pending": "__TODO__ This item is waiting to be ingested.",
+        "ingesting": "__TODO__ Ingestion is in progress — this page updates automatically."
+      }
+    },
+    "lifecycle": {
+      "delete_section_title": "__TODO__ Delete from library",
+      "delete_section_help": "__TODO__ Soft-deletes this item from the library. Stored content is retained for existing citations.",
+      "delete_button": "__TODO__ Delete item",
+      "deleting": "__TODO__ Deleting…",
+      "delete_error": "__TODO__ Could not delete this item."
+    }
+  },
+  "coordinator": {
+    "header_title": "__TODO__ Coordinator dashboard",
+    "scope_label": "__TODO__ Scope: {scope}",
+    "logout": "__TODO__ Sign out",
+    "nav": {
+      "aria_label": "__TODO__ Coordinator navigation",
+      "dashboard": "__TODO__ Dashboard",
+      "subjects": "__TODO__ Subjects",
+      "grades": "__TODO__ Grades",
+      "graduation": "__TODO__ Graduation",
+      "curriculum": "__TODO__ Curriculum",
+      "bulk_import": "__TODO__ Bulk Import"
+    },
+    "graduation": {
+      "title": "__TODO__ Graduation requests",
+      "subtitle": "__TODO__ Request graduation for a final-grade student (escape hatch alongside year-end promotion).",
+      "error": "__TODO__ Failed to load graduation requests",
+      "retry": "__TODO__ Retry",
+      "empty_title": "__TODO__ No graduation requests yet",
+      "empty_description": "__TODO__ Submit a request for a final-grade student to start the School Admin approval flow.",
+      "student_id_label": "__TODO__ Student user ID",
+      "student_id_placeholder": "__TODO__ Paste the student user ID",
+      "student_id_required": "__TODO__ Student user ID is required",
+      "create_button": "__TODO__ Request graduation",
+      "create_error": "__TODO__ Could not create the graduation request.",
+      "student_label": "__TODO__ Student {id}",
+      "status_label": "__TODO__ Status: {status}"
+    },
+    "dashboard": {
+      "title": "__TODO__ Welcome, Coordinator",
+      "subtitle": "__TODO__ Your grade-scoped dashboard is ready. Subject and grade management arrives in upcoming milestones."
+    },
+    "subjects": {
+      "title": "__TODO__ Subjects",
+      "subtitle": "__TODO__ Manage your school's subject catalogue — add, rename, change language, or archive.",
+      "add_button": "__TODO__ Add subject",
+      "show_archived": "__TODO__ Show archived",
+      "error": "__TODO__ Failed to load subjects",
+      "retry": "__TODO__ Retry",
+      "table_label": "__TODO__ Subjects table",
+      "empty": {
+        "title": "__TODO__ No subjects yet",
+        "description": "__TODO__ Add your first subject to start building the catalogue for your school.",
+        "cta": "__TODO__ Add subject"
+      },
+      "col": {
+        "name": "__TODO__ Name",
+        "language": "__TODO__ Language",
+        "status": "__TODO__ Status",
+        "created": "__TODO__ Created",
+        "actions": "__TODO__ Actions"
+      },
+      "status": {
+        "active": "__TODO__ Active",
+        "archived": "__TODO__ Archived"
+      },
+      "languages": {
+        "en": "__TODO__ English",
+        "ur": "__TODO__ Urdu",
+        "sd": "__TODO__ Sindhi",
+        "ps": "__TODO__ Pashto"
+      },
+      "actions": {
+        "edit": "__TODO__ Edit {name}",
+        "archive": "__TODO__ Archive {name}"
+      },
+      "modal": {
+        "create_title": "__TODO__ Add subject",
+        "edit_title": "__TODO__ Edit subject",
+        "close": "__TODO__ Close",
+        "cancel": "__TODO__ Cancel",
+        "create": "__TODO__ Create",
+        "save": "__TODO__ Save changes",
+        "name_label": "__TODO__ Subject name",
+        "name_placeholder": "__TODO__ e.g. Physics",
+        "name_required": "__TODO__ Subject name is required",
+        "language_label": "__TODO__ Language",
+        "duplicate_error": "__TODO__ A subject with this name already exists in your school.",
+        "generic_error": "__TODO__ Something went wrong. Please try again."
+      },
+      "archive_modal": {
+        "title": "__TODO__ Archive subject?",
+        "description": "__TODO__ Archive \"{name}\"? It will be hidden from the default list but kept for records.",
+        "cancel": "__TODO__ Cancel",
+        "confirm": "__TODO__ Archive"
+      }
+    },
+    "grades": {
+      "title": "__TODO__ Grades",
+      "subtitle": "__TODO__ Manage grades for the active academic session — add or archive.",
+      "add_button": "__TODO__ Add grade",
+      "show_archived": "__TODO__ Show archived",
+      "error": "__TODO__ Failed to load grades",
+      "retry": "__TODO__ Retry",
+      "table_label": "__TODO__ Grades table",
+      "empty": {
+        "title": "__TODO__ No grades yet",
+        "description": "__TODO__ Add your first grade for the active session.",
+        "cta": "__TODO__ Add grade"
+      },
+      "col": {
+        "name": "__TODO__ Name",
+        "session": "__TODO__ Session",
+        "status": "__TODO__ Status",
+        "created": "__TODO__ Created",
+        "actions": "__TODO__ Actions"
+      },
+      "status": {
+        "active": "__TODO__ Active",
+        "archived": "__TODO__ Archived"
+      },
+      "actions": {
+        "archive": "__TODO__ Archive {name}"
+      },
+      "modal": {
+        "create_title": "__TODO__ Add grade",
+        "cancel": "__TODO__ Cancel",
+        "create": "__TODO__ Create",
+        "name_label": "__TODO__ Grade name",
+        "name_placeholder": "__TODO__ e.g. Grade 9",
+        "duplicate_error": "__TODO__ A grade with this name already exists for this session.",
+        "scope_error": "__TODO__ This grade is outside your assigned scope.",
+        "generic_error": "__TODO__ Something went wrong. Please try again."
+      },
+      "archive_modal": {
+        "title": "__TODO__ Archive grade?",
+        "description": "__TODO__ Archive \"{name}\"? It will be hidden from the default list but kept for records.",
+        "cancel": "__TODO__ Cancel",
+        "confirm": "__TODO__ Archive"
+      }
+    },
+    "grade_detail": {
+      "back": "__TODO__ Back to grades",
+      "error": "__TODO__ Failed to load grade",
+      "retry": "__TODO__ Retry",
+      "session_label": "__TODO__ Session: {session}",
+      "sections": {
+        "title": "__TODO__ Sections",
+        "add_button": "__TODO__ Add section",
+        "error": "__TODO__ Failed to load sections",
+        "empty": {
+          "title": "__TODO__ No sections yet",
+          "description": "__TODO__ Add sections like A, B, or C for this grade."
+        },
+        "archive": "__TODO__ Archive {name}",
+        "duplicate_error": "__TODO__ A section with this name already exists.",
+        "generic_error": "__TODO__ Something went wrong.",
+        "modal": {
+          "title": "__TODO__ Add section",
+          "name_label": "__TODO__ Section name",
+          "name_placeholder": "__TODO__ e.g. A",
+          "cancel": "__TODO__ Cancel",
+          "create": "__TODO__ Create"
+        },
+        "archive_modal": {
+          "title": "__TODO__ Archive section?",
+          "description": "__TODO__ Archive section \"{name}\"?",
+          "cancel": "__TODO__ Cancel",
+          "confirm": "__TODO__ Archive"
+        },
+        "enroll_button": "__TODO__ Enroll student",
+        "enroll_modal": {
+          "title": "__TODO__ Enroll student in {section}",
+          "name_label": "__TODO__ Student name",
+          "name_placeholder": "__TODO__ Full name",
+          "email_label": "__TODO__ Email",
+          "email_placeholder": "__TODO__ student@school.edu",
+          "cancel": "__TODO__ Cancel",
+          "submit": "__TODO__ Send invite",
+          "success": "__TODO__ Student invited",
+          "generic_error": "__TODO__ Enrollment failed."
+        }
+      },
+      "offerings": {
+        "title": "__TODO__ Subject offerings",
+        "add_button": "__TODO__ Offer a subject",
+        "error": "__TODO__ Failed to load offerings",
+        "empty": {
+          "title": "__TODO__ No offerings yet",
+          "description": "__TODO__ Offer subjects from your catalogue to this grade."
+        },
+        "unassigned": "__TODO__ No teacher assigned",
+        "archive": "__TODO__ Archive offering",
+        "duplicate_error": "__TODO__ This subject is already offered to this grade.",
+        "generic_error": "__TODO__ Something went wrong.",
+        "modal": {
+          "title": "__TODO__ Offer a subject",
+          "subject_label": "__TODO__ Subject",
+          "subject_placeholder": "__TODO__ Select a subject",
+          "cancel": "__TODO__ Cancel",
+          "create": "__TODO__ Offer"
+        },
+        "archive_modal": {
+          "title": "__TODO__ Archive offering?",
+          "description": "__TODO__ Archive this subject offering?",
+          "cancel": "__TODO__ Cancel",
+          "confirm": "__TODO__ Archive"
+        },
+        "assign": {
+          "button": "__TODO__ Assign teacher",
+          "unassign": "__TODO__ Unassign",
+          "title": "__TODO__ Assign teacher",
+          "load_error": "__TODO__ Failed to load teachers",
+          "empty_title": "__TODO__ No teachers available",
+          "empty_description": "__TODO__ Invite or add teachers to this school before assigning them to subjects.",
+          "at_capacity": "__TODO__ At capacity ({count}/{cap})",
+          "override_label": "__TODO__ Override capacity limit (logged)",
+          "override_confirm": "__TODO__ This override is audit-logged. Assign anyway?",
+          "cancel": "__TODO__ Cancel",
+          "confirm": "__TODO__ Assign",
+          "capacity_error": "__TODO__ Teacher is at capacity.",
+          "generic_error": "__TODO__ Assignment failed."
+        }
+      },
+      "promote": {
+        "open_button": "__TODO__ Promote to next session",
+        "title": "__TODO__ Promote {grade}",
+        "instructions": "__TODO__ Check students who should stay in this grade for the next session (held back). Everyone else will be promoted after School Admin approval.",
+        "roster_error": "__TODO__ Failed to load roster",
+        "retry": "__TODO__ Retry",
+        "empty_title": "__TODO__ No students enrolled",
+        "empty_description": "__TODO__ Enroll students before starting a promotion.",
+        "cancel": "__TODO__ Cancel",
+        "submit": "__TODO__ Submit for approval",
+        "submitting": "__TODO__ Submitting…",
+        "success": "__TODO__ Promotion request submitted. Waiting for School Admin approval.",
+        "done": "__TODO__ Done",
+        "conflict_error": "__TODO__ A promotion request is already pending for this grade.",
+        "generic_error": "__TODO__ Could not submit the promotion request."
+      }
+    },
+    "sessions": {
+      "active_label": "__TODO__ Session: {label}",
+      "no_active": "__TODO__ No active session",
+      "manage_button": "__TODO__ Manage sessions",
+      "manage_title": "__TODO__ Academic sessions",
+      "list_label": "__TODO__ School sessions",
+      "active_badge": "__TODO__ active",
+      "set_active": "__TODO__ Set active",
+      "label_field": "__TODO__ Session label",
+      "label_placeholder": "__TODO__ e.g. 2025-2026",
+      "label_required": "__TODO__ Session label is required",
+      "create_and_activate": "__TODO__ Create & activate",
+      "cancel": "__TODO__ Cancel",
+      "duplicate_error": "__TODO__ A session with this label already exists.",
+      "generic_error": "__TODO__ Something went wrong. Please try again."
+    },
+    "bulk_import": {
+      "title": "__TODO__ Bulk Import",
+      "subtitle": "__TODO__ Upload a CSV or XLSX roster to validate student rows, then enroll valid rows.",
+      "file_label": "__TODO__ Student roster file",
+      "choose_file": "__TODO__ Choose file",
+      "file_hint": "__TODO__ Required columns: name, email, grade. Optional: section, language. Max 5 MB, 5,000 rows.",
+      "run_dry_run": "__TODO__ Run dry-run validation",
+      "validating": "__TODO__ Validating…",
+      "results_title": "__TODO__ Import results",
+      "commit_button": "__TODO__ Enroll valid rows",
+      "committing": "__TODO__ Enrolling…",
+      "commit_success": "__TODO__ All valid rows were enrolled and invite emails sent.",
+      "commit_partial": "__TODO__ Import finished with some rows skipped or failed — review the table below.",
+      "summary": {
+        "total": "__TODO__ {count} rows",
+        "valid": "__TODO__ {count} valid",
+        "invalid": "__TODO__ {count} invalid"
+      },
+      "table": {
+        "row": "__TODO__ Row",
+        "name": "__TODO__ Name",
+        "email": "__TODO__ Email",
+        "grade": "__TODO__ Grade",
+        "status": "__TODO__ Status",
+        "errors": "__TODO__ Errors"
+      },
+      "status": {
+        "valid": "__TODO__ Valid",
+        "invalid": "__TODO__ Invalid",
+        "enrolled": "__TODO__ Enrolled",
+        "failed": "__TODO__ Failed"
+      },
+      "errors": {
+        "invalid_type": "__TODO__ Only CSV and XLSX files are supported.",
+        "too_large": "__TODO__ File must be {max} MB or smaller."
+      },
+      "error_codes": {
+        "missing_name": "__TODO__ Name is required",
+        "missing_email": "__TODO__ Email is required",
+        "invalid_email": "__TODO__ Invalid email format",
+        "duplicate_email_in_file": "__TODO__ Duplicate email in file",
+        "email_in_other_school": "__TODO__ Email belongs to another school",
+        "missing_grade": "__TODO__ Grade is required",
+        "grade_out_of_scope": "__TODO__ Grade outside your scope",
+        "grade_not_found": "__TODO__ Grade not found in active session",
+        "section_not_found": "__TODO__ Section not found for grade",
+        "email_already_exists": "__TODO__ Email already registered or invited",
+        "enrollment_failed": "__TODO__ Enrollment failed",
+        "enrollment_conflict": "__TODO__ Enrollment conflict",
+        "invalid_language": "__TODO__ Unsupported language"
+      }
+    }
+  },
+  "parent": {
+    "signup": {
+      "title": "__TODO__ Create your parent account",
+      "subtitle": "__TODO__ Sign up to link to your school student's account — read-only access after approval.",
+      "name_label": "__TODO__ Full name",
+      "email_label": "__TODO__ Email",
+      "language_label": "__TODO__ Preferred language",
+      "language_en": "__TODO__ English",
+      "language_ur": "__TODO__ Urdu",
+      "language_sd": "__TODO__ Sindhi",
+      "language_ps": "__TODO__ Pashto",
+      "password_label": "__TODO__ Password",
+      "confirm_password_label": "__TODO__ Confirm password",
+      "passwords_must_match": "__TODO__ Passwords must match",
+      "submit": "__TODO__ Create account",
+      "have_account": "__TODO__ Already have an account? Sign in",
+      "success": "__TODO__ Your account is ready. Verify your email and sign in to link to your child.",
+      "go_login": "__TODO__ Sign in",
+      "error_generic": "__TODO__ Could not create account. Please try again."
+    },
+    "home": {
+      "header_title": "__TODO__ Parent dashboard",
+      "logout": "__TODO__ Sign out",
+      "title": "__TODO__ Link to your child",
+      "subtitle": "__TODO__ Enter your school student's email to send a link request. They must approve before you get read-only access.",
+      "state_label": "__TODO__ Status",
+      "state_LINK_PENDING": "__TODO__ Link pending student approval",
+      "state_LINKED": "__TODO__ Linked to at least one student",
+      "state_PARENT_ACTIVE_UNLINKED": "__TODO__ No children linked yet",
+      "student_email_label": "__TODO__ Student email",
+      "submit_link": "__TODO__ Send link request",
+      "links_title": "__TODO__ Your link requests",
+      "links_empty": "__TODO__ No link requests yet.",
+      "link_status_pending": "__TODO__ Pending approval",
+      "link_status_approved": "__TODO__ Linked (read-only access)",
+      "link_status_revoked": "__TODO__ Revoked",
+      "revoke_link": "__TODO__ Revoke link",
+      "read_only_badge": "__TODO__ Read-only access active",
+      "success_request": "__TODO__ Link request sent. Waiting for your child to approve.",
+      "error_generic": "__TODO__ Could not send link request. Check the email and try again.",
+      "data_rights_link": "__TODO__ Data & privacy"
+    },
+    "data_rights": {
+      "title": "__TODO__ Data & privacy",
+      "subtitle": "__TODO__ Under Pakistan's PDPB 2025 you can export your personal data or request account deletion.",
+      "back_to_dashboard": "__TODO__ Back to dashboard",
+      "export_title": "__TODO__ Download your data",
+      "export_policy": "__TODO__ Request a ZIP bundle of your personal data. Exports are ready within 24 hours and downloadable for 7 days.",
+      "export_request": "__TODO__ Request export",
+      "export_download": "__TODO__ Download export",
+      "export_requested": "__TODO__ Export requested — we will notify you when it is ready.",
+      "export_status": "__TODO__ Latest export status: {status}",
+      "deletion_title": "__TODO__ Delete your account",
+      "deletion_policy": "__TODO__ Deletion requests enter a 30-day grace period and are queued for review. We do not hard-delete immediately because audit records must be retained.",
+      "deletion_confirm_label": "__TODO__ I understand my request enters a 30-day grace period and is queued for review — not an instant deletion.",
+      "deletion_request": "__TODO__ Submit deletion request",
+      "deletion_requested": "__TODO__ Deletion request received. You may cancel during the grace period.",
+      "deletion_grace_active": "__TODO__ Deletion scheduled for review after {date}. You may cancel until then.",
+      "deletion_cancel": "__TODO__ Cancel deletion request",
+      "deletion_cancelled": "__TODO__ Deletion request cancelled.",
+      "download_started": "__TODO__ Download started.",
+      "error_generic": "__TODO__ Something went wrong. Please try again."
     }
   }
 }

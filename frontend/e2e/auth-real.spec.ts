@@ -70,7 +70,7 @@ test.describe("ToS acceptance gate blocks mutation until accepted (T-242) @auth 
     await loginViaAuthentik(page, "independent.student@iqbalai.dev", E2E_SEED_PASSWORD);
     test.skip(
       !page.url().includes("tos_required=1"),
-      "Identity has already accepted the current ToS — nothing to prove here",
+      "Identity has already accepted the current ToS — nothing to prove here"
     );
 
     const response = await page.request.post(`${API_BASE}/users/me/decline-tos`, {
@@ -102,7 +102,7 @@ test.describe("Tampered OIDC callback (T-244) @auth @real", () => {
     page,
   }) => {
     const response = await page.goto(
-      `${API_BASE}/auth/callback?code=forged-code&state=forged-state`,
+      `${API_BASE}/auth/callback?code=forged-code&state=forged-state`
     );
     // Rejected callbacks 302 to APP_URL/login?error=auth_failed (router.py _reject()).
     expect(page.url()).toContain("/login");
@@ -141,12 +141,21 @@ test.describe("Logout kills the session (T-246) @auth @real", () => {
     // dispatches the provider invalidation flow (`/if/flow/...`). Matching
     // only /login would hang here; matching end-session is the first hop.
     await page.waitForURL(/login|end-session|if\/flow/i, { timeout: 15_000 });
+    // Logout can still be mid-redirect through Authentik's invalidation flow;
+    // navigating immediately races that hop and Playwright reports the goto
+    // as interrupted. Wait for the app login page when the chain finishes.
+    await page
+      .waitForURL((url) => url.origin === appOrigin && url.pathname === "/login", {
+        timeout: 20_000,
+        waitUntil: "commit",
+      })
+      .catch(() => undefined);
 
     await page.goto("/teacher");
-    await page.waitForURL(
-      (url) => url.origin === appOrigin && url.pathname === "/login",
-      { timeout: 15_000, waitUntil: "commit" },
-    );
+    await page.waitForURL((url) => url.origin === appOrigin && url.pathname === "/login", {
+      timeout: 15_000,
+      waitUntil: "commit",
+    });
 
     // Back replays history, not the session. 2024.12 leaves the previous
     // entry on Authentik's invalidation flow (or the public `/` launch URL),

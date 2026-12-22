@@ -83,6 +83,39 @@ SYSTEM_TEMPLATES: dict[str, dict[str, dict[str, dict[str, str]]]] = {
             },
         }
     },
+    # T-253 terminal failure after 5 Celery retries (account.* polish in T-257).
+    "system.promotion_execution_failed": {
+        "default": {
+            "en": {
+                "title": "Promotion execution failed",
+                "body": (
+                    "Promotion request {request_id} for school {school_id} failed after "
+                    "retries: {reason}"
+                ),
+            },
+            "ur": {
+                "title": "پروموشن عمل ناکام",
+                "body": (
+                    "اسکول {school_id} کی پروموشن درخواست {request_id} دوبارہ کوششوں کے "
+                    "بعد ناکام: {reason}"
+                ),
+            },
+            "sd": {
+                "title": "پروموشن عمل ناڪام",
+                "body": (
+                    "اسڪول {school_id} جي پروموشن درخواست {request_id} ٻيهر ڪوششن کان "
+                    "پوءِ ناڪام: {reason}"
+                ),
+            },
+            "ps": {
+                "title": "د ترفیع اجرا ناکام شو",
+                "body": (
+                    "د ښوونځي {school_id} د ترفیع غوښتنه {request_id} له بیا هڅو وروسته "
+                    "ناکامه شوه: {reason}"
+                ),
+            },
+        }
+    },
     # M-16 next-day review (Flow 7 §7) — Platform-Admin pipeline health alerts.
     "system.review_sla_breach": {
         "default": {

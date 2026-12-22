@@ -29,6 +29,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/components/empty-state";
+import { PromoteModal } from "./PromoteModal";
 
 const sectionSchema = z.object({ name: z.string().min(1).max(100) });
 type SectionFormValues = z.infer<typeof sectionSchema>;
@@ -58,6 +59,7 @@ export function GradeDetailClient() {
   const [overrideCapacity, setOverrideCapacity] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [assignError, setAssignError] = useState<string | null>(null);
+  const [showPromote, setShowPromote] = useState(false);
 
   const { data: me } = useQuery({
     queryKey: ["users", "me"],
@@ -207,9 +209,31 @@ export function GradeDetailClient() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           {t("back")}
         </Link>
-        <h2 className="text-2xl font-bold text-gray-900">{grade.name}</h2>
-        <p className="text-sm text-gray-500">{t("session_label", { session: grade.academic_session })}</p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">{grade.name}</h2>
+            <p className="text-sm text-gray-500">{t("session_label", { session: grade.academic_session })}</p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setShowPromote(true)}
+            data-testid="promote-grade-button"
+          >
+            {t("promote.open_button")}
+          </Button>
+        </div>
       </div>
+
+      {token ? (
+        <PromoteModal
+          open={showPromote}
+          onClose={() => setShowPromote(false)}
+          gradeId={gradeId}
+          gradeName={grade.name}
+          token={token}
+        />
+      ) : null}
 
       <section aria-labelledby="sections-heading" className="space-y-4">
         <div className="flex items-center justify-between">

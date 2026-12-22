@@ -11,6 +11,8 @@ import {
   UserCog,
   ClipboardList,
   BarChart3,
+  ClipboardCheck,
+  Award,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -25,6 +27,8 @@ const NAV = [
   { key: "users", href: "/school/admin/users", icon: Users },
   { key: "coordinators", href: "/school/admin/coordinators", icon: UserCog },
   { key: "teachers", href: "/school/admin/teachers", icon: GraduationCap },
+  { key: "promotions", href: "/school/admin/promotions", icon: ClipboardCheck },
+  { key: "graduation", href: "/school/admin/graduation", icon: Award },
   { key: "audit_log", href: "/school/admin/audit-log", icon: ClipboardList },
   { key: "teacher_metrics", href: "/school/admin/teacher-metrics", icon: BarChart3 },
 ] as const;

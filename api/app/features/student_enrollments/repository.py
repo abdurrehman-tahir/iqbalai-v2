@@ -67,3 +67,9 @@ class StudentEnrollmentRepository:
         await self._session.commit()
         await self._session.refresh(enrollment)
         return enrollment
+
+    async def add_flush(self, enrollment: StudentEnrollment) -> StudentEnrollment:
+        """Persist without committing — for multi-step atomic transactions (T-253)."""
+        self._session.add(enrollment)
+        await self._session.flush()
+        return enrollment

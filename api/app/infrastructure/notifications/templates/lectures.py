@@ -250,6 +250,48 @@ LECTURE_TEMPLATES: dict[str, dict[str, dict[str, dict[str, str]]]] = {
     },
 }
 
+# T-257 — promotion outcome templates (Flow 2 §7).
+LECTURE_TEMPLATES["lectures.promoted"] = {
+    "default": {
+        "en": {
+            "title": "You've been promoted",
+            "body": "You have been promoted to the next grade for the new academic session.",
+        },
+        "ur": {
+            "title": "آپ پروموٹ ہو گئے",
+            "body": "آپ کو نئے تعلیمی سیشن کے لیے اگلی جماعت میں پروموٹ کر دیا گیا ہے۔",
+        },
+        "sd": {
+            "title": "توهان پروموٽ ٿيا",
+            "body": "توهان کي نئين تعليمي سيشن لاءِ ايندڙ گريڊ ۾ پروموٽ ڪيو ويو آهي۔",
+        },
+        "ps": {
+            "title": "تاسو ترفیع شوي یاست",
+            "body": "تاسو د نوي تحصیلي غونډې لپاره راتلونکي ټولګي ته ترفیع شوي یاست۔",
+        },
+    }
+}
+LECTURE_TEMPLATES["lectures.held_back"] = {
+    "default": {
+        "en": {
+            "title": "Held in your current grade",
+            "body": "You remain in your current grade for the new academic session.",
+        },
+        "ur": {
+            "title": "موجودہ جماعت میں",
+            "body": "نئے تعلیمی سیشن کے لیے آپ موجودہ جماعت میں ہی رہیں گے۔",
+        },
+        "sd": {
+            "title": "موجوده گريڊ ۾",
+            "body": "نئين تعليمي سيشن لاءِ توهان موجوده گريڊ ۾ رهندا۔",
+        },
+        "ps": {
+            "title": "په اوسني ټولګي کې",
+            "body": "د نوي تحصیلي غونډې لپاره تاسو په اوسني ټولګي کې پاتې یاست۔",
+        },
+    }
+}
+
 TEMPLATE_CHANNELS: dict[str, frozenset[str]] = {
     key: frozenset({"in_app"}) for key in LECTURE_TEMPLATES
 }

@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from app.core.dependencies import ROLE_HIERARCHY
+import pytest
+from fastapi import Depends, FastAPI
+from httpx import ASGITransport, AsyncClient
+
+from app.core.dependencies import ROLE_HIERARCHY, get_current_user, require_school_tenant
+from app.core.exceptions import setup_exception_handlers
 
 
 def _make_claims(role: str) -> dict[str, object]:
@@ -53,3 +58,52 @@ def test_coordinator_allows_school_admin_resource() -> None:
 def test_parent_has_no_elevated_rights() -> None:
     """Parent cannot access coordinator resources."""
     assert ROLE_HIERARCHY["parent"] < ROLE_HIERARCHY["coordinator"]
+
+
+@pytest.mark.asyncio
+async def test_require_school_tenant_404s_independent() -> None:
+    app = FastAPI()
+    setup_exception_handlers(app)
+
+    @app.get(
+        "/school-only",
+        dependencies=[require_school_tenant()],
+        response_model=dict[str, str],
+        operation_id="test_require_school_tenant_independent",
+    )
+    async def _ok() -> dict[str, str]:
+        return {"ok": "1"}
+
+    async def _indie() -> dict[str, object]:
+        return {"sub": "i1", "role": "independent_teacher", "tenant_type": "independent"}
+
+    app.dependency_overrides[get_current_user] = _indie
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.get("/school-only")
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_require_school_tenant_allows_school() -> None:
+    app = FastAPI()
+    setup_exception_handlers(app)
+
+    @app.get(
+        "/school-only",
+        dependencies=[require_school_tenant()],
+        response_model=dict[str, str],
+        operation_id="test_require_school_tenant_school",
+    )
+    async def _ok(_claims: dict[str, object] = Depends(get_current_user)) -> dict[str, str]:
+        return {"ok": "1"}
+
+    async def _school() -> dict[str, object]:
+        return {"sub": "s1", "role": "coordinator", "tenant_type": "school"}
+
+    app.dependency_overrides[get_current_user] = _school
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.get("/school-only")
+    assert resp.status_code == 200
+    assert resp.json() == {"ok": "1"}

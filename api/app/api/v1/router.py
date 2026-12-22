@@ -55,6 +55,8 @@ from app.features.parent_child_links.student_connections_router import (
 from app.features.parent_child_links.student_router import router as student_parent_links_router
 from app.features.parent_signup.router import router as parent_signup_router
 from app.features.personas.router import router as personas_router
+from app.features.promotions.router import grade_router as promotion_grade_router
+from app.features.promotions.router import request_router as promotion_request_router
 from app.features.quizzes.router import student_router as student_quizzes_router
 from app.features.quizzes.router import teacher_router as teacher_quiz_results_router
 from app.features.schools.router import router as districts_router
@@ -128,6 +130,8 @@ router.include_router(parent_data_rights_router)
 router.include_router(graduation_coordinator_router)
 router.include_router(graduation_school_admin_router)
 router.include_router(graduation_student_router)
+router.include_router(promotion_grade_router)
+router.include_router(promotion_request_router)
 router.include_router(offerings_router)
 router.include_router(subjects_router)
 router.include_router(teacher_onboarding_router)

@@ -8,7 +8,7 @@
 > The per-ticket fields (API contract / Tests / UX acceptance) are added just-in-time when each ticket is implemented; their absence here does **not** waive the gates.
 
 
-**Status:** drafted
+**Status:** done
 **Estimated duration:** ~2-3 days (gap-only; graduation backend already shipped)
 **Tickets:** T-250 through T-259
 **Spec source:** `flow-2-admin-coordinator-setup.md` v3 §3.4 / §5.5 / acceptance "Promotion workflow"; `flow-4-student-onboarding.md` v3 §3.9 (graduation cascade trigger + early migrate)
@@ -58,7 +58,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `47cb285`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 (state machine) + §10 data-model sketch (`grade_promotion_requests`)
@@ -94,7 +95,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** `34667b4`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 (per-grade initiation, exclusion checkboxes) + permissions matrix
@@ -135,7 +137,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** `804d1dc`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 (approval gate) + §7 notifications (pending)
@@ -171,7 +174,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** `45d82a2`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 (atomic transaction, held-back rules) + §5.5 edge cases
@@ -208,7 +212,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `31cb40e`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 (Grade 12 → GRADUATED)
@@ -245,7 +250,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `a6dadec`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §3.4 / acceptance (60-day expire, 30-day reminder)
@@ -276,7 +282,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** `a3e8490`
 
 ### Spec source
 - `flow-4-student-onboarding.md` §3.9 (student communication; early migrate recommendation / acceptance)
@@ -315,7 +322,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `3367c62`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §7 (account + lectures promotion/graduation notification keys)
@@ -346,7 +354,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `acf197a`
 
 ### Spec source
 - `flow-2-admin-coordinator-setup.md` §4 (permissions) + §13 i18n expectations via project norms
@@ -377,7 +386,8 @@ Year-end **promotion**: Coordinator initiates a per-grade request with an exclus
 **Layer:** 6
 **Milestone:** M-22
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `9d6458b`
 
 ### Spec source
 - Flow 2 promotion acceptance block + Flow 4 §3.9 cascade

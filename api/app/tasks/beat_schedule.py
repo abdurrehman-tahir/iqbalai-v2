@@ -99,6 +99,12 @@ BEAT_SCHEDULE: dict[str, object] = {
         "task": "review.notify_ready",
         "schedule": crontab(hour=1, minute=0),  # 06:00 PKT
     },
+    # M-22 promotion expiry (T-255 / ARCH §10.6): 04:30 PKT.
+    "expire-unattended-promotions": {
+        "task": "promotion.expire_unattended",
+        "schedule": crontab(hour=23, minute=30),  # 04:30 PKT
+        "options": {"queue": "default"},
+    },
     # M-17 self-study granularity refine (T-216) — nightly.
     "self-study-refine-granularity": {
         "task": "self_study.refine_granularity_sweep",

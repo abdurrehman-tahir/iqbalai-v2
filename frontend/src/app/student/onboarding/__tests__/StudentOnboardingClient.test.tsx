@@ -6,8 +6,9 @@ import type { ReactElement } from "react";
 import { StudentOnboardingClient } from "../StudentOnboardingClient";
 
 vi.mock("next-intl", () => import("@/test/mocks/next-intl"));
+const replace = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn() }),
+  useRouter: () => ({ replace }),
 }));
 
 const mockAuth = vi.fn(() => ({ mounted: true, token: "test-token" }));
@@ -30,7 +31,11 @@ vi.mock("@/lib/api", () => ({
     getCurrent: (...a: unknown[]) => getTosMock(...a),
   },
   ApiError: class ApiError extends Error {
-    constructor(public status: number, public code: string, message: string) {
+    constructor(
+      public status: number,
+      public code: string,
+      message: string
+    ) {
       super(message);
     }
   },
@@ -76,7 +81,20 @@ describe("StudentOnboardingClient", () => {
         display_name: "Ali Khan",
         language_preference: "en",
         tos_version_id: "tos-1",
-      }),
+      })
     );
+  });
+
+  it("sends a graduated school-read-only student back to the dashboard", async () => {
+    getOnboardingMock.mockResolvedValue({
+      state: "school_read_only",
+      profile_basic_complete: true,
+      ready_to_study: false,
+      school_read_only: true,
+      show_complete_profile_banner: false,
+      profile: null,
+    });
+    renderWithClient(<StudentOnboardingClient />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/student"));
   });
 });

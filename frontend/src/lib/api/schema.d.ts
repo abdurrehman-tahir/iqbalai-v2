@@ -1031,6 +1031,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/grades/{grade_id}/promotion-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Initiate a grade promotion request with exclusion list */
+        post: operations["create_promotion_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grades/{grade_id}/promotion-roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active grade roster for promotion exclusion checkboxes */
+        get: operations["list_promotion_roster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/grades/{grade_id}/sections/": {
         parameters: {
             query?: never;
@@ -1855,6 +1889,74 @@ export interface paths {
         get: operations["platform_library_get_book"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotion-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List promotion requests for the caller's school (School Admin+) */
+        get: operations["list_promotion_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotion-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** View a promotion request (scoped coordinator+) */
+        get: operations["get_promotion_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotion-requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a pending promotion request */
+        post: operations["approve_promotion_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/promotion-requests/{request_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a pending promotion request */
+        post: operations["reject_promotion_request"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2981,6 +3083,23 @@ export interface paths {
         get: operations["student_get_graduation_status"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/me/graduation/migrate-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Student-initiated early migration to independent tenant */
+        post: operations["student_migrate_now"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5506,6 +5625,64 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** GradePromotionRejectRequest */
+        GradePromotionRejectRequest: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * GradePromotionRequestCreate
+         * @description Body for POST /grades/{grade_id}/promotion-requests (T-251).
+         */
+        GradePromotionRequestCreate: {
+            /** Exclusion List */
+            exclusion_list?: string[];
+            /** Initiating Grade Id */
+            initiating_grade_id: string;
+            /** Target Academic Session */
+            target_academic_session?: string | null;
+            /** Target Grade Name */
+            target_grade_name?: string | null;
+        };
+        /** GradePromotionRequestRead */
+        GradePromotionRequestRead: {
+            /** Approved At */
+            approved_at?: string | null;
+            /** Approved By User Id */
+            approved_by_user_id?: string | null;
+            /** Exclusion List */
+            exclusion_list: string[];
+            /** Executed At */
+            executed_at?: string | null;
+            /** Failure Reason */
+            failure_reason?: string | null;
+            /** Id */
+            id: string;
+            /** Initiated By User Id */
+            initiated_by_user_id: string;
+            /** Initiating Grade Id */
+            initiating_grade_id: string;
+            /** Rejection Reason */
+            rejection_reason?: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Retry Count */
+            retry_count: number;
+            /** School Id */
+            school_id: string;
+            status: components["schemas"]["GradePromotionRequestStatus"];
+            /** Target Grade Id */
+            target_grade_id?: string | null;
+        };
+        /**
+         * GradePromotionRequestStatus
+         * @description Promotion approval state machine — ARCH §6.21.
+         * @enum {string}
+         */
+        GradePromotionRequestStatus: "pending_approval" | "approved" | "rejected" | "executing" | "executed" | "expired" | "failed";
         /** GradeRead */
         GradeRead: {
             /** Academic Session */
@@ -6871,6 +7048,17 @@ export interface components {
             topic_label: string;
             /** Weight */
             weight: number;
+        };
+        /** PromotionRosterStudentRead */
+        PromotionRosterStudentRead: {
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string;
+            /** Section Id */
+            section_id?: string | null;
+            /** Student User Id */
+            student_user_id: string;
         };
         /**
          * QuestionClassificationLiteral
@@ -8543,6 +8731,15 @@ export interface components {
              */
             message: string;
         };
+        /** SuccessEnvelope[GradePromotionRequestRead] */
+        SuccessEnvelope_GradePromotionRequestRead_: {
+            data: components["schemas"]["GradePromotionRequestRead"];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
         /** SuccessEnvelope[GradeRead] */
         SuccessEnvelope_GradeRead_: {
             data: components["schemas"]["GradeRead"];
@@ -9402,6 +9599,16 @@ export interface components {
              */
             message: string;
         };
+        /** SuccessEnvelope[list[GradePromotionRequestRead]] */
+        SuccessEnvelope_list_GradePromotionRequestRead__: {
+            /** Data */
+            data: components["schemas"]["GradePromotionRequestRead"][];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
         /** SuccessEnvelope[list[GradeRead]] */
         SuccessEnvelope_list_GradeRead__: {
             /** Data */
@@ -9476,6 +9683,16 @@ export interface components {
         SuccessEnvelope_list_PersonaRead__: {
             /** Data */
             data: components["schemas"]["PersonaRead"][];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
+        /** SuccessEnvelope[list[PromotionRosterStudentRead]] */
+        SuccessEnvelope_list_PromotionRosterStudentRead__: {
+            /** Data */
+            data: components["schemas"]["PromotionRosterStudentRead"][];
             /**
              * Message
              * @default ok
@@ -12768,6 +12985,72 @@ export interface operations {
             };
         };
     };
+    create_promotion_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grade_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradePromotionRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GradePromotionRequestRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_promotion_roster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                grade_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_list_PromotionRosterStudentRead__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     sections_list: {
         parameters: {
             query?: never;
@@ -14357,6 +14640,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuccessEnvelope_LibraryBookRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_promotion_requests: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["GradePromotionRequestStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_list_GradePromotionRequestRead__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_promotion_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GradePromotionRequestRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_promotion_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GradePromotionRequestRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_promotion_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradePromotionRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GradePromotionRequestRead_"];
                 };
             };
             /** @description Validation Error */
@@ -16378,6 +16789,26 @@ export interface operations {
         };
     };
     student_get_graduation_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_StudentGraduationStatusRead_"];
+                };
+            };
+        };
+    };
+    student_migrate_now: {
         parameters: {
             query?: never;
             header?: never;

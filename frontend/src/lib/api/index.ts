@@ -37,6 +37,13 @@ import type {
   ActiveSessionRead,
   GradeCreate,
   GradeRead,
+  GradePromotionRequestCreate,
+  GradePromotionRequestRead,
+  GradePromotionRejectRequest,
+  PromotionRosterStudentRead,
+  GraduationRequestCreate,
+  GraduationRequestRead,
+  StudentGraduationStatusRead,
   SectionCreate,
   SectionRead,
   StudentEnrollmentCreate,
@@ -256,6 +263,15 @@ export type {
   TosVersion,
   TeacherBenchmarkRead,
   TeacherMetricsRead,
+  GradePromotionRequestCreate,
+  GradePromotionRequestRead,
+  GradePromotionRequestStatus,
+  GradePromotionRejectRequest,
+  PromotionRosterStudentRead,
+  GraduationRequestCreate,
+  GraduationRequestRead,
+  GraduationRequestStatus,
+  StudentGraduationStatusRead,
   SelfStudyMaterialUploadResult,
   SelfStudyMaterialRead,
   SelfStudyMaterialListRead,
@@ -1530,8 +1546,7 @@ export const independentTeacherCoachingApi = {
 };
 
 export const teacherBenchmarksApi = {
-  list: (token: string) =>
-    request<TeacherBenchmarkRead[]>("/teachers/me/benchmarks", {}, token),
+  list: (token: string) => request<TeacherBenchmarkRead[]>("/teachers/me/benchmarks", {}, token),
   setOptOut: (token: string, data: BenchmarkOptOutRequest) =>
     request<{ rows_changed: number }>(
       "/teachers/me/benchmarks/opt-out",
@@ -1652,7 +1667,7 @@ export const selfStudyApi = {
       source_type: "pdf" | "camera" | "gallery";
       disposition: "instant_answer" | "add_to_library";
       title?: string;
-    },
+    }
   ) => {
     const formData = new FormData();
     formData.append("file", args.file, args.filename);
@@ -1662,20 +1677,20 @@ export const selfStudyApi = {
     return requestFormData<SelfStudyMaterialUploadResult>(
       "/self-study/me/materials/upload",
       formData,
-      token,
+      token
     );
   },
   typedMaterial: (token: string, data: SelfStudyMaterialTypedCreate) =>
     request<SelfStudyMaterialUploadResult>(
       "/self-study/me/materials/typed",
       { method: "POST", body: JSON.stringify(data) },
-      token,
+      token
     ),
   categoriseMaterial: (token: string, materialId: string, book_type: SelfStudyBookType) =>
     request<SelfStudyMaterialRead>(
       `/self-study/me/materials/${materialId}/book-type`,
       { method: "PATCH", body: JSON.stringify({ book_type }) },
-      token,
+      token
     ),
   prepBookGate: (token: string) =>
     request<PrepBookGateRead>("/self-study/me/plans/gate", {}, token),
@@ -1685,7 +1700,7 @@ export const selfStudyApi = {
     request<StudyPlanConversationRead>(
       "/self-study/me/plans/conversation",
       { method: "POST", body: JSON.stringify(data) },
-      token,
+      token
     ),
   generatePlan: (token: string) =>
     request<StudyPlanRead>("/self-study/me/plans/generate", { method: "POST", body: "{}" }, token),
@@ -1695,7 +1710,7 @@ export const selfStudyApi = {
     request<StudyPlanRead>(
       `/self-study/me/plans/${planId}/refine`,
       { method: "POST", body: JSON.stringify(data) },
-      token,
+      token
     ),
   googleCalendarConfig: (token: string) =>
     request<GoogleCalendarConfigRead>("/self-study/me/calendar/google-config", {}, token),
@@ -1721,13 +1736,13 @@ export const selfStudyApi = {
     request<ReminderPreferencesRead>(
       "/self-study/me/reminder-preferences",
       { method: "PUT", body: JSON.stringify(data) },
-      token,
+      token
     ),
   checkAdherence: (token: string, planId: string) =>
     request<AdherenceSummaryRead>(
       `/self-study/me/plans/${planId}/adherence/check`,
       { method: "POST", body: "{}" },
-      token,
+      token
     ),
 };
 
@@ -1791,8 +1806,7 @@ export const diagnosticsApi = {
 
 /** Student quiz dashboard + attempt (T-145 / T-146). */
 export const studentQuizzesApi = {
-  list: (token: string) =>
-    request<StudentQuizCardRead[]>("/students/me/quizzes", {}, token),
+  list: (token: string) => request<StudentQuizCardRead[]>("/students/me/quizzes", {}, token),
   get: (token: string, assignmentId: string) =>
     request<StudentQuizDetailRead>(`/students/me/quizzes/${assignmentId}`, {}, token),
   submit: (token: string, assignmentId: string, answers: Record<string, string>) =>
@@ -1809,8 +1823,7 @@ export const studentQuizzesApi = {
 
 /** Student lecture viewer + sessions + TTS (T-151–T-154). Types from schema.d.ts (A-002). */
 export const studentLecturesApi = {
-  list: (token: string) =>
-    request<StudentLectureCardRead[]>("/students/me/lectures", {}, token),
+  list: (token: string) => request<StudentLectureCardRead[]>("/students/me/lectures", {}, token),
   openViewer: (token: string, lectureId: string, mode: "text" | "voice" = "text") =>
     request<StudentLectureViewerRead>(
       `/students/me/lectures/${lectureId}/open`,
@@ -1841,11 +1854,7 @@ export const studentLecturesApi = {
       { method: "POST" },
       token
     ),
-  requestAudio: (
-    token: string,
-    lectureId: string,
-    language: "en" | "ur" | "sd" | "ps" = "en"
-  ) =>
+  requestAudio: (token: string, lectureId: string, language: "en" | "ur" | "sd" | "ps" = "en") =>
     request<LectureAudioCacheRead>(
       `/students/me/lectures/${lectureId}/audio`,
       {
@@ -1854,11 +1863,7 @@ export const studentLecturesApi = {
       },
       token
     ),
-  getAudio: (
-    token: string,
-    lectureId: string,
-    language: "en" | "ur" | "sd" | "ps" = "en"
-  ) =>
+  getAudio: (token: string, lectureId: string, language: "en" | "ur" | "sd" | "ps" = "en") =>
     request<LectureAudioCacheRead>(
       `/students/me/lectures/${lectureId}/audio/${language}`,
       {},
@@ -1899,9 +1904,7 @@ export const studentQuestionsApi = {
   ) => {
     const body: StudentQuestionFollowUpRequest = {
       content,
-      ...(attachedImages && attachedImages.length > 0
-        ? { attached_images: attachedImages }
-        : {}),
+      ...(attachedImages && attachedImages.length > 0 ? { attached_images: attachedImages } : {}),
     };
     return request<StudentQuestionRead>(
       `/students/me/lectures/${lectureId}/questions/${questionId}/turns`,
@@ -1943,11 +1946,7 @@ export const studentHighlightsApi = {
       token
     ),
   deleteHighlight: (token: string, highlightId: string) =>
-    request<DeletedResponse>(
-      `/students/me/highlights/${highlightId}`,
-      { method: "DELETE" },
-      token
-    ),
+    request<DeletedResponse>(`/students/me/highlights/${highlightId}`, { method: "DELETE" }, token),
 };
 
 /** Optional lecture rating (student) + anonymous summary (teacher/staff) — T-192. */
@@ -2232,6 +2231,76 @@ export const studentEnrollmentsApi = {
         body: JSON.stringify(data),
         headers: { "Idempotency-Key": crypto.randomUUID() },
       },
+      token
+    ),
+};
+
+// ── Grade promotion (Coordinator initiate) — T-251 ─────────────────────────────
+
+export const promotionsApi = {
+  listRoster: (token: string, gradeId: string) =>
+    request<PromotionRosterStudentRead[]>(`/grades/${gradeId}/promotion-roster`, {}, token),
+  create: (token: string, gradeId: string, data: GradePromotionRequestCreate) =>
+    request<GradePromotionRequestRead>(
+      `/grades/${gradeId}/promotion-requests`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      },
+      token
+    ),
+  get: (token: string, requestId: string) =>
+    request<GradePromotionRequestRead>(`/promotion-requests/${requestId}`, {}, token),
+  list: (token: string, status = "pending_approval") =>
+    request<GradePromotionRequestRead[]>(
+      `/promotion-requests?status=${encodeURIComponent(status)}`,
+      {},
+      token
+    ),
+  approve: (token: string, requestId: string) =>
+    request<GradePromotionRequestRead>(
+      `/promotion-requests/${requestId}/approve`,
+      { method: "POST" },
+      token
+    ),
+  reject: (token: string, requestId: string, data: GradePromotionRejectRequest) =>
+    request<GradePromotionRequestRead>(
+      `/promotion-requests/${requestId}/reject`,
+      { method: "POST", body: JSON.stringify(data) },
+      token
+    ),
+};
+
+// ── Graduation (Coordinator / School Admin / student early-migrate) — T-256 ──
+
+export const graduationApi = {
+  listRequests: (token: string) =>
+    request<GraduationRequestRead[]>(`/graduation/requests`, {}, token),
+  createRequest: (token: string, data: GraduationRequestCreate) =>
+    request<GraduationRequestRead>(
+      `/graduation/requests`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      },
+      token
+    ),
+  adminListRequests: (token: string) =>
+    request<GraduationRequestRead[]>(`/school/admin/graduation/requests`, {}, token),
+  adminApprove: (token: string, requestId: string) =>
+    request<GraduationRequestRead>(
+      `/school/admin/graduation/requests/${requestId}/approve`,
+      { method: "POST" },
+      token
+    ),
+  getMyStatus: (token: string) =>
+    request<StudentGraduationStatusRead>(`/students/me/graduation`, {}, token),
+  migrateNow: (token: string) =>
+    request<StudentGraduationStatusRead>(
+      `/students/me/graduation/migrate-now`,
+      { method: "POST" },
       token
     ),
 };
