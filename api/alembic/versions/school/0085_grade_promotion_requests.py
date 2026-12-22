@@ -1,7 +1,7 @@
 """Add grade_promotion_requests table (T-250, Flow 2 §3.4 / ARCH §6.21).
 
-Revision ID: school_0084
-Revises: school_0083
+Revision ID: school_0085
+Revises: school_0084
 Create Date: 2026-12-15
 
 Purpose: Coordinator-initiated promotion request store (exclusion list +
@@ -18,8 +18,8 @@ from sqlalchemy.dialects import postgresql
 
 from alembic import op
 
-revision: str = "school_0084"
-down_revision: str = "school_0083"
+revision: str = "school_0085"
+down_revision: str = "school_0084"
 branch_labels: tuple[()] = ()
 depends_on: str | None = None
 

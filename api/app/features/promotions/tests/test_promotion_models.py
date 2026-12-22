@@ -18,7 +18,7 @@ _MIGRATION = (
     / "alembic"
     / "versions"
     / "school"
-    / "0084_grade_promotion_requests.py"
+    / "0085_grade_promotion_requests.py"
 )
 
 _ARCH_STATUSES = frozenset(
@@ -125,10 +125,10 @@ async def test_repository_create_flushes_pending_row() -> None:
     assert saved.status == GradePromotionRequestStatus.PENDING_APPROVAL
 
 
-def test_migration_revises_0083_and_is_reversible() -> None:
+def test_migration_revises_0084_and_is_reversible() -> None:
     text = _MIGRATION.read_text(encoding="utf-8")
-    assert 'revision: str = "school_0084"' in text
-    assert 'down_revision: str = "school_0083"' in text
+    assert 'revision: str = "school_0085"' in text
+    assert 'down_revision: str = "school_0084"' in text
     assert "def downgrade()" in text
     assert "pending_approval" in text
     assert "grade_promotion_requests_status_enum" in text
