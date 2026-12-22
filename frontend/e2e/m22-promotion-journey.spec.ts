@@ -9,54 +9,17 @@
  * Requires the same stack as auth-real.spec.ts plus `celery-worker` (CI brings
  * it up for @real). Skips cleanly when the API is unreachable.
  */
-import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
+import { test, expect, type APIRequestContext } from "@playwright/test";
+import { apiReachable, AUTH_FLOW_TIMEOUT_MS, loginAs } from "./helpers/real-auth";
 
 const API_BASE = process.env.REAL_BACKEND_URL ?? "http://localhost:8000/api/v1";
-const E2E_SEED_PASSWORD = process.env.E2E_SEED_PASSWORD ?? "IqbalAI-E2E-Seed-Dev-Only-2026!";
-const AUTH_FLOW_TIMEOUT_MS = 90_000;
 const EXECUTE_POLL_MS = 90_000;
-
-async function apiReachable(): Promise<boolean> {
-  try {
-    const res = await fetch(`${API_BASE}/health`);
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-function authentikSubmit(page: Page) {
-  return page.locator("ak-flow-executor").locator('button[type="submit"]').last();
-}
-
-async function loginViaAuthentik(page: Page, email: string, password: string): Promise<void> {
-  await page.goto("/login");
-  const appOrigin = new URL(page.url()).origin;
-
-  await page.getByRole("button", { name: /sign in/i }).click();
-  await page.waitForURL(/\/(if\/flow|application\/o)\//, { timeout: AUTH_FLOW_TIMEOUT_MS });
-
-  const uidField = page.locator('input[name="uidField"]');
-  await uidField.waitFor({ state: "visible", timeout: AUTH_FLOW_TIMEOUT_MS });
-  await uidField.fill(email);
-  await authentikSubmit(page).click();
-
-  const passwordField = page.locator('input[name="password"]');
-  await passwordField.waitFor({ state: "visible", timeout: AUTH_FLOW_TIMEOUT_MS });
-  await passwordField.fill(password);
-  await authentikSubmit(page).click();
-
-  await page.waitForURL(
-    (url) => url.origin === appOrigin && !url.pathname.startsWith("/login"),
-    { timeout: AUTH_FLOW_TIMEOUT_MS },
-  );
-}
 
 async function apiJson(
   request: APIRequestContext,
   method: "GET" | "POST",
   path: string,
-  data?: unknown,
+  data?: unknown
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   const response = await request.fetch(`${API_BASE}${path}`, {
     method,
@@ -74,7 +37,10 @@ async function apiJson(
 }
 
 test.describe("M-22 promotion journey @journey @real @smoke", () => {
-  test.describe.configure({ timeout: AUTH_FLOW_TIMEOUT_MS + EXECUTE_POLL_MS + 60_000 });
+  // Two real OIDC logins (coordinator, then school admin) plus Celery poll.
+  test.describe.configure({
+    timeout: AUTH_FLOW_TIMEOUT_MS * 2 + EXECUTE_POLL_MS + 60_000,
+  });
 
   test.beforeEach(async () => {
     test.skip(!(await apiReachable()), `API not reachable at ${API_BASE}`);
@@ -89,13 +55,13 @@ test.describe("M-22 promotion journey @journey @real @smoke", () => {
     const promoteEmail = `promote-${stamp}@iqbalai.dev`;
 
     // --- Coordinator: set up grade + roster, initiate promotion ---
-    await loginViaAuthentik(page, "coordinator@iqbalai.dev", E2E_SEED_PASSWORD);
+    await loginAs(page, "coordinator");
     const coordApi = page.request;
 
     const gradesList = await apiJson(coordApi, "GET", "/grades");
     expect(gradesList.status, JSON.stringify(gradesList.body)).toBe(200);
     const existing = ((gradesList.body.data as { id: string; name: string }[]) ?? []).find(
-      (g) => g.name === gradeName,
+      (g) => g.name === gradeName
     );
 
     let gradeId = existing?.id;
@@ -123,7 +89,7 @@ test.describe("M-22 promotion journey @journey @real @smoke", () => {
     const pendingList = await apiJson(
       coordApi,
       "GET",
-      "/promotion-requests?status=pending_approval",
+      "/promotion-requests?status=pending_approval"
     );
     // Coordinator cannot list admin queue — ignore 403; create may conflict.
     void pendingList;
@@ -133,10 +99,7 @@ test.describe("M-22 promotion journey @journey @real @smoke", () => {
       exclusion_list: [heldBackId],
     });
     // 201 fresh, or 409 if a prior pending exists — surface either for diagnosis.
-    expect(
-      [201, 409].includes(initiated.status),
-      JSON.stringify(initiated.body),
-    ).toBe(true);
+    expect([201, 409].includes(initiated.status), JSON.stringify(initiated.body)).toBe(true);
 
     let requestId: string | undefined;
     if (initiated.status === 201) {
@@ -149,7 +112,7 @@ test.describe("M-22 promotion journey @journey @real @smoke", () => {
 
     // --- School Admin: approve ---
     await page.context().clearCookies();
-    await loginViaAuthentik(page, "school.admin@iqbalai.dev", E2E_SEED_PASSWORD);
+    await loginAs(page, "school_admin");
     const adminApi = page.request;
 
     const queue = await apiJson(adminApi, "GET", "/promotion-requests?status=pending_approval");
@@ -180,18 +143,17 @@ test.describe("M-22 promotion journey @journey @real @smoke", () => {
       }
       await page.waitForTimeout(2000);
     }
-    expect(
-      finalStatus,
-      "Celery worker must execute the promotion (compose profile workers)",
-    ).toBe("executed");
+    expect(finalStatus, "Celery worker must execute the promotion (compose profile workers)").toBe(
+      "executed"
+    );
     expect(targetGradeId, "execute must set target_grade_id").toBeTruthy();
 
     // Target grade (next session) may not appear on the active-session list —
     // fetch by id and assert the promotion lineage FK.
     const target = await apiJson(adminApi, "GET", `/grades/${targetGradeId}`);
     expect(target.status, JSON.stringify(target.body)).toBe(200);
-    expect((target.body.data as { promoted_from_grade_id: string | null }).promoted_from_grade_id).toBe(
-      gradeId,
-    );
+    expect(
+      (target.body.data as { promoted_from_grade_id: string | null }).promoted_from_grade_id
+    ).toBe(gradeId);
   });
 });
