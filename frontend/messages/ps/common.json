@@ -371,8 +371,8 @@
         "deprecated": "__TODO__ Deprecated"
       },
       "actions": {
-        "edit": "__TODO__ Edit",
-        "delete": "__TODO__ Delete"
+        "edit": "سمول",
+        "deprecate": "منسوخول"
       },
       "modal": {
         "edit_title": "__TODO__ Edit tier",
@@ -394,11 +394,11 @@
         "applies_to_school": "__TODO__ School",
         "applies_to_district": "__TODO__ District"
       },
-      "delete_modal": {
-        "title": "__TODO__ Delete tier?",
-        "description": "__TODO__ Are you sure you want to delete \"{name}\"?",
-        "cancel": "__TODO__ Cancel",
-        "confirm": "__TODO__ Delete"
+      "deprecate_modal": {
+        "title": "کچه منسوخه شي؟",
+        "description": "\"{name}\" منسوخه کړئ؟ کچه په ریکارډ کې پاتې کېږي او د خپاره شوي انتخاب په توګه نه وړاندې کېږي.",
+        "cancel": "لغوه",
+        "confirm": "منسوخول"
       },
       "applies_to_label": "__TODO__ Applies to",
       "slug_label": "__TODO__ Slug"
@@ -1200,7 +1200,32 @@
       "audit_log": "__TODO__ Audit Log",
       "teacher_metrics": "__TODO__ Teacher Metrics",
       "promotions": "__TODO__ Promotions",
-      "graduation": "__TODO__ Graduation"
+      "graduation": "__TODO__ Graduation",
+      "subscription": "ګډون"
+    },
+    "subscription": {
+      "title": "ګډون",
+      "subtitle": "خپاره شوي ښوونځي کچې. په پیل کې ګډون یوازې ځای نیونکی دی.",
+      "error": "د ګډون تفصیل پورته نه شو",
+      "retry": "بیا هڅه وکړئ",
+      "upgrade": "لوړول",
+      "schema_only_banner": "په پیل کې ګډون یوازې په سکیمه کې دی. ټولې ځانګړتیاوې شته پاتې کېږي؛ Stripe په ۲ پړاو کې دی.",
+      "inherited": "ستاسو ولسوالۍ لا دمخه ګډون لري.",
+      "precondition": "ستاسو ولسوالۍ لا دمخه ګډون لري.",
+      "state_label": "اوسنی حالت",
+      "state_none": "هیڅ ګډون نشته",
+      "published": "خپور شوی",
+      "month": "میاشت",
+      "empty": {
+        "title": "هیڅ خپره شوې کچه نشته",
+        "description": "پلیټ فارم اډمین لا د ښوونځي کچه نه ده خپره کړې. لوړول بیا هم د ژر راتلو خبر ښيي.",
+        "cta": "لوړول"
+      },
+      "modal": {
+        "title": "ګډونونه ژر راځي",
+        "description": "په دې موده کې ټولې ځانګړتیاوې شته.",
+        "close": "بندول"
+      }
     },
     "header_title": "__TODO__ School dashboard",
     "logout": "__TODO__ Sign out",
@@ -1646,7 +1671,30 @@
       "open_menu": "__TODO__ Open menu",
       "schools": "__TODO__ Schools",
       "users": "__TODO__ Users",
-      "teacher_metrics": "__TODO__ Teacher Metrics"
+      "teacher_metrics": "__TODO__ Teacher Metrics",
+      "subscription": "ګډون"
+    },
+    "subscription": {
+      "title": "ګډون",
+      "subtitle": "خپاره شوي ولسوالۍ کچې. په پیل کې ګډون یوازې ځای نیونکی دی.",
+      "error": "د ګډون تفصیل پورته نه شو",
+      "retry": "بیا هڅه وکړئ",
+      "upgrade": "لوړول",
+      "schema_only_banner": "په پیل کې ګډون یوازې په سکیمه کې دی. ټولې ځانګړتیاوې شته پاتې کېږي؛ Stripe په ۲ پړاو کې دی.",
+      "state_label": "اوسنی حالت",
+      "state_none": "هیڅ ګډون نشته",
+      "published": "خپور شوی",
+      "month": "میاشت",
+      "empty": {
+        "title": "هیڅ خپره شوې کچه نشته",
+        "description": "پلیټ فارم اډمین لا د ولسوالۍ کچه نه ده خپره کړې. لوړول بیا هم د ژر راتلو خبر ښيي.",
+        "cta": "لوړول"
+      },
+      "modal": {
+        "title": "ګډونونه ژر راځي",
+        "description": "په دې موده کې ټولې ځانګړتیاوې شته.",
+        "close": "بندول"
+      }
     },
     "badge": "__TODO__ District",
     "role": "__TODO__ District Admin",

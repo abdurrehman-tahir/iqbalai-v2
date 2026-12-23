@@ -371,8 +371,8 @@
         "deprecated": "__TODO__ Deprecated"
       },
       "actions": {
-        "edit": "__TODO__ Edit",
-        "delete": "__TODO__ Delete"
+        "edit": "ترميم",
+        "deprecate": "متروڪ ڪريو"
       },
       "modal": {
         "edit_title": "__TODO__ Edit tier",
@@ -394,11 +394,11 @@
         "applies_to_school": "__TODO__ School",
         "applies_to_district": "__TODO__ District"
       },
-      "delete_modal": {
-        "title": "__TODO__ Delete tier?",
-        "description": "__TODO__ Are you sure you want to delete \"{name}\"?",
-        "cancel": "__TODO__ Cancel",
-        "confirm": "__TODO__ Delete"
+      "deprecate_modal": {
+        "title": "ٽيئر متروڪ ڪجي؟",
+        "description": "\"{name}\" کي متروڪ ڪريو؟ ٽيئر رڪارڊ تي رهندو ۽ شايع ٿيل آپشن طور پيش نه ٿيندو.",
+        "cancel": "منسوخ",
+        "confirm": "متروڪ ڪريو"
       },
       "applies_to_label": "__TODO__ Applies to",
       "slug_label": "__TODO__ Slug"
@@ -1200,7 +1200,32 @@
       "audit_log": "__TODO__ Audit Log",
       "teacher_metrics": "__TODO__ Teacher Metrics",
       "promotions": "__TODO__ Promotions",
-      "graduation": "__TODO__ Graduation"
+      "graduation": "__TODO__ Graduation",
+      "subscription": "سبسڪرپشن"
+    },
+    "subscription": {
+      "title": "سبسڪرپشن",
+      "subtitle": "شايع ٿيل اسڪول ٽيئر. لانچ تي سبسڪرائب صرف پليس هولڊر آهي.",
+      "error": "سبسڪرپشن جون تفصيلون لوڊ نه ٿي سگهيون",
+      "retry": "ٻيهر ڪوشش ڪريو",
+      "upgrade": "اپ گريڊ",
+      "schema_only_banner": "لانچ تي سبسڪرپشن صرف اسڪيما ۾ آهي. سڀ فيچر دستياب رهن ٿا؛ Stripe فيز 2 ۾ آهي.",
+      "inherited": "توهان جي ضلعي وٽ اڳ ۾ ئي سبسڪرپشن آهي.",
+      "precondition": "توهان جي ضلعي وٽ اڳ ۾ ئي سبسڪرپشن آهي.",
+      "state_label": "موجوده حالت",
+      "state_none": "ڪابه سبسڪرپشن ناهي",
+      "published": "شايع ٿيل",
+      "month": "مهينو",
+      "empty": {
+        "title": "ڪو شايع ٿيل ٽيئر ناهي",
+        "description": "پليٽ فارم ايڊمن اڃا اسڪول ٽيئر شايع نه ڪيو آهي. اپ گريڊ تڏهن به جلد اچڻ جو نوٽ ڏيکاري ٿو.",
+        "cta": "اپ گريڊ"
+      },
+      "modal": {
+        "title": "سبسڪرپشنون جلد اچي رهيون آهن",
+        "description": "ان دوران سڀ فيچر دستياب آهن.",
+        "close": "بند ڪريو"
+      }
     },
     "header_title": "__TODO__ School dashboard",
     "logout": "__TODO__ Sign out",
@@ -1646,7 +1671,30 @@
       "open_menu": "__TODO__ Open menu",
       "schools": "__TODO__ Schools",
       "users": "__TODO__ Users",
-      "teacher_metrics": "__TODO__ Teacher Metrics"
+      "teacher_metrics": "__TODO__ Teacher Metrics",
+      "subscription": "سبسڪرپشن"
+    },
+    "subscription": {
+      "title": "سبسڪرپشن",
+      "subtitle": "شايع ٿيل ضلعي ٽيئر. لانچ تي سبسڪرائب صرف پليس هولڊر آهي.",
+      "error": "سبسڪرپشن جون تفصيلون لوڊ نه ٿي سگهيون",
+      "retry": "ٻيهر ڪوشش ڪريو",
+      "upgrade": "اپ گريڊ",
+      "schema_only_banner": "لانچ تي سبسڪرپشن صرف اسڪيما ۾ آهي. سڀ فيچر دستياب رهن ٿا؛ Stripe فيز 2 ۾ آهي.",
+      "state_label": "موجوده حالت",
+      "state_none": "ڪابه سبسڪرپشن ناهي",
+      "published": "شايع ٿيل",
+      "month": "مهينو",
+      "empty": {
+        "title": "ڪو شايع ٿيل ٽيئر ناهي",
+        "description": "پليٽ فارم ايڊمن اڃا ضلعي ٽيئر شايع نه ڪيو آهي. اپ گريڊ تڏهن به جلد اچڻ جو نوٽ ڏيکاري ٿو.",
+        "cta": "اپ گريڊ"
+      },
+      "modal": {
+        "title": "سبسڪرپشنون جلد اچي رهيون آهن",
+        "description": "ان دوران سڀ فيچر دستياب آهن.",
+        "close": "بند ڪريو"
+      }
     },
     "badge": "__TODO__ District",
     "role": "__TODO__ District Admin",
