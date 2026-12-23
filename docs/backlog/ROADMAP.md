@@ -34,7 +34,7 @@
 | M-23 | Subscriptions schema-only + Platform Admin CRUD (Flow 13 §3.1) | 6 | T-260 to T-267 | ~2-3 days | done | Platform Admin creates/edits/deprecates tiers; District/School see "Coming soon". Gap-only: M-01 already shipped tier schema + Platform Admin CRUD; remaining work is schema alignment, District/School placeholder UI, audit/notifications, Stripe env placeholders |
 | M-16 | Next-Day Review (Flow 7) | 6 | T-195 to T-208 | ~3-4 days | done | Teacher gets next-day review; publishes targeted mini-lecture |
 | M-17 | Self-Study Mode (Flow 8) | 6 | T-209 to T-222 | ~3-4 days | done | Student builds study plan from prep book; adherence tracked |
-| M-18a | AI Intelligence — Question Bank + Collection (Flow 9: #42,#43,#74-#76) | 6 | TBD (numbered at draft time) | ~1 week | drafted-spec | Build-first foundation: bank, Bloom tags, unified queue |
+| M-18a | AI Intelligence — Question Bank + Collection (Flow 9: #42,#43,#74-#76) | 6 | T-268 to T-277 | ~1 week | drafted | Build-first foundation: bank, Bloom tags, unified queue |
 | M-18b | AI Intelligence — Cognitive DNA engine (Flow 9: #77-#84) | 6 | TBD | ~1 week | drafted-spec | Signals, mistake tracking, DNA profile + role visibility |
 | M-18c | AI Intelligence — Prediction + recommendations (Flow 9: #85-#93) | 6 | TBD | ~1 week | drafted-spec | Pass-prob, nightly recalc, 2-future, recovery (heuristic-first) |
 | M-18d | AI Intelligence — Spaced repetition + pedagogy (Flow 9: #94-#99) | 6 | TBD | ~1 week | drafted-spec | FSRS scheduling, micro-revision, retention, weekly pedagogy |
@@ -78,7 +78,7 @@ M-00 ████████████████ Foundation (~1.5w)
                                                                                                                                                                                                                                                                                                      M-22 ████████ Promotion (~2-3d)
                                                                                                                                                                                                                                                                                                                     M-23 ████ Subscriptions (~1-2d)
 
-(All 12 flows drafted. M-18a-d / M-19 / M-20a-b / M-21a-b are spec-ready (status drafted-spec) — milestone backlogs not yet written; ticket ranges assigned off T-222 at milestone-draft time, family order preserved.)
+(All 12 flows drafted. M-18a backlog is drafted (T-268 to T-277). M-18b-d / M-19 / M-20a-b / M-21a-b remain spec-ready (`drafted-spec`); their ticket ranges are assigned at each milestone's draft time, family order preserved.)
 ```
 
 **Approximate total to launch-ready core:** ~2-3 months for M-00 through M-15 + M-22 + M-23 (Claude-Code velocity, tiered; was 7-9 months hand-coding).
