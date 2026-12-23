@@ -434,7 +434,7 @@ class SchoolStudyPlan(AuditMixin, SoftDeleteMixin, Base):
         default=StudyPlanGranularity.DAY,
     )
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    # Subscription gate hook (Flow 13 / M-23) — limits unset ⇒ no-op at launch.
+    # Subscription gate hook (Flow 13 Phase 2) — limits unset ⇒ no-op at launch.
     subscription_tier_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
 
     def __init__(self, **kwargs: object) -> None:

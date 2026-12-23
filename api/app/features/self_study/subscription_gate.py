@@ -1,7 +1,8 @@
 """Subscription gate placeholder for self-study (Flow 8 §3.1 / Flow 13).
 
 At launch limits are unset — every check is a no-op allow. Schema hooks live on
-``study_plans.subscription_tier_id``. Enforcement lands in M-23.
+``study_plans.subscription_tier_id``. Flow 13 forbids cap enforcement at launch;
+Phase 2 may fill these limits from subscription_tiers.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class SelfStudySubscriptionLimits:
-    """Unset ⇒ no-op. Future M-23 fills these from subscription_tiers."""
+    """Unset ⇒ no-op. Phase 2 may fill these from subscription_tiers."""
 
     max_active_plans: int | None = None
     max_monthly_uploads: int | None = None
@@ -34,10 +35,10 @@ def check_self_study_subscription_limits(
     """Return allow when limits are unset (launch default).
 
     ``active_plan_count`` / ``monthly_upload_count`` are accepted so call sites
-    can pass live counts without branching when M-23 turns enforcement on.
+    can pass live counts without branching when Phase 2 turns enforcement on.
     """
     resolved = limits or SelfStudySubscriptionLimits()
-    _ = (active_plan_count, monthly_upload_count)  # reserved for M-23
+    _ = (active_plan_count, monthly_upload_count)  # reserved for Phase 2
     if resolved.max_active_plans is None and resolved.max_monthly_uploads is None:
         return SelfStudySubscriptionGateResult(
             enforced=False,
@@ -45,7 +46,7 @@ def check_self_study_subscription_limits(
             limits=resolved,
             reason=None,
         )
-    # Future path — not reached until M-23 sets limits.
+    # Future path — not reached until Phase 2 sets limits.
     if resolved.max_active_plans is not None and active_plan_count >= resolved.max_active_plans:
         return SelfStudySubscriptionGateResult(
             enforced=True,
