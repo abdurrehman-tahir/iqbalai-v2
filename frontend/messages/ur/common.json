@@ -371,8 +371,8 @@
         "deprecated": "__TODO__ Deprecated"
       },
       "actions": {
-        "edit": "__TODO__ Edit",
-        "delete": "__TODO__ Delete"
+        "edit": "ترمیم",
+        "deprecate": "متروک کریں"
       },
       "modal": {
         "edit_title": "__TODO__ Edit tier",
@@ -394,11 +394,11 @@
         "applies_to_school": "__TODO__ School",
         "applies_to_district": "__TODO__ District"
       },
-      "delete_modal": {
-        "title": "__TODO__ Delete tier?",
-        "description": "__TODO__ Are you sure you want to delete \"{name}\"?",
-        "cancel": "__TODO__ Cancel",
-        "confirm": "__TODO__ Delete"
+      "deprecate_modal": {
+        "title": "ٹیئر متروک کریں؟",
+        "description": "\"{name}\" کو متروک کریں؟ ٹیئر ریکارڈ پر رہے گا اور شائع شدہ آپشن کے طور پر پیش نہیں ہوگا۔",
+        "cancel": "منسوخ",
+        "confirm": "متروک کریں"
       },
       "applies_to_label": "__TODO__ Applies to",
       "slug_label": "__TODO__ Slug"
@@ -1200,7 +1200,32 @@
       "audit_log": "__TODO__ Audit Log",
       "teacher_metrics": "__TODO__ Teacher Metrics",
       "promotions": "__TODO__ Promotions",
-      "graduation": "__TODO__ Graduation"
+      "graduation": "__TODO__ Graduation",
+      "subscription": "سبسکرپشن"
+    },
+    "subscription": {
+      "title": "سبسکرپشن",
+      "subtitle": "شائع شدہ اسکول ٹیئرز۔ لانچ پر سبسکرائب صرف پلیس ہولڈر ہے۔",
+      "error": "سبسکرپشن تفصیل لوڈ نہیں ہو سکی",
+      "retry": "دوبارہ کوشش کریں",
+      "upgrade": "اپ گریڈ",
+      "schema_only_banner": "لانچ پر سبسکرپشن صرف اسکیما ہے۔ تمام فیچرز دستیاب رہتے ہیں؛ اسٹرائپ فیز 2 ہے۔",
+      "inherited": "آپ کے ضلع کی پہلے سے سبسکرپشن موجود ہے۔",
+      "precondition": "آپ کے ضلع کی پہلے سے سبسکرپشن موجود ہے۔",
+      "state_label": "موجودہ حالت",
+      "state_none": "کوئی سبسکرپشن نہیں",
+      "published": "شائع شدہ",
+      "month": "ماہ",
+      "empty": {
+        "title": "کوئی شائع شدہ ٹیئر نہیں",
+        "description": "پلیٹ فارم ایڈمن نے ابھی اسکول ٹیئر شائع نہیں کیا۔ اپ گریڈ پھر بھی جلد آرہا ہے کا نوٹس دکھاتا ہے۔",
+        "cta": "اپ گریڈ"
+      },
+      "modal": {
+        "title": "سبسکرپشنز جلد آرہی ہیں",
+        "description": "اس دوران تمام فیچرز دستیاب ہیں۔",
+        "close": "بند کریں"
+      }
     },
     "header_title": "__TODO__ School dashboard",
     "logout": "__TODO__ Sign out",
@@ -1646,7 +1671,30 @@
       "open_menu": "__TODO__ Open menu",
       "schools": "__TODO__ Schools",
       "users": "__TODO__ Users",
-      "teacher_metrics": "__TODO__ Teacher Metrics"
+      "teacher_metrics": "__TODO__ Teacher Metrics",
+      "subscription": "سبسکرپشن"
+    },
+    "subscription": {
+      "title": "سبسکرپشن",
+      "subtitle": "شائع شدہ ضلعی ٹیئرز۔ لانچ پر سبسکرائب کرنا صرف پلیس ہولڈر ہے۔",
+      "error": "سبسکرپشن کی تفصیل لوڈ نہیں ہو سکی",
+      "retry": "دوبارہ کوشش کریں",
+      "upgrade": "اپ گریڈ",
+      "schema_only_banner": "لانچ پر سبسکرپشن صرف اسکیما میں ہے۔ تمام فیچرز دستیاب رہتے ہیں؛ Stripe فیز 2 میں ہے۔",
+      "state_label": "موجودہ حالت",
+      "state_none": "کوئی سبسکرپشن نہیں",
+      "published": "شائع شدہ",
+      "month": "ماہ",
+      "empty": {
+        "title": "کوئی شائع شدہ ٹیئر نہیں",
+        "description": "پلیٹ فارم ایڈمن نے ابھی ضلعی ٹیئر شائع نہیں کیا۔ اپ گریڈ پھر بھی جلد آرہا ہے کا نوٹس دکھاتا ہے۔",
+        "cta": "اپ گریڈ"
+      },
+      "modal": {
+        "title": "سبسکرپشنز جلد آرہی ہیں",
+        "description": "اس دوران تمام فیچرز دستیاب ہیں۔",
+        "close": "بند کریں"
+      }
     },
     "badge": "__TODO__ District",
     "role": "__TODO__ District Admin",

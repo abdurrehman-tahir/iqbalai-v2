@@ -137,6 +137,47 @@ SYSTEM_TEMPLATES: dict[str, dict[str, dict[str, dict[str, str]]]] = {
             },
         }
     },
+    # T-262 launch Flow 13 §7 — in-app only; no email/SMS.
+    "system.subscription_tier_created": {
+        "default": {
+            "en": {
+                "title": "Subscription tier created",
+                "body": "Tier '{tier_name}' was created and is available as a published option.",
+            },
+            "ur": {
+                "title": "سبسکرپشن ٹیئر بن گیا",
+                "body": "ٹیئر '{tier_name}' بن گیا اور شائع شدہ آپشن کے طور پر دستیاب ہے۔",
+            },
+            "sd": {
+                "title": "سبسڪرپشن ٽيئر ٺهي ويو",
+                "body": "ٽيئر '{tier_name}' ٺهي ويو ۽ شايع ٿيل آپشن طور دستياب آهي۔",
+            },
+            "ps": {
+                "title": "د ګډون کچه جوړه شوه",
+                "body": "کچه '{tier_name}' جوړه شوه او د خپاره شوي انتخاب په توګه شته.",
+            },
+        }
+    },
+    "system.subscription_tier_deprecated": {
+        "default": {
+            "en": {
+                "title": "Subscription tier deprecated",
+                "body": "Tier '{tier_name}' was deprecated and is no longer offered to new subscribers.",
+            },
+            "ur": {
+                "title": "سبسکرپشن ٹیئر متروک",
+                "body": "ٹیئر '{tier_name}' متروک کر دیا گیا اور نئے سبسکرائبرز کو پیش نہیں کیا جاتا۔",
+            },
+            "sd": {
+                "title": "سبسڪرپشن ٽيئر متروڪ",
+                "body": "ٽيئر '{tier_name}' متروڪ ڪيو ويو ۽ نون سبسڪرائبرن کي پيش نه ٿو ڪيو وڃي۔",
+            },
+            "ps": {
+                "title": "د ګډون کچه منسوخه شوه",
+                "body": "کچه '{tier_name}' منسوخه شوه او نویو ګډون کوونکو ته نه وړاندې کېږي.",
+            },
+        }
+    },
     "system.review_classification_failures": {
         "default": {
             "en": {

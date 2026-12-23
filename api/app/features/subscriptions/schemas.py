@@ -27,7 +27,7 @@ class SubscriptionTierRead(BaseModel):
 class SubscriptionTierCreate(BaseModel):
     """Payload for creating a new SubscriptionTier."""
 
-    name: str
+    name: str = Field(..., min_length=1, max_length=100)
     slug: str = Field(..., max_length=50)
     description: str | None = None
     applies_to: Literal["district", "school"]
@@ -35,11 +35,28 @@ class SubscriptionTierCreate(BaseModel):
     caps: dict[str, Any] | None = None
 
 
+class SubscriptionStateRead(BaseModel):
+    """Own-scope subscription state at launch (always no_subscription while the table is empty)."""
+
+    status: Literal["no_subscription"]
+    subscriber_type: Literal["district", "school"] | None = None
+    subscriber_id: str | None = None
+    upgrade_allowed: bool = True
+    inherited_from_district: bool = False
+
+
+class SubscriptionUpgradeRead(BaseModel):
+    """Launch placeholder: Upgrade never inserts a subscriptions row."""
+
+    coming_soon: bool = True
+    upgrade_allowed: bool = True
+
+
 class SubscriptionTierUpdate(BaseModel):
     """Payload for updating a SubscriptionTier (all fields optional)."""
 
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = None
-    pricing_monthly_pkr: int | None = None
+    pricing_monthly_pkr: int | None = Field(default=None, ge=0)
     caps: dict[str, Any] | None = None
     is_active: bool | None = None

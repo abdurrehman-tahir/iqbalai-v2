@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CreditCard, Plus, Pencil, Trash2 } from "lucide-react";
+import { Archive, CreditCard, Plus, Pencil } from "lucide-react";
 import { subscriptionsApi, ApiError, type SubscriptionTier } from "@/lib/api";
 import type { SubscriptionTierCreate, SubscriptionTierUpdate } from "@/lib/api/types";
 import { useClientAuth } from "@/hooks/use-client-auth";
@@ -68,7 +68,7 @@ export function SubscriptionTiersClient() {
   const { mounted, token } = useClientAuth();
   const [editTarget, setEditTarget] = useState<SubscriptionTier | null>(null);
   const [showCreate, setShowCreate] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<SubscriptionTier | null>(null);
+  const [deprecateTarget, setDeprecateTarget] = useState<SubscriptionTier | null>(null);
   const [formError, setFormError] = useState("");
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -103,11 +103,11 @@ export function SubscriptionTiersClient() {
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => subscriptionsApi.delete(token ?? "", id),
+  const deprecateMutation = useMutation({
+    mutationFn: (id: string) => subscriptionsApi.deprecate(token ?? "", id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["subscription-tiers"] });
-      setDeleteTarget(null);
+      setDeprecateTarget(null);
     },
   });
 
@@ -261,15 +261,17 @@ export function SubscriptionTiersClient() {
                   <Pencil className="size-3.5" aria-hidden="true" />
                   {t("actions.edit")}
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1.5 text-red-500 hover:text-red-700 hover:bg-red-50"
-                  onClick={() => setDeleteTarget(tier)}
-                >
-                  <Trash2 className="size-3.5" aria-hidden="true" />
-                  {t("actions.delete")}
-                </Button>
+                {tier.is_active ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1.5 text-red-500 hover:text-red-700 hover:bg-red-50"
+                    onClick={() => setDeprecateTarget(tier)}
+                  >
+                    <Archive className="size-3.5" aria-hidden="true" />
+                    {t("actions.deprecate")}
+                  </Button>
+                ) : null}
               </div>
             </div>
           ))}
@@ -394,30 +396,32 @@ export function SubscriptionTiersClient() {
       </Modal>
 
       <Modal
-        open={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        title={t("delete_modal.title")}
-        description={t("delete_modal.description", {
-          name: deleteTarget?.name ?? "",
+        open={!!deprecateTarget}
+        onClose={() => setDeprecateTarget(null)}
+        title={t("deprecate_modal.title")}
+        description={t("deprecate_modal.description", {
+          name: deprecateTarget?.name ?? "",
         })}
         size="sm"
-        closeLabel={t("delete_modal.cancel")}
+        closeLabel={t("deprecate_modal.cancel")}
       >
         <div className="flex justify-end gap-3">
           <Button
             variant="outline"
             size="md"
-            onClick={() => setDeleteTarget(null)}
+            onClick={() => setDeprecateTarget(null)}
           >
-            {t("delete_modal.cancel")}
+            {t("deprecate_modal.cancel")}
           </Button>
           <Button
             variant="destructive"
             size="md"
-            loading={deleteMutation.isPending}
-            onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+            loading={deprecateMutation.isPending}
+            onClick={() =>
+              deprecateTarget && deprecateMutation.mutate(deprecateTarget.id)
+            }
           >
-            {t("delete_modal.confirm")}
+            {t("deprecate_modal.confirm")}
           </Button>
         </div>
       </Modal>

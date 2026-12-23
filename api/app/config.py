@@ -183,6 +183,10 @@ class Settings(BaseSettings):
     GOOGLE_CALENDAR_SYNC_ENABLED: bool = False
     ADHERENCE_CHECK_HOUR_KARACHI: int = Field(default=22, ge=0, le=23)
 
+    # Subscription module — Phase 2 placeholders (ARCH §3.17 / §11.20). Empty at launch.
+    STRIPE_API_KEY: str = ""
+    STRIPE_WEBHOOK_SECRET: str = ""
+
     @property
     def cors_allowed_origins(self) -> list[str]:
         return [o.strip() for o in self.CORS_ALLOWED_ORIGINS.split(",") if o.strip()]

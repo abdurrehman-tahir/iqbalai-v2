@@ -18,7 +18,7 @@ class SelfStudyPersistedState(BaseModel):
 
 
 class SelfStudySubscriptionGateRead(BaseModel):
-    """No-op gate at launch — limits unset until Flow 13 / M-23."""
+    """No-op gate at launch — limits unset until Flow 13 Phase 2."""
 
     enforced: bool = False
     allowed: bool = True

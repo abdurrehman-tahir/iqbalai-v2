@@ -8233,7 +8233,7 @@
         "type": "object"
       },
       "SelfStudySubscriptionGateRead": {
-        "description": "No-op gate at launch \u2014 limits unset until Flow 13 / M-23.",
+        "description": "No-op gate at launch \u2014 limits unset until Flow 13 Phase 2.",
         "properties": {
           "allowed": {
             "default": true,
@@ -9917,6 +9917,57 @@
         "title": "SubjectUpdate",
         "type": "object"
       },
+      "SubscriptionStateRead": {
+        "description": "Own-scope subscription state at launch (always no_subscription while the table is empty).",
+        "properties": {
+          "inherited_from_district": {
+            "default": false,
+            "title": "Inherited From District",
+            "type": "boolean"
+          },
+          "status": {
+            "const": "no_subscription",
+            "title": "Status",
+            "type": "string"
+          },
+          "subscriber_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscriber Id"
+          },
+          "subscriber_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "district",
+                  "school"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscriber Type"
+          },
+          "upgrade_allowed": {
+            "default": true,
+            "title": "Upgrade Allowed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "SubscriptionStateRead",
+        "type": "object"
+      },
       "SubscriptionTierCreate": {
         "description": "Payload for creating a new SubscriptionTier.",
         "properties": {
@@ -9952,6 +10003,8 @@
             "title": "Description"
           },
           "name": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Name",
             "type": "string"
           },
@@ -10085,6 +10138,8 @@
           "name": {
             "anyOf": [
               {
+                "maxLength": 100,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -10096,6 +10151,7 @@
           "pricing_monthly_pkr": {
             "anyOf": [
               {
+                "minimum": 0.0,
                 "type": "integer"
               },
               {
@@ -10106,6 +10162,23 @@
           }
         },
         "title": "SubscriptionTierUpdate",
+        "type": "object"
+      },
+      "SubscriptionUpgradeRead": {
+        "description": "Launch placeholder: Upgrade never inserts a subscriptions row.",
+        "properties": {
+          "coming_soon": {
+            "default": true,
+            "title": "Coming Soon",
+            "type": "boolean"
+          },
+          "upgrade_allowed": {
+            "default": true,
+            "title": "Upgrade Allowed",
+            "type": "boolean"
+          }
+        },
+        "title": "SubscriptionUpgradeRead",
         "type": "object"
       },
       "SuccessEnvelope_AcademicSessionRead_": {
@@ -11689,6 +11762,23 @@
         "title": "SuccessEnvelope[SubjectRead]",
         "type": "object"
       },
+      "SuccessEnvelope_SubscriptionStateRead_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SubscriptionStateRead"
+          },
+          "message": {
+            "default": "ok",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SuccessEnvelope[SubscriptionStateRead]",
+        "type": "object"
+      },
       "SuccessEnvelope_SubscriptionTierRead_": {
         "properties": {
           "data": {
@@ -11704,6 +11794,23 @@
           "data"
         ],
         "title": "SuccessEnvelope[SubscriptionTierRead]",
+        "type": "object"
+      },
+      "SuccessEnvelope_SubscriptionUpgradeRead_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SubscriptionUpgradeRead"
+          },
+          "message": {
+            "default": "ok",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SuccessEnvelope[SubscriptionUpgradeRead]",
         "type": "object"
       },
       "SuccessEnvelope_SyllabusTopicRead_": {
@@ -15447,7 +15554,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Soft-delete a subscription tier",
+        "summary": "Deprecate a subscription tier (hard delete deferred)",
         "tags": [
           "subscriptions"
         ]
@@ -15538,6 +15645,48 @@
           }
         },
         "summary": "Update a subscription tier",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/admin/subscription-tiers/{tier_id}/deprecate": {
+      "post": {
+        "operationId": "deprecate_subscription_tier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tier_id",
+            "required": true,
+            "schema": {
+              "title": "Tier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_SubscriptionTierRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Deprecate a subscription tier",
         "tags": [
           "subscriptions"
         ]
@@ -25186,6 +25335,69 @@
         "summary": "Archive a subject (status -> archived)",
         "tags": [
           "subjects"
+        ]
+      }
+    },
+    "/api/v1/subscription-tiers": {
+      "get": {
+        "operationId": "list_scoped_subscription_tiers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_list_SubscriptionTierRead__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List published subscription tiers for the caller's scope",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/me": {
+      "get": {
+        "operationId": "get_own_subscription_state",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_SubscriptionStateRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read the caller's own subscription state",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/upgrade": {
+      "post": {
+        "operationId": "attempt_subscription_upgrade",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_SubscriptionUpgradeRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Launch Upgrade placeholder \u2014 never writes a subscription row",
+        "tags": [
+          "subscriptions"
         ]
       }
     },

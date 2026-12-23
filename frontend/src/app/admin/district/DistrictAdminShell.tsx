@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { School, Menu, X, LogOut, Users, BarChart3 } from "lucide-react";
+import { School, Menu, X, LogOut, Users, BarChart3, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { performLogout } from "@/lib/auth";
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { key: "schools", href: "/admin/district/schools", icon: School },
   { key: "users", href: "/admin/district/users", icon: Users },
   { key: "teacher_metrics", href: "/admin/district/teacher-metrics", icon: BarChart3 },
+  { key: "subscription", href: "/admin/district/subscription", icon: CreditCard },
 ] as const;
 
 export function DistrictAdminShell({ children }: { children: React.ReactNode }) {

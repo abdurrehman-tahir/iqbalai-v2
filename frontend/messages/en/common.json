@@ -81,7 +81,30 @@
       "open_menu": "Open menu",
       "schools": "Schools",
       "users": "Users",
-      "teacher_metrics": "Teacher Metrics"
+      "teacher_metrics": "Teacher Metrics",
+      "subscription": "Subscription"
+    },
+    "subscription": {
+      "title": "Subscription",
+      "subtitle": "Published district tiers. Subscribe is a placeholder at launch.",
+      "error": "Failed to load subscription details",
+      "retry": "Retry",
+      "upgrade": "Upgrade",
+      "schema_only_banner": "Subscriptions are schema-only at launch. All features stay available; Stripe is Phase 2.",
+      "state_label": "Current state",
+      "state_none": "No subscription",
+      "published": "Published",
+      "month": "month",
+      "empty": {
+        "title": "No published tiers",
+        "description": "Platform Admin has not published a district tier yet. Upgrade still shows the coming-soon notice.",
+        "cta": "Upgrade"
+      },
+      "modal": {
+        "title": "Subscriptions coming soon",
+        "description": "Meanwhile all features are available.",
+        "close": "Close"
+      }
     },
     "schools": {
       "title": "Schools",
@@ -148,7 +171,32 @@
       "promotions": "Promotions",
       "graduation": "Graduation",
       "audit_log": "Audit Log",
-      "teacher_metrics": "Teacher Metrics"
+      "teacher_metrics": "Teacher Metrics",
+      "subscription": "Subscription"
+    },
+    "subscription": {
+      "title": "Subscription",
+      "subtitle": "Published school tiers. Subscribe is a placeholder at launch.",
+      "error": "Failed to load subscription details",
+      "retry": "Retry",
+      "upgrade": "Upgrade",
+      "schema_only_banner": "Subscriptions are schema-only at launch. All features stay available; Stripe is Phase 2.",
+      "inherited": "Your district already has a subscription.",
+      "precondition": "Your district already has a subscription.",
+      "state_label": "Current state",
+      "state_none": "No subscription",
+      "published": "Published",
+      "month": "month",
+      "empty": {
+        "title": "No published tiers",
+        "description": "Platform Admin has not published a school tier yet. Upgrade still shows the coming-soon notice.",
+        "cta": "Upgrade"
+      },
+      "modal": {
+        "title": "Subscriptions coming soon",
+        "description": "Meanwhile all features are available.",
+        "close": "Close"
+      }
     },
     "graduation": {
       "title": "Graduation approvals",
@@ -1796,7 +1844,7 @@
       },
       "actions": {
         "edit": "Edit",
-        "delete": "Delete"
+        "deprecate": "Deprecate"
       },
       "modal": {
         "edit_title": "Edit tier",
@@ -1816,11 +1864,11 @@
         "create": "Create",
         "close": "Close"
       },
-      "delete_modal": {
-        "title": "Delete tier?",
-        "description": "Are you sure you want to delete \"{name}\"?",
+      "deprecate_modal": {
+        "title": "Deprecate tier?",
+        "description": "Deprecate \"{name}\"? The tier stays on record and is no longer offered as a published option.",
         "cancel": "Cancel",
-        "confirm": "Delete"
+        "confirm": "Deprecate"
       }
     },
     "tos": {

@@ -132,6 +132,7 @@ import type {
   SchoolUpdate,
   SubscriptionTierCreate,
   SubscriptionTierRead,
+  SubscriptionStateRead,
   SubscriptionTierUpdate,
   TosAcceptResponse,
   TosDeclineResponse,
@@ -247,6 +248,7 @@ export type {
   ExamFrameworkRead as Framework,
   FrameworkResearchJobRead as FrameworkResearchJob,
   SubscriptionTierRead as SubscriptionTier,
+  SubscriptionStateRead,
   SubjectRead as Subject,
   SubjectCreate,
   SubjectUpdate,
@@ -952,8 +954,24 @@ export const subscriptionsApi = {
       { method: "PUT", body: JSON.stringify(data) },
       token
     ),
+  deprecate: (token: string, id: string) =>
+    request<SubscriptionTierRead>(
+      `/admin/subscription-tiers/${id}/deprecate`,
+      { method: "POST" },
+      token
+    ),
   delete: (token: string, id: string) =>
     request<void>(`/admin/subscription-tiers/${id}`, { method: "DELETE" }, token),
+  listScoped: (token: string) =>
+    request<SubscriptionTierRead[]>("/subscription-tiers", {}, token),
+  getOwnState: (token: string) =>
+    request<SubscriptionStateRead>("/subscriptions/me", {}, token),
+  attemptUpgrade: (token: string) =>
+    request<import("./types").SubscriptionUpgradeRead>(
+      "/subscriptions/upgrade",
+      { method: "POST" },
+      token
+    ),
 };
 
 // ── Library ───────────────────────────────────────────────────────────────────

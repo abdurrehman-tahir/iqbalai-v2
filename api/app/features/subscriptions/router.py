@@ -46,7 +46,11 @@ async def create_tier(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     svc = SubscriptionService(db)
-    tier = await svc.create_tier(payload, created_by=str(claims.get("sub", "")))
+    tier = await svc.create_tier(
+        payload,
+        created_by=str(claims.get("sub", "")),
+        actor_role=str(claims.get("role", "platform_admin")),
+    )
     return success(SubscriptionTierRead.model_validate(tier).model_dump())
 
 
@@ -80,7 +84,33 @@ async def update_tier(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     svc = SubscriptionService(db)
-    tier = await svc.update_tier(tier_id, payload, updated_by=str(claims.get("sub", "")))
+    tier = await svc.update_tier(
+        tier_id,
+        payload,
+        updated_by=str(claims.get("sub", "")),
+        actor_role=str(claims.get("role", "platform_admin")),
+    )
+    return success(SubscriptionTierRead.model_validate(tier).model_dump())
+
+
+@router.post(
+    "/{tier_id}/deprecate",
+    response_model=SuccessEnvelope[SubscriptionTierRead],
+    operation_id="deprecate_subscription_tier",
+    summary="Deprecate a subscription tier",
+    dependencies=[require_role("platform_admin")],
+)
+async def deprecate_tier(
+    tier_id: str,
+    claims: dict[str, object] = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    svc = SubscriptionService(db)
+    tier = await svc.deprecate_tier(
+        tier_id,
+        deprecated_by=str(claims.get("sub", "")),
+        actor_role=str(claims.get("role", "platform_admin")),
+    )
     return success(SubscriptionTierRead.model_validate(tier).model_dump())
 
 
@@ -88,13 +118,19 @@ async def update_tier(
     "/{tier_id}",
     response_model=SuccessEnvelope[DeletedResponse],
     operation_id="delete_subscription_tier",
-    summary="Soft-delete a subscription tier",
+    summary="Deprecate a subscription tier (hard delete deferred)",
     dependencies=[require_role("platform_admin")],
 )
 async def delete_tier(
     tier_id: str,
+    claims: dict[str, object] = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
+    # Flow 13 §5.1: hard delete is deferred; DELETE deprecates and keeps the row.
     svc = SubscriptionService(db)
-    await svc.delete_tier(tier_id)
+    await svc.deprecate_tier(
+        tier_id,
+        deprecated_by=str(claims.get("sub", "")),
+        actor_role=str(claims.get("role", "platform_admin")),
+    )
     return success({"deleted": True})

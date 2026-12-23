@@ -78,6 +78,7 @@ from app.features.student_questions.router import router as student_lecture_ques
 from app.features.student_voice.router import router as student_voice_router
 from app.features.subjects.router import router as subjects_router
 from app.features.subscriptions.router import router as subscriptions_router
+from app.features.subscriptions.scoped_router import router as scoped_subscriptions_router
 from app.features.teacher_coaching.independent_router import (
     router as independent_teacher_coaching_router,
 )
@@ -153,6 +154,7 @@ router.include_router(teacher_coaching_router)
 router.include_router(teacher_benchmarks_router)
 router.include_router(independent_teacher_coaching_router)
 router.include_router(subscriptions_router)
+router.include_router(scoped_subscriptions_router)
 router.include_router(library_router)
 router.include_router(platform_library_router)
 router.include_router(independent_personal_router)

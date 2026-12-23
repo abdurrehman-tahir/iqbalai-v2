@@ -381,6 +381,23 @@ async function handleApiRoute(state: MockState, route: Route) {
     return;
   }
 
+  const deprecateMatch = path.match(/^\/admin\/subscription-tiers\/([^/]+)\/deprecate$/);
+  if (method === "POST" && deprecateMatch) {
+    const tier = state.tiers.find((t) => t.id === deprecateMatch[1]);
+    if (!tier) {
+      await route.fulfill({ status: 404, contentType: "application/json", body: envelope(null) });
+      return;
+    }
+    tier.is_active = false;
+    audit(state, "subscription_tier.deprecated", "subscription_tier", tier.id, { name: tier.name });
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: envelope(tier),
+    });
+    return;
+  }
+
   if (method === "POST" && path === "/admin/subscription-tiers") {
     const body = (await request.postDataJSON()) as {
       name: string;
