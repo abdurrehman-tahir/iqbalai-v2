@@ -57,7 +57,8 @@ Lock the Flow 13 **launch** subscription surface: schema complete enough that Ph
 **Layer:** 6
 **Milestone:** M-23
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `feb6939`
 
 ### Spec source
 - `flow-13-subscriptions.md` §10 data-model sketch + §3.1 locked rules (Q2–Q5) + §6 launch limits
@@ -101,7 +102,8 @@ Lock the Flow 13 **launch** subscription surface: schema complete enough that Ph
 **Layer:** 6
 **Milestone:** M-23
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `ed48aa7`
 
 ### Spec source
 - `flow-13-subscriptions.md` §3.1, §5.1, §6 launch limits, §11 ("create / edit / deprecate"; hard delete deferred)
@@ -146,7 +148,8 @@ Lock the Flow 13 **launch** subscription surface: schema complete enough that Ph
 **Layer:** 6
 **Milestone:** M-23
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `b510908`
 
 ### Spec source
 - `flow-13-subscriptions.md` §7 launch table
@@ -184,7 +187,8 @@ Lock the Flow 13 **launch** subscription surface: schema complete enough that Ph
 **Layer:** 6
 **Milestone:** M-23
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `cafcaf6`
 
 ### Spec source
 - `flow-13-subscriptions.md` §4 (District/School view own-scope tiers; view own subscription state)
@@ -226,7 +230,8 @@ Lock the Flow 13 **launch** subscription surface: schema complete enough that Ph
 **Layer:** 6
 **Milestone:** M-23
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `e4bb8d2`
 
 ### Spec source
 - `flow-13-subscriptions.md` §3.2, §5.2, §11
@@ -268,7 +273,8 @@ Lock the Flow 13 **launch** subscription surface: schema complete enough that Ph
 **Layer:** 6
 **Milestone:** M-23
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `2c864ad`
 
 ### Spec source
 - `flow-13-subscriptions.md` §3.3, §5.2, Q1 inheritance, §11
@@ -312,7 +318,8 @@ Lock the Flow 13 **launch** subscription surface: schema complete enough that Ph
 **Layer:** 6
 **Milestone:** M-23
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `967bdaa`
 
 ### Spec source
 - `flow-13-subscriptions.md` §5.3, §9, §11 ("NO Stripe"; env placeholders)
@@ -357,7 +364,8 @@ Lock the Flow 13 **launch** subscription surface: schema complete enough that Ph
 **Layer:** 6
 **Milestone:** M-23
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** `229caae`
 
 ### Spec source
 - `flow-13-subscriptions.md` §11 launch acceptance
