@@ -13,6 +13,7 @@ import {
   BarChart3,
   ClipboardCheck,
   Award,
+  CreditCard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ const NAV = [
   { key: "graduation", href: "/school/admin/graduation", icon: Award },
   { key: "audit_log", href: "/school/admin/audit-log", icon: ClipboardList },
   { key: "teacher_metrics", href: "/school/admin/teacher-metrics", icon: BarChart3 },
+  { key: "subscription", href: "/school/admin/subscription", icon: CreditCard },
 ] as const;
 
 export function SchoolAdminShell({ children }: { children: React.ReactNode }) {
