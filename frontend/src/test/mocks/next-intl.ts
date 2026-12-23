@@ -16,6 +16,7 @@ export const useTranslations = vi.fn(() => (key: string, params?: Record<string,
 
 export const useFormatter = vi.fn(() => ({
   dateTime: (date: Date) => date.toISOString().slice(0, 10),
+  number: (value: number) => String(value),
 }));
 
 export const useLocale = vi.fn(() => "en");

@@ -349,8 +349,25 @@ export interface paths {
         /** Update a subscription tier */
         put: operations["update_subscription_tier"];
         post?: never;
-        /** Soft-delete a subscription tier */
+        /** Deprecate a subscription tier (hard delete deferred) */
         delete: operations["delete_subscription_tier"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/subscription-tiers/{tier_id}/deprecate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deprecate a subscription tier */
+        post: operations["deprecate_subscription_tier"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3823,6 +3840,57 @@ export interface paths {
         put?: never;
         /** Archive a subject (status -> archived) */
         post: operations["subjects_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscription-tiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published subscription tiers for the caller's scope */
+        get: operations["list_scoped_subscription_tiers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the caller's own subscription state */
+        get: operations["get_own_subscription_state"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/upgrade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Launch Upgrade placeholder — never writes a subscription row */
+        post: operations["attempt_subscription_upgrade"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8479,6 +8547,31 @@ export interface components {
             name?: string | null;
         };
         /**
+         * SubscriptionStateRead
+         * @description Own-scope subscription state at launch (always no_subscription while the table is empty).
+         */
+        SubscriptionStateRead: {
+            /**
+             * Inherited From District
+             * @default false
+             */
+            inherited_from_district: boolean;
+            /**
+             * Status
+             * @constant
+             */
+            status: "no_subscription";
+            /** Subscriber Id */
+            subscriber_id?: string | null;
+            /** Subscriber Type */
+            subscriber_type?: ("district" | "school") | null;
+            /**
+             * Upgrade Allowed
+             * @default true
+             */
+            upgrade_allowed: boolean;
+        };
+        /**
          * SubscriptionTierCreate
          * @description Payload for creating a new SubscriptionTier.
          */
@@ -8550,6 +8643,22 @@ export interface components {
             name?: string | null;
             /** Pricing Monthly Pkr */
             pricing_monthly_pkr?: number | null;
+        };
+        /**
+         * SubscriptionUpgradeRead
+         * @description Launch placeholder: Upgrade never inserts a subscriptions row.
+         */
+        SubscriptionUpgradeRead: {
+            /**
+             * Coming Soon
+             * @default true
+             */
+            coming_soon: boolean;
+            /**
+             * Upgrade Allowed
+             * @default true
+             */
+            upgrade_allowed: boolean;
         };
         /** SuccessEnvelope[AcademicSessionRead] */
         SuccessEnvelope_AcademicSessionRead_: {
@@ -9388,9 +9497,27 @@ export interface components {
              */
             message: string;
         };
+        /** SuccessEnvelope[SubscriptionStateRead] */
+        SuccessEnvelope_SubscriptionStateRead_: {
+            data: components["schemas"]["SubscriptionStateRead"];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
         /** SuccessEnvelope[SubscriptionTierRead] */
         SuccessEnvelope_SubscriptionTierRead_: {
             data: components["schemas"]["SubscriptionTierRead"];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
+        /** SuccessEnvelope[SubscriptionUpgradeRead] */
+        SuccessEnvelope_SubscriptionUpgradeRead_: {
+            data: components["schemas"]["SubscriptionUpgradeRead"];
             /**
              * Message
              * @default ok
@@ -11545,6 +11672,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuccessEnvelope_DeletedResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deprecate_subscription_tier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tier_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_SubscriptionTierRead_"];
                 };
             };
             /** @description Validation Error */
@@ -18328,6 +18486,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_scoped_subscription_tiers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_list_SubscriptionTierRead__"];
+                };
+            };
+        };
+    };
+    get_own_subscription_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_SubscriptionStateRead_"];
+                };
+            };
+        };
+    };
+    attempt_subscription_upgrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_SubscriptionUpgradeRead_"];
                 };
             };
         };
