@@ -7,7 +7,7 @@
 > - **Any ticket with a frontend** requires Vitest + RTL **and** a Playwright E2E of the acceptance path, plus the UX-acceptance checklist (reachable from nav, real content, scrollable, responsive, RTL, i18n).
 > The per-ticket fields (API contract / Tests / UX acceptance) are added just-in-time when each ticket is implemented; their absence here does **not** waive the gates.
 
-**Status:** drafted
+**Status:** done
 **Estimated duration:** ~2-3 days (gap-only; tier schema + Platform Admin CRUD already shipped in M-01)
 **Tickets:** T-260 through T-267
 **Spec source:** `flow-13-subscriptions.md` v1 §3.1–§3.3 / §4 / §5.1–§5.3 / §6 launch limits / §7 launch notifications / §11 launch acceptance; `flow-1-platform-setup.md` §3.9; `flow-2-admin-coordinator-setup.md` Q7 (Coordinator read-only)

@@ -8233,7 +8233,7 @@
         "type": "object"
       },
       "SelfStudySubscriptionGateRead": {
-        "description": "No-op gate at launch \u2014 limits unset until Flow 13 / M-23.",
+        "description": "No-op gate at launch \u2014 limits unset until Flow 13 Phase 2.",
         "properties": {
           "allowed": {
             "default": true,

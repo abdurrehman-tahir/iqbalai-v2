@@ -7858,7 +7858,7 @@ export interface components {
         };
         /**
          * SelfStudySubscriptionGateRead
-         * @description No-op gate at launch — limits unset until Flow 13 / M-23.
+         * @description No-op gate at launch — limits unset until Flow 13 Phase 2.
          */
         SelfStudySubscriptionGateRead: {
             /**
