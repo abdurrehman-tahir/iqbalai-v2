@@ -112,6 +112,7 @@ def test_every_foreign_key_has_ondelete_and_index() -> None:
 _ENUM_COLUMNS = [
     ("school", "users", "role"),
     ("school", "users", "status"),
+    ("school", "subscription_tiers", "status"),
     ("independent", "users", "role"),
     ("independent", "users", "status"),
     ("independent", "independent_personal_content", "content_type"),
