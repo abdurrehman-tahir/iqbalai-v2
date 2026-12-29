@@ -192,7 +192,7 @@ export function ReferenceItemDetail({ itemId, uploadHref, libraryHref }: Referen
         </p>
       )}
 
-      <Link href={uploadHref} className="text-sm font-medium text-brand-700 hover:underline">
+      <Link href={uploadHref} className="text-sm font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
         {t("detail.upload_another")}
       </Link>
     </div>

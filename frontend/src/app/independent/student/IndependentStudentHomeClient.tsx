@@ -121,12 +121,12 @@ export function IndependentStudentHomeClient() {
       )}
 
       <p className="flex flex-wrap gap-4">
-        <a href="/independent/student/diagnostics" className="text-sm text-blue-600 hover:underline">
+        <a href="/independent/student/diagnostics" className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
           {t("diagnostics_link")}
         </a>
         <a
           href="/independent/student/self-study"
-          className="text-sm text-blue-600 hover:underline"
+          className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
           data-testid="self-study-session-link"
         >
           {t("session_link")}

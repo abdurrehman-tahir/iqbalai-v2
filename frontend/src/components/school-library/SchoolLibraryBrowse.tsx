@@ -103,7 +103,7 @@ export function SchoolLibraryBrowse() {
           <Label htmlFor="library-subject">{t("subject_label")}</Label>
           <select
             id="library-subject"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={subjectId}
             onChange={(event) => setSubjectId(event.target.value)}
           >
@@ -119,7 +119,7 @@ export function SchoolLibraryBrowse() {
           <Label htmlFor="library-grade">{t("grade_label")}</Label>
           <select
             id="library-grade"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={gradeOrdinal}
             onChange={(event) => setGradeOrdinal(event.target.value)}
           >
@@ -136,7 +136,7 @@ export function SchoolLibraryBrowse() {
           <Label htmlFor="library-language">{t("language_label")}</Label>
           <select
             id="library-language"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
           >
@@ -152,7 +152,7 @@ export function SchoolLibraryBrowse() {
           <Label htmlFor="library-content-type">{t("content_type_label")}</Label>
           <select
             id="library-content-type"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={contentType}
             onChange={(event) => setContentType(event.target.value)}
           >
@@ -210,7 +210,7 @@ export function SchoolLibraryBrowse() {
                     <td className="px-4 py-3">
                       <Link
                         href={detailHref(item.content_type, item.id)}
-                        className="font-medium text-brand-700 hover:underline"
+                        className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
                       >
                         {item.title}
                       </Link>

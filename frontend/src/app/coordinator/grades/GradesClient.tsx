@@ -133,7 +133,7 @@ export function GradesClient() {
               {grades.map((grade) => (
                 <tr key={grade.id}>
                   <td className="px-4 py-3 text-sm font-medium text-gray-900">
-                    <Link href={`/coordinator/grades/${grade.id}`} className="text-brand-700 hover:underline">
+                    <Link href={`/coordinator/grades/${grade.id}`} className="text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
                       {grade.name}
                     </Link>
                   </td>

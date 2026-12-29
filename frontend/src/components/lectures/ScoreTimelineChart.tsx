@@ -26,7 +26,7 @@ import type { LectureVersionListResponse, LectureVersionRead } from "@/lib/api/t
 const PAGE_SIZE = 6;
 // Matches scoring.py's _DIMENSION_CAPS total (10+10+5+5+10+5+10).
 const MAX_TOTAL_SCORE = 55;
-const LINE_COLOR = "#2563eb"; // Recharts needs a real color value, not a Tailwind class.
+const LINE_COLOR = "hsl(var(--chart-accent))"; // Recharts needs a color value, not a Tailwind class.
 
 const DIMENSION_KEYS = [
   "originality",
@@ -194,7 +194,7 @@ export function ScoreTimelineChart({
 
       {/* x-axis is a version-number time series: always left-to-right,
           regardless of the app's RTL locale (ARCH §13.12). */}
-      <div dir="ltr" className="h-64 w-full rounded-md border border-gray-200 p-2">
+      <div dir="ltr" className="h-64 w-full rounded-md border border-gray-200 bg-card p-2">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" />

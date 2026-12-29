@@ -119,7 +119,7 @@ export function ParentSignupClient() {
           <Label htmlFor="language" required>{t("language_label")}</Label>
           <select
             id="language"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             {...form.register("language_preference")}
           >
             {languages.map((lang) => (

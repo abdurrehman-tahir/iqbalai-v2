@@ -127,7 +127,7 @@ export function CurriculumUploadForm({ detailBasePath }: CurriculumUploadFormPro
         ) : (
           <select
             id="curriculum-subject"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={subjectId}
             onChange={(event) => setSubjectId(event.target.value)}
           >
@@ -150,7 +150,7 @@ export function CurriculumUploadForm({ detailBasePath }: CurriculumUploadFormPro
         ) : (
           <select
             id="curriculum-grade"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={gradeOrdinal}
             onChange={(event) => setGradeOrdinal(event.target.value)}
           >
@@ -170,7 +170,7 @@ export function CurriculumUploadForm({ detailBasePath }: CurriculumUploadFormPro
         </Label>
         <select
           id="curriculum-language"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
           value={language}
           onChange={(event) => setLanguage(event.target.value as (typeof LANGUAGES)[number])}
         >

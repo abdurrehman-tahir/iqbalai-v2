@@ -95,7 +95,7 @@ export function PromoteModal({ open, onClose, gradeId, gradeName, token }: Promo
           }}
         >
           <p className="text-sm text-gray-600">{t("instructions")}</p>
-          <ul className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-gray-200 p-3">
+          <ul className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-gray-200 bg-card p-3">
             {roster.map((student) => {
               const checked = heldBack.has(student.student_user_id);
               const inputId = `held-back-${student.student_user_id}`;

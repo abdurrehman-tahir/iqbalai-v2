@@ -98,7 +98,7 @@ export function AcademicSessionHeader() {
               {sessions.map((s) => (
                 <li
                   key={s.id}
-                  className="flex items-center justify-between rounded-md border border-gray-200 px-3 py-2"
+                  className="flex items-center justify-between rounded-md border border-gray-200 bg-card px-3 py-2"
                 >
                   <span className={s.is_active ? "font-medium text-brand-700" : "text-gray-700"}>
                     {s.label}

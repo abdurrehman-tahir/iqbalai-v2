@@ -136,7 +136,7 @@ export function TeacherOnboardingClient() {
           </Label>
           <select
             id="region_province"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             {...form.register("region_province")}
           >
             {PROVINCES.map((province) => (
@@ -158,7 +158,7 @@ export function TeacherOnboardingClient() {
           </Label>
           <select
             id="language_preference"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             {...form.register("language_preference")}
           >
             {LANGUAGES.map((lang) => (
@@ -199,7 +199,7 @@ export function TeacherOnboardingClient() {
           <textarea
             id="bio"
             rows={4}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             {...form.register("bio")}
           />
         </div>

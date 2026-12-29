@@ -50,7 +50,7 @@ export function IndependentStudentOnboardingClient() {
         <p className="mt-1 text-sm text-gray-500">{t("subtitle")}</p>
       </div>
 
-      <p className="text-sm text-gray-600 rounded-md bg-blue-50 border border-blue-100 p-3">
+      <p className="text-sm text-gray-600 rounded-md bg-brand-50 border border-brand-100 p-3">
         {t("diagnostic_deferred")}
       </p>
 

@@ -24,7 +24,7 @@ export default function LanguageSwitcher() {
         <button
           key={locale}
           onClick={() => handleLocaleChange(locale)}
-          className="px-4 py-2 border border-gray-300 rounded-md text-sm hover:bg-gray-50 transition-colors min-h-[44px] min-w-[44px]"
+          className="px-4 py-2 border border-border bg-card rounded-xl text-sm hover:bg-gray-50 transition-colors min-h-[44px] min-w-[44px]"
           aria-label={`Switch to ${LOCALE_LABELS[locale]}`}
         >
           {LOCALE_LABELS[locale]}

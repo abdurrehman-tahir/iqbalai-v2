@@ -112,7 +112,7 @@ function MiniPreview({ review }: { review: ReviewDetailRead }) {
           {review.mini_published && <Badge variant="success">{t("mini_published")}</Badge>}
           <Link
             href={`/teacher/lectures/${review.mini_lecture_id}`}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
           >
             {t("mini_open")}
           </Link>

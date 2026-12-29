@@ -12,14 +12,14 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-600 disabled:bg-brand-300",
+    "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-ring",
   secondary:
-    "bg-gray-100 text-gray-900 hover:bg-gray-200 focus-visible:ring-gray-400",
-  ghost: "text-gray-600 hover:bg-gray-100 focus-visible:ring-gray-400",
+    "bg-secondary text-secondary-foreground hover:bg-gray-200 focus-visible:ring-ring",
+  ghost: "text-gray-600 hover:bg-gray-900/5 focus-visible:ring-ring",
   destructive:
     "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500",
   outline:
-    "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus-visible:ring-brand-600",
+    "border border-border bg-card text-card-foreground shadow-sm hover:bg-gray-50 focus-visible:ring-ring",
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -47,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       disabled={disabled || loading}
       aria-busy={loading}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-medium",
         "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         "disabled:pointer-events-none disabled:opacity-50",
         variantClasses[variant],

@@ -54,7 +54,7 @@ export function StudentQuizzesPanel() {
               </div>
               <a
                 href={`/student/quizzes/${quiz.assignment_id}`}
-                className="text-sm text-blue-600 hover:underline"
+                className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
               >
                 {quiz.status === "completed" ? t("view_results") : t("take_quiz")}
               </a>

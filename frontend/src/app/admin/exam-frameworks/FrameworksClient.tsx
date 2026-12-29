@@ -329,7 +329,7 @@ export function FrameworksClient() {
                             researchMutation.variables === framework.id
                           }
                           aria-label={t("actions.research", { name: framework.name })}
-                          className="text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50"
+                          className="text-brand-700 hover:bg-brand-50"
                         >
                           <FlaskConical className="size-4" aria-hidden="true" />
                         </Button>
@@ -720,7 +720,7 @@ function ReviewPlanPanel({
                   href={source.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="text-indigo-600 hover:underline"
+                  className="text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
                   dir="ltr"
                 >
                   {source.title || source.url}
@@ -852,7 +852,7 @@ function ResearchJobPanel({ frameworkId, token }: { frameworkId: string; token: 
       <dd className="font-medium text-gray-900">
         <span className="inline-flex items-center gap-2">
           {data.status === "running" && (
-            <Loader2 className="size-4 animate-spin text-indigo-600" aria-hidden="true" />
+            <Loader2 className="size-4 animate-spin text-brand-700" aria-hidden="true" />
           )}
           {t(`research_status.${data.status}`)}
         </span>

@@ -540,7 +540,7 @@ export function LectureEditorPanel({
         </p>
       ) : null}
 
-      <div className="rounded-md border border-gray-200">
+      <div className="rounded-md border border-gray-200 bg-card">
         <div
           className="flex items-center gap-1 border-b border-gray-200 p-1"
           role="toolbar"
@@ -637,7 +637,7 @@ export function LectureEditorPanel({
         </div>
         <div
           dir="auto"
-          className={`p-3 ${isDraggingOver ? "bg-blue-50 outline-2 outline-dashed outline-blue-300" : ""}`}
+          className={`p-3 ${isDraggingOver ? "bg-brand-50 outline-2 outline-dashed outline-brand-300" : ""}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDraggingOver(true);

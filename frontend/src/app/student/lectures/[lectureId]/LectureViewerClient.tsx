@@ -430,7 +430,7 @@ export function LectureViewerClient({ lectureId }: Props) {
     return (
       <div className="space-y-2" data-testid="lecture-viewer-error">
         <p className="text-sm text-red-600">{t("error")}</p>
-        <a href="/student" className="text-sm text-blue-600 hover:underline">
+        <a href="/student" className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
           {t("back_dashboard")}
         </a>
       </div>
@@ -463,7 +463,7 @@ export function LectureViewerClient({ lectureId }: Props) {
           <h1 className="text-2xl font-semibold text-gray-900">{viewer.title}</h1>
           <p className="text-sm text-gray-600">{t("topic_line", { topic: viewer.topic })}</p>
           {token ? <TeacherShareToggle token={token} /> : null}
-          <a href="/student" className="inline-block text-sm text-blue-600 hover:underline">
+          <a href="/student" className="inline-block text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
             {t("back_dashboard")}
           </a>
           <TeacherShareToggle token={token!} />

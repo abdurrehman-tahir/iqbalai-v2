@@ -81,7 +81,7 @@ export function ParentHomeClient() {
         <h2 className="text-2xl font-semibold text-gray-900">{t("title")}</h2>
         <p className="mt-2 text-sm text-gray-600">{t("subtitle")}</p>
         <p className="mt-3">
-          <a href="/parent/data-rights" className="text-sm text-blue-600 hover:underline">
+          <a href="/parent/data-rights" className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
             {t("data_rights_link")}
           </a>
         </p>

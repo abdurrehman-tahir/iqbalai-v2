@@ -126,8 +126,8 @@ export function TosAdminClient({ type }: TosAdminClientProps) {
 
       {/* Disclaimer char limit info */}
       {type === "disclaimer" && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-          <p className="text-sm text-blue-800">{t("char_limit_info", { limit: DISCLAIMER_CHAR_LIMIT })}</p>
+        <div className="rounded-lg border border-brand-200 bg-brand-50 p-4">
+          <p className="text-sm text-brand-700">{t("char_limit_info", { limit: DISCLAIMER_CHAR_LIMIT })}</p>
         </div>
       )}
 

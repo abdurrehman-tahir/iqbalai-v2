@@ -86,7 +86,7 @@ export function ParentDataRightsClient() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <div>
-        <Link href="/parent" className="text-sm text-blue-600 hover:underline">
+        <Link href="/parent" className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
           {t("back_to_dashboard")}
         </Link>
         <h2 className="mt-2 text-2xl font-semibold text-gray-900">{t("title")}</h2>

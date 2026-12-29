@@ -54,10 +54,10 @@ export function SchoolAdminShell({ children }: { children: React.ReactNode }) {
   const headerTitle = school?.name ?? t("header_title");
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <aside className="hidden md:flex md:w-64 md:flex-col border-e border-gray-200 bg-white">
-        <div className="flex h-16 items-center px-6 border-b border-gray-100">
-          <span className="text-xl font-bold text-brand-700">IqbalAI</span>
+    <div className="flex min-h-screen">
+      <aside className="hidden md:flex md:w-64 md:flex-col border-e border-border bg-card/40">
+        <div className="flex h-16 items-center px-6">
+          <span className="text-xl font-semibold tracking-tight text-foreground">IqbalAI</span>
         </div>
         <nav className="px-3 py-4" aria-label={t("nav.aria_label")}>
           <ul className="space-y-1">
@@ -66,10 +66,10 @@ export function SchoolAdminShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href={href}
                   className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium",
+                    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
                     pathname === href
-                      ? "bg-brand-50 text-brand-700"
-                      : "text-gray-600 hover:bg-gray-100",
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-gray-600 hover:bg-card/60",
                   )}
                 >
                   <Icon className="size-5" aria-hidden="true" />
@@ -79,7 +79,7 @@ export function SchoolAdminShell({ children }: { children: React.ReactNode }) {
             ))}
           </ul>
         </nav>
-        <div className="mt-auto px-3 py-4 border-t border-gray-100">
+        <div className="mt-auto px-3 py-4 border-t border-border">
           <Button variant="ghost" size="md" className="w-full justify-start gap-3" onClick={handleLogout}>
             <LogOut className="size-5" aria-hidden="true" />
             {t("logout")}
@@ -87,7 +87,7 @@ export function SchoolAdminShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <div className="flex flex-1 flex-col">
-        <header className="h-16 border-b border-gray-200 bg-white px-6 flex items-center justify-between">
+        <header className="h-16 border-b border-border bg-card/40 px-6 flex items-center justify-between">
           <h1 className="text-lg font-semibold text-gray-900">{headerTitle}</h1>
           <span className="text-sm text-gray-500">{user?.email}</span>
         </header>
