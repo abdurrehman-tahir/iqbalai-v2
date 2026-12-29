@@ -436,21 +436,40 @@ async function requestFormData<T>(path: string, formData: FormData, token?: stri
   return (envelope.data ?? envelope) as T;
 }
 
-export const authApi = {
-  postLogin: (token: string) =>
-    request<PostLoginResponse>("/auth/post-login", { method: "POST" }, token),
+export type LoginResponse = PostLoginResponse & { redirect_path: string };
 
-  /** Current session's display state (T-245) — cookie-authenticated. */
+export const authApi = {
+  login: (data: { email: string; password: string; next?: string }) => {
+    const qs = data.next ? `?next=${encodeURIComponent(data.next)}` : "";
+    return request<LoginResponse>(`/auth/login${qs}`, {
+      method: "POST",
+      body: JSON.stringify({ email: data.email, password: data.password }),
+    });
+  },
+
+  postLogin: () => request<PostLoginResponse>("/auth/post-login", { method: "POST" }),
+
   me: () => request<MeResponse>("/auth/me"),
 
-  /**
-   * Server-side logout (T-246, ARCH §6.8): revokes the refresh token at
-   * Authentik, blacklists the access token's jti, and clears both session
-   * cookies. Always resolves — the backend 204s even with a dying/absent
-   * session, so this never blocks the caller from proceeding to the
-   * Authentik end-session redirect.
-   */
   logout: () => request<void>("/auth/logout", { method: "POST" }),
+
+  forgotPassword: (email: string) =>
+    request<{ message: string }>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  resetPassword: (token: string, password: string) =>
+    request<{ message: string }>("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ token, password }),
+    }),
+
+  verifyEmail: (token: string) =>
+    request<{ message: string }>("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }),
 
   acceptInvite: (data: AcceptInviteRequest) =>
     request<{ status: string; email?: string; message: string }>("/auth/accept-invite", {

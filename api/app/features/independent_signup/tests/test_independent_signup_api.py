@@ -14,12 +14,12 @@ from httpx import ASGITransport, AsyncClient
 from app.api.v1.router import router as v1_router
 from app.core.dependencies import get_db
 from app.core.exceptions import setup_exception_handlers
+from app.features.auth.dev_identity import DevIdentityClient
 from app.features.independent_users.models import (
     IndependentUser,
     IndependentUserAccountStatus,
     IndependentUserRole,
 )
-from app.infrastructure.authentik.client import DevAuthentikClient
 
 
 class _FakeIndependentUserRepo:
@@ -71,8 +71,20 @@ def _patch_backend(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.features.independent_signup.service.audit", AsyncMock())
     monkeypatch.setattr("app.features.independent_signup.service.send_account_email", AsyncMock())
     monkeypatch.setattr(
-        "app.features.independent_signup.service.get_authentik_client",
-        lambda: DevAuthentikClient(),
+        "app.features.independent_signup.service.get_identity_service",
+        lambda _s: DevIdentityClient(),
+    )
+    monkeypatch.setattr(
+        "app.features.auth.identity_repository.AuthIdentityRepository.get_by_subject",
+        AsyncMock(return_value=None),
+    )
+    monkeypatch.setattr(
+        "app.features.auth.email_tokens.mint_email_token",
+        AsyncMock(return_value="token"),
+    )
+    monkeypatch.setattr(
+        "app.features.independent_signup.service.send_verification_email",
+        AsyncMock(),
     )
 
 

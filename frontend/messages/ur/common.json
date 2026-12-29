@@ -23,8 +23,44 @@
   "auth": {
     "login": {
       "title": "خوش آمدید",
-      "subtitle": "__TODO__ Sign in to access the IqbalAI platform",
-      "cta": "__TODO__ Sign in with Authentik"
+      "subtitle": "اقبال اے آئی پلیٹ فارم تک رسائی کے لیے سائن اِن کریں",
+      "cta": "سائن اِن",
+      "email": "ای میل",
+      "password": "پاس ورڈ",
+      "loading": "سائن اِن ہو رہا ہے…",
+      "forgotPassword": "پاس ورڈ بھول گئے؟",
+      "errorEmail": "درست ای میل درج کریں۔",
+      "errorPassword": "اپنا پاس ورڈ درج کریں۔",
+      "errorInvalid": "ای میل یا پاس ورڈ غلط ہے۔"
+    },
+    "forgotPassword": {
+      "title": "پاس ورڈ ری سیٹ",
+      "subtitle": "اگر اکاؤنٹ موجود ہو تو ہم ری سیٹ لنک بھیجیں گے۔",
+      "email": "ای میل",
+      "cta": "لنک بھیجیں",
+      "loading": "بھیجا جا رہا ہے…",
+      "success": "اگر اس ای میل پر اکاؤنٹ ہے تو ہدایات بھیج دی گئی ہیں۔",
+      "backToLogin": "لاگ اِن پر واپس",
+      "errorEmail": "درست ای میل درج کریں۔"
+    },
+    "resetPassword": {
+      "title": "نیا پاس ورڈ",
+      "password": "نیا پاس ورڈ",
+      "confirm": "پاس ورڈ دوبارہ",
+      "cta": "اپ ڈیٹ کریں",
+      "loading": "اپ ڈیٹ ہو رہا ہے…",
+      "success": "پاس ورڈ اپ ڈیٹ ہو گیا۔",
+      "backToLogin": "لاگ اِن",
+      "errorPassword": "کم از کم ۸ حروف۔",
+      "errorMismatch": "پاس ورڈ مماثل نہیں۔",
+      "errorToken": "لنک غلط یا میعاد ختم۔"
+    },
+    "verifyEmail": {
+      "title": "ای میل کی تصدیق",
+      "loading": "تصدیق ہو رہی ہے…",
+      "success": "ای میل تصدیق ہو گئی۔",
+      "error": "لنک غلط یا میعاد ختم۔",
+      "backToLogin": "لاگ اِن"
     },
     "callback": {
       "loading": "__TODO__ Completing sign in…",

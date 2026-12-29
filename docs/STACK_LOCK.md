@@ -214,8 +214,9 @@ Heuristic formulas only — no trained models. Live in `app/services/ml/heuristi
 | Event streaming | **NATS JetStream** | Apache-2.0 | Single binary. Durable streams + KV + object store. Runs as a compose service. |
 | Job queue | **Celery 5** + **Redis** broker | BSD-3 | Workers and beat scheduler run as separate compose services using the same app image with different commands. |
 | Real-time transport | FastAPI native **WebSockets** + **Redis pub/sub** for cross-worker | — | No Socket.io, no Pusher. |
-| Auth | **Authentik** (self-hosted IDP) | MIT | From day 1. OIDC. Runs as a compose service with its own Postgres DB. |
-| Auth in FastAPI | **authlib** for OIDC client | BSD-3 | Talks to Authentik via OIDC. |
+| Auth (credentials) | **Argon2id** via **argon2-cffi** | MIT | In-house email/password; OWASP parameters; hash off the event loop (M-24 / A-008). |
+| Auth (sessions) | **Redis 7** opaque server-side sessions | BSD-3 | `iqbalai_access` HttpOnly cookie; 24h idle + 30d absolute; revoke-all on password change. |
+| Auth (sessions + passwords) | Redis sessions + Argon2id (`argon2-cffi`) | `public.auth_identities` | M-24 A-008 — Authentik/OIDC removed. |
 | Embeddings server | **Infinity** | MIT | Serves BGE-M3 + bge-reranker-v2-m3. Runs as a compose service. CPU-optimized via ONNX. |
 
 **Forbidden:** Kubernetes (any flavor), Helm, Istio, AWS-specific services (use S3-compatible only), Kafka, Zookeeper, RabbitMQ, systemd unit files for any of the above services.
@@ -231,7 +232,7 @@ docker compose up -d
 
 **Rules:**
 - All services share a single bridge network defined inside `docker-compose.yml`.
-- Named volumes for all persistent data: `pg_data`, `qdrant_data`, `minio_data`, `redis_data`, `nats_data`, `authentik_data`, `prometheus_data`, `loki_data`, `grafana_data`, `sentry_data`.
+- Named volumes for all persistent data: `pg_data`, `qdrant_data`, `minio_data`, `redis_data`, `nats_data`, `prometheus_data`, `loki_data`, `grafana_data`, `sentry_data`.
 - nginx on the host proxies to `127.0.0.1:<published_port>` for each exposed compose service. Only nginx-exposed ports are published; internal services bind only to the compose network.
 - Dev vs staging vs production differ only via env vars in the single `.env` file at the repo root. The compose definitions themselves are identical across environments.
 - A `docker-compose.prod.yml` override file is **deferred** until the first VM deployment (post-M-23). Until then, one file handles everything.

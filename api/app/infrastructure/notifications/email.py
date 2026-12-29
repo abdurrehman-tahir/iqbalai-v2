@@ -78,12 +78,15 @@ async def send_account_email(*, to: str, subject: str, body: str, template_key: 
     settings = get_settings()
 
     if settings.EMAIL_PROVIDER == "log":
+        preview = body[:200]
+        if settings.APP_ENV == "production":
+            preview = "[redacted — use smtp provider in production]"
         logger.info(
             "account_email_sent",
             to=to,
             subject=subject,
             template_key=template_key,
-            body_preview=body[:200],
+            body_preview=preview,
         )
         return
 

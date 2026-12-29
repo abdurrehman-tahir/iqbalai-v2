@@ -13,6 +13,9 @@ describe("isPublicPath", () => {
   it.each([
     "/",
     "/login",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
     "/accept-invite",
     "/independent/signup",
     "/parent/signup",

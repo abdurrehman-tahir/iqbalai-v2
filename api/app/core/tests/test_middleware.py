@@ -39,20 +39,6 @@ def client() -> TestClient:
     return TestClient(_make_test_app(), raise_server_exceptions=False)
 
 
-@pytest.fixture(autouse=True)
-def _not_blacklisted_by_default() -> object:
-    """Every pre-T-246 test exercises a token that was never logged out.
-
-    Without this, dispatch()'s new blacklist check would hit real Redis for
-    every valid-token test in this file — the tests that specifically care
-    about the blacklist behavior override this with their own patch.
-    """
-    with patch(
-        "app.core.middleware.is_jti_blacklisted", new_callable=AsyncMock, return_value=False
-    ):
-        yield
-
-
 # ---------------------------------------------------------------------------
 # PUBLIC_PATHS sanity checks
 # ---------------------------------------------------------------------------
@@ -66,22 +52,8 @@ def test_public_paths_includes_metrics() -> None:
     assert "/metrics" in PUBLIC_PATHS
 
 
-def test_public_paths_includes_auth_callback() -> None:
-    assert "/api/v1/auth/callback" in PUBLIC_PATHS
-
-
 def test_public_paths_is_exactly_the_locked_allowlist() -> None:
-    """T-238: PUBLIC_PATHS is a small allowlist (auth/health/docs) — nothing else.
-
-    A `/me/`-style feature route is never a legitimate PUBLIC_PATHS entry (a `/me/`
-    endpoint can't resolve a user without auth — see the M-05 exam-frameworks bypass
-    this test guards against). Any future addition must be justified in review, not
-    grown ad hoc.
-
-    T-244 justification for `/api/v1/auth/refresh`: it's called precisely when
-    the access token is expired/missing, so it can't require one itself — it
-    validates the iqbalai_refresh cookie internally instead (ARCH §6.9).
-    """
+    """T-238 / M-24: PUBLIC_PATHS is a small allowlist (auth/health/docs) — nothing else."""
     assert PUBLIC_PATHS == frozenset(
         {
             "/health",
@@ -91,10 +63,12 @@ def test_public_paths_is_exactly_the_locked_allowlist() -> None:
             "/docs",
             "/redoc",
             "/openapi.json",
-            "/api/v1/auth/callback",
             "/api/v1/auth/login",
-            "/api/v1/auth/refresh",
             "/api/v1/auth/logout",
+            "/api/v1/auth/forgot-password",
+            "/api/v1/auth/reset-password",
+            "/api/v1/auth/verify-email",
+            "/api/v1/auth/resend-verification",
             "/api/v1/auth/accept-invite",
             "/api/v1/independent/signup",
             "/api/v1/parents/signup",
@@ -132,7 +106,7 @@ def test_authorization_header_alone_no_longer_works(client: TestClient) -> None:
     """T-245: the Bearer-header fallback T-244 kept for one milestone is gone
     — only the iqbalai_access cookie is accepted now (ARCH §6.6/§6.17)."""
     with patch(
-        "app.core.middleware.decode_jwt",
+        "app.core.middleware.resolve_access_credentials",
         new_callable=AsyncMock,
         return_value={"sub": "user-123", "role": "teacher"},
     ):
@@ -152,13 +126,17 @@ def test_401_body_has_authentication_required_code(client: TestClient) -> None:
 
 
 def test_invalid_token_returns_401(client: TestClient) -> None:
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=None):
+    with patch(
+        "app.core.middleware.resolve_access_credentials", new_callable=AsyncMock, return_value=None
+    ):
         response = client.get("/secret", cookies={"iqbalai_access": "bad.token.here"})
     assert response.status_code == 401
 
 
 def test_invalid_token_body_has_error_code(client: TestClient) -> None:
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=None):
+    with patch(
+        "app.core.middleware.resolve_access_credentials", new_callable=AsyncMock, return_value=None
+    ):
         response = client.get("/secret", cookies={"iqbalai_access": "bad.token.here"})
     assert response.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
 
@@ -185,7 +163,11 @@ def _db_user(**overrides: object) -> User:
 
 def test_valid_token_passes_through(client: TestClient) -> None:
     fake_claims = {"sub": "user-123", "role": "teacher", "email": "t@school.pk"}
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
+    with patch(
+        "app.core.middleware.resolve_access_credentials",
+        new_callable=AsyncMock,
+        return_value=fake_claims,
+    ):
         with patch(
             "app.core.middleware._resolve_active_user",
             new_callable=AsyncMock,
@@ -197,7 +179,11 @@ def test_valid_token_passes_through(client: TestClient) -> None:
 
 def test_valid_token_claims_enriched_from_database(client: TestClient) -> None:
     fake_claims = {"sub": "user-123", "role": "student", "email": "admin@district.edu"}
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
+    with patch(
+        "app.core.middleware.resolve_access_credentials",
+        new_callable=AsyncMock,
+        return_value=fake_claims,
+    ):
         with patch(
             "app.core.middleware._resolve_active_user",
             new_callable=AsyncMock,
@@ -217,50 +203,13 @@ def test_valid_token_claims_enriched_from_database(client: TestClient) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_blacklisted_token_returns_401(client: TestClient) -> None:
-    fake_claims = {"sub": "user-123", "role": "teacher", "jti": "the-jti"}
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
-        with patch(
-            "app.core.middleware.is_jti_blacklisted", new_callable=AsyncMock, return_value=True
-        ):
-            response = client.get("/secret", cookies={"iqbalai_access": "logged.out.token"})
-    assert response.status_code == 401
-    assert response.json()["error"]["code"] == "AUTHENTICATION_REQUIRED"
-
-
-def test_blacklisted_token_checked_before_user_lookup(client: TestClient) -> None:
-    """A blacklist hit must short-circuit before hitting the DB for the user."""
-    fake_claims = {"sub": "user-123", "role": "teacher", "jti": "the-jti"}
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
-        with patch(
-            "app.core.middleware.is_jti_blacklisted", new_callable=AsyncMock, return_value=True
-        ):
-            with patch(
-                "app.core.middleware._resolve_active_user", new_callable=AsyncMock
-            ) as resolve_mock:
-                response = client.get("/secret", cookies={"iqbalai_access": "logged.out.token"})
-    assert response.status_code == 401
-    resolve_mock.assert_not_called()
-
-
-def test_non_blacklisted_token_still_passes_through(client: TestClient) -> None:
-    fake_claims = {"sub": "user-123", "role": "teacher", "jti": "a-live-jti"}
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
-        with patch(
-            "app.core.middleware.is_jti_blacklisted", new_callable=AsyncMock, return_value=False
-        ):
-            with patch(
-                "app.core.middleware._resolve_active_user",
-                new_callable=AsyncMock,
-                return_value=_db_user(),
-            ):
-                response = client.get("/secret", cookies={"iqbalai_access": "live.token.here"})
-    assert response.status_code == 200
-
-
 def test_suspended_user_returns_403(client: TestClient) -> None:
     fake_claims = {"sub": "user-123", "role": "teacher"}
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
+    with patch(
+        "app.core.middleware.resolve_access_credentials",
+        new_callable=AsyncMock,
+        return_value=fake_claims,
+    ):
         with patch(
             "app.core.middleware._resolve_active_user",
             new_callable=AsyncMock,
@@ -282,7 +231,11 @@ def _auth_cookies_and_mocks() -> tuple[dict[str, str], dict[str, object]]:
 
 def test_post_blocked_when_tos_not_accepted(client: TestClient) -> None:
     cookies, fake_claims = _auth_cookies_and_mocks()
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
+    with patch(
+        "app.core.middleware.resolve_access_credentials",
+        new_callable=AsyncMock,
+        return_value=fake_claims,
+    ):
         with patch(
             "app.core.middleware._resolve_active_user",
             new_callable=AsyncMock,
@@ -301,7 +254,11 @@ def test_post_blocked_when_tos_not_accepted(client: TestClient) -> None:
 def test_get_allowed_when_tos_not_accepted(client: TestClient) -> None:
     """GET stays readable so the FE can render the modal + content."""
     cookies, fake_claims = _auth_cookies_and_mocks()
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
+    with patch(
+        "app.core.middleware.resolve_access_credentials",
+        new_callable=AsyncMock,
+        return_value=fake_claims,
+    ):
         with patch(
             "app.core.middleware._resolve_active_user",
             new_callable=AsyncMock,
@@ -318,7 +275,11 @@ def test_get_allowed_when_tos_not_accepted(client: TestClient) -> None:
 
 def test_post_succeeds_after_tos_accepted(client: TestClient) -> None:
     cookies, fake_claims = _auth_cookies_and_mocks()
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
+    with patch(
+        "app.core.middleware.resolve_access_credentials",
+        new_callable=AsyncMock,
+        return_value=fake_claims,
+    ):
         with patch(
             "app.core.middleware._resolve_active_user",
             new_callable=AsyncMock,
@@ -337,7 +298,11 @@ def test_accept_tos_endpoint_reachable_despite_gate(client: TestClient) -> None:
     """The accept-tos POST itself must never be blocked by its own gate."""
     assert "/api/v1/users/me/accept-tos" in TOS_ALLOWED_PATHS
     cookies, fake_claims = _auth_cookies_and_mocks()
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
+    with patch(
+        "app.core.middleware.resolve_access_credentials",
+        new_callable=AsyncMock,
+        return_value=fake_claims,
+    ):
         with patch(
             "app.core.middleware._resolve_active_user",
             new_callable=AsyncMock,
@@ -356,7 +321,11 @@ def test_accept_tos_endpoint_reachable_despite_gate(client: TestClient) -> None:
 def test_suspended_user_still_blocked_before_tos_check(client: TestClient) -> None:
     """Decline path (suspended) is unchanged — account-status block runs first."""
     cookies, fake_claims = _auth_cookies_and_mocks()
-    with patch("app.core.middleware.decode_jwt", new_callable=AsyncMock, return_value=fake_claims):
+    with patch(
+        "app.core.middleware.resolve_access_credentials",
+        new_callable=AsyncMock,
+        return_value=fake_claims,
+    ):
         with patch(
             "app.core.middleware._resolve_active_user",
             new_callable=AsyncMock,
@@ -386,7 +355,7 @@ def test_cross_origin_post_with_valid_cookie_is_still_rejected(client: TestClien
     — the Origin check runs before auth is even evaluated, so a stolen/replayed
     valid cookie used from a forged cross-site request still doesn't get in."""
     with patch(
-        "app.core.middleware.decode_jwt",
+        "app.core.middleware.resolve_access_credentials",
         new_callable=AsyncMock,
         return_value={"sub": "u-1", "role": "teacher"},
     ):

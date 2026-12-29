@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock
 import pytest
 
 from app.core.exceptions import NotFoundError, PreconditionFailedError, ValidationError
+from app.features.auth.dev_identity import DevIdentityClient
 from app.features.users.lifecycle_service import UserLifecycleService
 from app.features.users.models import User, UserAccountStatus, UserRole
-from app.infrastructure.authentik.client import DevAuthentikClient
 
 
 class _FakeUserRepo:
@@ -121,7 +121,7 @@ def _setup(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _svc() -> UserLifecycleService:
-    return UserLifecycleService(session=AsyncMock(), authentik=DevAuthentikClient())
+    return UserLifecycleService(session=AsyncMock(), identity=DevIdentityClient())
 
 
 async def test_suspend_teacher() -> None:

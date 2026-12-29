@@ -19,10 +19,11 @@ from sqlalchemy import Enum as SAEnum
 from sqlalchemy import Table
 
 from app.db.base import AuditMixin, Base, SoftDeleteMixin
+from app.features.audit import models as audit_models  # noqa: F401
 
 # Importing the model modules registers their tables on Base.metadata. The alembic
 # env only imports Base, so the test is the place that pulls the full model set in.
-from app.features.audit import models as audit_models  # noqa: F401
+from app.features.auth import models as auth_models  # noqa: F401
 from app.features.exam_frameworks import models as exam_framework_models  # noqa: F401
 from app.features.exam_syllabi import models as exam_models  # noqa: F401
 from app.features.files import models as files_models  # noqa: F401

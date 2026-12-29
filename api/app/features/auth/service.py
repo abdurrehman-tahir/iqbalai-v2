@@ -2,11 +2,24 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import structlog
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import AccountDeactivatedError, AccountSuspendedError
+from app.core.exceptions import AccountDeactivatedError, AccountSuspendedError, AuthenticationError
 from app.core.tenant import get_tenant_type
+from app.features.auth.email_tokens import (
+    assert_email_provider_allows_links,
+    consume_email_token,
+    mint_email_token,
+    send_password_reset_email,
+    send_verification_email,
+)
+from app.features.auth.identity_repository import AuthIdentityRepository, normalize_email
+from app.features.auth.models import AuthEmailTokenPurpose, AuthIdentity
+from app.features.auth.passwords import hash_password, needs_rehash_after_verify, verify_password
 from app.features.independent_users.models import IndependentUserAccountStatus
 from app.features.independent_users.service import IndependentUserService
 from app.features.parent_signup.service import (
@@ -58,6 +71,101 @@ class AuthService:
         self._independent_user_svc = IndependentUserService(session)
         self._parent_signup_svc = ParentSignupService(session)
         self._tos_repo = TosRepository(session)
+
+    async def login_with_password(self, email: str, password: str) -> dict[str, object]:
+        """Verify credentials against ``auth_identities`` and run post-login hooks."""
+        repo = AuthIdentityRepository(self._session)
+        identity = await repo.get_by_email(normalize_email(email))
+        stored_hash = identity.password_hash if identity is not None else None
+        ok = await verify_password(password, stored_hash)
+        if identity is None or not ok:
+            logger.info("login_failed", reason="invalid_credentials")
+            raise AuthenticationError("Invalid email or password")
+
+        if not identity.is_active:
+            raise AuthenticationError("Invalid email or password")
+
+        if stored_hash is not None and needs_rehash_after_verify(stored_hash):
+            identity.password_hash = await hash_password(password)
+            await self._session.flush()
+
+        claims: dict[str, object] = {
+            "sub": identity.subject,
+            "email": identity.email,
+            "tenant_type": identity.tenant_type.value,
+        }
+        result = await self.post_login(claims)
+        result["email"] = identity.email
+        result["_session_subject"] = identity.subject
+        result["_session_tenant_type"] = identity.tenant_type.value
+        return result
+
+    async def forgot_password(self, email: str) -> None:
+        assert_email_provider_allows_links()
+        row = await AuthIdentityRepository(self._session).get_by_email(normalize_email(email))
+        if row is None:
+            return
+        plain = await mint_email_token(
+            self._session,
+            identity_id=row.id,
+            purpose=AuthEmailTokenPurpose.RESET_PASSWORD,
+            ttl_minutes=30,
+        )
+        await send_password_reset_email(to=row.email, plain_token=plain)
+
+    async def reset_password(self, token: str, new_password: str) -> None:
+        consumed = await consume_email_token(
+            self._session,
+            plain=token,
+            purpose=AuthEmailTokenPurpose.RESET_PASSWORD,
+        )
+        result = await self._session.execute(
+            select(AuthIdentity).where(AuthIdentity.id == consumed.identity_id)
+        )
+        ident = result.scalar_one()
+        ident.password_hash = await hash_password(new_password)
+        ident.password_changed_at = datetime.now(timezone.utc)
+        from app.features.auth.session_store import revoke_all_sessions
+
+        await revoke_all_sessions(ident.subject)
+
+    async def change_password(
+        self, subject: str, *, current_password: str, new_password: str
+    ) -> None:
+        repo = AuthIdentityRepository(self._session)
+        identity = await repo.get_by_subject(subject)
+        if identity is None or not await verify_password(current_password, identity.password_hash):
+            raise AuthenticationError("Current password is incorrect")
+        identity.password_hash = await hash_password(new_password)
+        identity.password_changed_at = datetime.now(timezone.utc)
+        from app.features.auth.session_store import revoke_all_sessions
+
+        await revoke_all_sessions(subject)
+
+    async def verify_email(self, token: str) -> None:
+        consumed = await consume_email_token(
+            self._session,
+            plain=token,
+            purpose=AuthEmailTokenPurpose.VERIFY_EMAIL,
+        )
+        result = await self._session.execute(
+            select(AuthIdentity).where(AuthIdentity.id == consumed.identity_id)
+        )
+        ident = result.scalar_one()
+        ident.email_verified_at = datetime.now(timezone.utc)
+
+    async def resend_verification(self, email: str) -> None:
+        assert_email_provider_allows_links()
+        row = await AuthIdentityRepository(self._session).get_by_email(normalize_email(email))
+        if row is None or row.email_verified_at is not None:
+            return
+        plain = await mint_email_token(
+            self._session,
+            identity_id=row.id,
+            purpose=AuthEmailTokenPurpose.VERIFY_EMAIL,
+            ttl_minutes=24 * 60,
+        )
+        await send_verification_email(to=row.email, plain_token=plain)
 
     async def post_login(self, claims: dict[str, object]) -> dict[str, object]:
         """Called on every OIDC callback. Upserts the User row and checks ToS status.

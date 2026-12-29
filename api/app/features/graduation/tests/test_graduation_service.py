@@ -238,7 +238,9 @@ async def test_migrate_now_rejects_non_graduated(monkeypatch: pytest.MonkeyPatch
         "app.features.graduation.service.ExamSyllabiRepository",
         lambda _s: SimpleNamespace(),
     )
-    monkeypatch.setattr("app.features.graduation.service.get_authentik_client", lambda: MagicMock())
+    monkeypatch.setattr(
+        "app.features.graduation.service.get_identity_service", lambda _s: MagicMock()
+    )
 
     svc = GraduationService(AsyncMock())
     with pytest.raises(PreconditionFailedError):
@@ -294,7 +296,9 @@ async def test_migrate_now_calls_migrate_student(monkeypatch: pytest.MonkeyPatch
         "app.features.graduation.service.ExamSyllabiRepository",
         lambda _s: SimpleNamespace(),
     )
-    monkeypatch.setattr("app.features.graduation.service.get_authentik_client", lambda: MagicMock())
+    monkeypatch.setattr(
+        "app.features.graduation.service.get_identity_service", lambda _s: MagicMock()
+    )
 
     migrate = AsyncMock(return_value=True)
     monkeypatch.setattr(GraduationService, "_migrate_student", migrate)

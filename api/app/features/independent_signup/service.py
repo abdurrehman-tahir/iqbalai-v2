@@ -6,6 +6,9 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ConflictError, ValidationError
+from app.features.auth.email_tokens import mint_email_token, send_verification_email
+from app.features.auth.identity_service import IdentityService, get_identity_service
+from app.features.auth.models import AuthEmailTokenPurpose
 from app.features.exam_syllabi.repository import ExamSyllabiRepository
 from app.features.independent_signup.schemas import (
     IndependentSignupCreate,
@@ -24,7 +27,6 @@ from app.features.independent_users.models import (
 from app.features.independent_users.repository import IndependentUserRepository
 from app.features.users.repository import UserRepository
 from app.infrastructure.audit.log import audit
-from app.infrastructure.authentik.client import AuthentikClientProtocol, get_authentik_client
 from app.infrastructure.notifications.email import send_account_email
 
 logger = structlog.get_logger(__name__)
@@ -37,14 +39,14 @@ class IndependentSignupService:
     def __init__(
         self,
         session: AsyncSession,
-        authentik: AuthentikClientProtocol | None = None,
+        identity: IdentityService | None = None,
     ) -> None:
         self._session = session
         self._independent_users = IndependentUserRepository(session)
         self._student_profiles = IndependentStudentProfileRepository(session)
         self._syllabi = ExamSyllabiRepository(session)
         self._school_users = UserRepository(session)
-        self._authentik = authentik or get_authentik_client()
+        self._identity = identity or get_identity_service(session)
 
     def get_signup_info(self) -> IndependentSignupInfo:
         return IndependentSignupInfo(
@@ -95,15 +97,12 @@ class IndependentSignupService:
         display_name = payload.display_name.strip()
         await self._ensure_email_available(email)
 
-        authentik_id = await self._authentik.create_user(
+        authentik_id = await self._identity.create_independent_user(
             email=email,
-            name=display_name,
-            is_active=False,
+            password=payload.password,
+            is_active=True,
+            email_verified=False,
         )
-        await self._authentik.add_to_group(authentik_id, INDEPENDENT_USERS_GROUP)
-        await self._authentik.add_to_group(authentik_id, f"role:{payload.role.value}")
-        await self._authentik.set_password(authentik_id, payload.password)
-        await self._authentik.activate_user(authentik_id)
 
         user = IndependentUser(
             authentik_id=authentik_id,
@@ -114,6 +113,18 @@ class IndependentSignupService:
             language_preference=payload.language_preference,
         )
         created = await self._independent_users.create(user)
+
+        from app.features.auth.identity_repository import AuthIdentityRepository
+
+        identity_row = await AuthIdentityRepository(self._session).get_by_subject(authentik_id)
+        if identity_row is not None:
+            plain = await mint_email_token(
+                self._session,
+                identity_id=identity_row.id,
+                purpose=AuthEmailTokenPurpose.VERIFY_EMAIL,
+                ttl_minutes=24 * 60,
+            )
+            await send_verification_email(to=email, plain_token=plain)
 
         if payload.role == IndependentUserRole.INDEPENDENT_STUDENT:
             assert payload.grade_level is not None

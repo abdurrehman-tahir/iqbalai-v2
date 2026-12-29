@@ -217,7 +217,7 @@ def _patch_backend(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.features.grades.service.UserRepository", _FakeUserRepo)
     monkeypatch.setattr("app.features.grades.service.SectionRepository", _FakeSectionRepo)
     monkeypatch.setattr(
-        "app.features.student_enrollments.service.get_authentik_client", lambda: _FakeAuthentik()
+        "app.features.student_enrollments.service.get_identity_service", lambda _s: _FakeAuthentik()
     )
     monkeypatch.setattr("app.features.student_enrollments.service.send_invite_email", AsyncMock())
     monkeypatch.setattr("app.features.student_enrollments.service.audit", AsyncMock())

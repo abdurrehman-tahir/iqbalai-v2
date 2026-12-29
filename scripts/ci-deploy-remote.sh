@@ -23,7 +23,7 @@ echo "==> Validating compose"
 $COMPOSE config --quiet
 
 echo "==> Ensuring data stores + Authentik are up"
-$COMPOSE up -d postgres redis minio qdrant authentik-redis authentik-server authentik-worker
+$COMPOSE up -d postgres redis minio qdrant
 
 echo "==> Waiting for Postgres"
 POSTGRES_USER="$(grep -E '^POSTGRES_USER=' .env.prod | cut -d= -f2)"

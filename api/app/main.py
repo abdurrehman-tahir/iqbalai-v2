@@ -27,11 +27,22 @@ from app.infrastructure.events.consumers import start_m14_consumers, stop_m14_co
 logger = structlog.get_logger(__name__)
 
 
+def _validate_settings_for_boot(settings: object) -> None:
+    """Refuse production boot with a dev-only email provider (M-24 T-287)."""
+    app_env = getattr(settings, "APP_ENV", "development")
+    email_provider = getattr(settings, "EMAIL_PROVIDER", "log")
+    if app_env == "production" and email_provider == "log":
+        msg = "EMAIL_PROVIDER=log is not allowed when APP_ENV=production"
+        raise RuntimeError(msg)
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan: startup and shutdown hooks."""
     configure_logging()
-    logger.info("iqbalai_api_starting", version=application.version)
+    settings = get_settings()
+    _validate_settings_for_boot(settings)
+    logger.info("iqbalai_api_starting", version=application.version, app_env=settings.APP_ENV)
     await init_nats()
     await start_m14_consumers()
     yield

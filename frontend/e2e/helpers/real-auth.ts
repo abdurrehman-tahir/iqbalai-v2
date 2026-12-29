@@ -1,14 +1,12 @@
 /**
- * Shared real-Authentik helpers for @real / @journey Playwright specs.
- * Extracted from auth-real.spec.ts (T-247) so milestone journeys reuse one login path.
+ * Shared in-house password login helpers for @real / @journey Playwright specs (M-24).
  */
 import { expect, type Page } from "@playwright/test";
 
 export const API_BASE = process.env.REAL_BACKEND_URL ?? "http://localhost:8000/api/v1";
 export const E2E_SEED_PASSWORD =
   process.env.E2E_SEED_PASSWORD ?? "IqbalAI-E2E-Seed-Dev-Only-2026!";
-/** Wall-clock budget for a full OIDC round-trip (authorize + 2 stages + callback). */
-export const AUTH_FLOW_TIMEOUT_MS = 90_000;
+export const AUTH_FLOW_TIMEOUT_MS = 60_000;
 
 /** Seeded role emails + post-login dashboards (seed_dev + getPostLoginPath). */
 export const ROLE_JOURNEYS = [
@@ -52,103 +50,25 @@ export async function apiReachable(): Promise<boolean> {
   }
 }
 
-/** Primary action inside Authentik's flow executor (identification / password). */
-function authentikSubmit(page: Page) {
-  return page.locator("ak-flow-executor").locator('button[type="submit"]').last();
-}
-
-/**
- * Run `action`; on failure, re-throw with URL + visible text for CI diagnosis.
- */
-export async function failWithDiagnostics(
-  page: Page,
-  action: () => Promise<unknown>,
-  context: string,
-): Promise<void> {
-  try {
-    await action();
-  } catch (err) {
-    const url = page.url();
-    const bodyText = await page
-      .locator("body")
-      .innerText()
-      .then((text) => text.slice(0, 500).replace(/\s+/g, " ").trim())
-      .catch(() => "<could not read body text>");
-    const message = err instanceof Error ? err.message : String(err);
-    throw new Error(
-      `loginViaAuthentik: ${context}\n  stuck at: ${url}\n  visible text: "${bodyText}"\n  original error: ${message}`,
-    );
-  }
-}
-
-/**
- * Drive a real browser through Authentik's OIDC login form (ARCH §6.4).
- */
-export async function loginViaAuthentik(
+/** In-app email/password login (POST /auth/login + session cookie). */
+export async function loginViaPassword(
   page: Page,
   email: string,
   password: string = E2E_SEED_PASSWORD,
 ): Promise<void> {
-  await page.goto("/login");
-  const appOrigin = new URL(page.url()).origin;
-
+  await page.goto(`/login?email=${encodeURIComponent(email)}`);
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
   await page.getByRole("button", { name: /sign in/i }).click();
 
-  await failWithDiagnostics(
-    page,
-    () => page.waitForURL(/\/(if\/flow|application\/o)\//, { timeout: AUTH_FLOW_TIMEOUT_MS }),
-    "never left the app for Authentik's authorize/flow endpoint after clicking Sign in",
-  );
-
-  const uidField = page.locator('input[name="uidField"]');
-  await uidField.waitFor({ state: "visible", timeout: AUTH_FLOW_TIMEOUT_MS });
-  await uidField.fill(email);
-  await authentikSubmit(page).click();
-
-  const passwordField = page.locator('input[name="password"]');
-  await passwordField.waitFor({ state: "visible", timeout: AUTH_FLOW_TIMEOUT_MS });
-  await passwordField.click();
-  await passwordField.pressSequentially(password, { delay: 20 });
-
-  await failWithDiagnostics(
-    page,
-    async () => {
-      await Promise.all([
-        Promise.race([
-          page.waitForURL(
-            (url) =>
-              url.origin === appOrigin || url.href.includes("/api/v1/auth/callback"),
-            {
-              timeout: AUTH_FLOW_TIMEOUT_MS,
-              waitUntil: "commit",
-            },
-          ),
-          page
-            .locator(".pf-c-alert.pf-m-danger, [role='alert']")
-            .first()
-            .waitFor({ state: "visible", timeout: AUTH_FLOW_TIMEOUT_MS })
-            .then(async () => {
-              const alertText = await page
-                .locator(".pf-c-alert.pf-m-danger, [role='alert']")
-                .first()
-                .innerText()
-                .catch(() => "Authentik alert visible");
-              throw new Error(`Authentik rejected the login: ${alertText}`);
-            }),
-        ]),
-        authentikSubmit(page).click(),
-      ]);
-
-      if (new URL(page.url()).origin !== appOrigin) {
-        await page.waitForURL((url) => url.origin === appOrigin, {
-          timeout: AUTH_FLOW_TIMEOUT_MS,
-          waitUntil: "commit",
-        });
-      }
-    },
-    "never returned to the app after submitting the password",
+  await page.waitForURL(
+    (url) => !url.pathname.startsWith("/login"),
+    { timeout: AUTH_FLOW_TIMEOUT_MS, waitUntil: "commit" },
   );
 }
+
+/** @deprecated Use loginViaPassword — kept for older spec imports. */
+export const loginViaAuthentik = loginViaPassword;
 
 /**
  * Accept the ToS gate if the callback redirected here on first login (T-242).
@@ -165,12 +85,11 @@ export async function acceptTosIfPresent(page: Page): Promise<void> {
   await acceptButton.click();
 }
 
-/** Login + ToS accept helper used by milestone @journey specs. */
 export async function loginAs(
   page: Page,
   role: SeedRole,
   password: string = E2E_SEED_PASSWORD,
 ): Promise<void> {
-  await loginViaAuthentik(page, roleEmail(role), password);
+  await loginViaPassword(page, roleEmail(role), password);
   await acceptTosIfPresent(page);
 }

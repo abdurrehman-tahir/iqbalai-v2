@@ -1,7 +1,7 @@
 """HttpOnly session cookie constants + helpers (T-244, ARCH §6.4/§6.17).
 
 Two cookies carry the session: ``iqbalai_access`` (JWT, 24h) and
-``iqbalai_refresh`` (opaque reference, 30d — see ``refresh_session.py``).
+``iqbalai_access`` (opaque Redis session reference; M-24).
 Both HttpOnly + Secure + SameSite=Lax + Path=/. Never JS-readable, never sent
 cross-site except on a top-level GET navigation.
 """
@@ -11,12 +11,13 @@ from __future__ import annotations
 from starlette.responses import Response
 
 from app.config import get_settings
+from app.features.auth.session_store import session_cookie_max_age
 
 ACCESS_COOKIE = "iqbalai_access"
 REFRESH_COOKIE = "iqbalai_refresh"
 
-ACCESS_MAX_AGE = 24 * 60 * 60  # 24h
-REFRESH_MAX_AGE = 30 * 24 * 60 * 60  # 30d
+ACCESS_MAX_AGE = session_cookie_max_age()  # matches Redis absolute session cap (M-24)
+REFRESH_MAX_AGE = 30 * 24 * 60 * 60  # legacy OIDC refresh — removed in M-24 Phase 5
 
 
 def set_access_cookie(response: Response, *, access_token: str) -> None:

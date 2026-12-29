@@ -47,9 +47,9 @@ def mock_session() -> AsyncMock:
 
 @pytest.fixture
 def svc(mock_session: AsyncMock) -> StudentEnrollmentService:
-    service = StudentEnrollmentService(mock_session, authentik=AsyncMock())
-    service._authentik.create_user = AsyncMock(return_value="auth-student-1")  # type: ignore[method-assign]
-    service._authentik.add_to_group = AsyncMock()  # type: ignore[method-assign]
+    service = StudentEnrollmentService(mock_session, identity=AsyncMock())
+    service._identity.create_user = AsyncMock(return_value="auth-student-1")  # type: ignore[method-assign]
+    service._identity.add_to_group = AsyncMock()  # type: ignore[method-assign]
     service._grade_svc.get_grade = AsyncMock(return_value=_grade())  # type: ignore[method-assign]
     service._grade_svc._load_actor = AsyncMock(return_value=_coordinator())  # type: ignore[method-assign]
     service._ensure_email_available = AsyncMock()  # type: ignore[method-assign]

@@ -4,10 +4,6 @@ networks:
 
 volumes:
   pg_data:
-  authentik_redis_data:
-  authentik_media:
-  authentik_certs:
-  authentik_templates:
   redis_data:
   nats_data:
   minio_data:
@@ -38,135 +34,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
-  authentik-redis:
-    image: redis:7-alpine
-    mem_limit: 256m
-    restart: unless-stopped
-    command: redis-server --save 60 1 --loglevel warning
-    volumes:
-      - authentik_redis_data:/data
-    networks:
-      - iqbalai_net
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  authentik-server:
-    image: ghcr.io/goauthentik/server:2024.12
-    mem_limit: 1g
-    restart: unless-stopped
-    command: server
-    environment:
-      AUTHENTIK_REDIS__HOST: authentik-redis
-      AUTHENTIK_POSTGRESQL__HOST: postgres
-      AUTHENTIK_POSTGRESQL__USER: ${POSTGRES_USER}
-      AUTHENTIK_POSTGRESQL__PASSWORD: ${POSTGRES_PASSWORD}
-      AUTHENTIK_POSTGRESQL__NAME: authentik
-      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
-      AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL}
-      AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD}
-      # T-247: consumed by Authentik at first init to mint an akadmin API token
-      # with this exact value — so AUTHENTIK_API_TOKEN can equal it and the API +
-      # seed scripts provision users with zero manual `ak shell` step (CI + local).
-      AUTHENTIK_BOOTSTRAP_TOKEN: ${AUTHENTIK_BOOTSTRAP_TOKEN:-}
-      # T-247: NOT read by Authentik itself (only AUTHENTIK_* is) — exposed so the
-      # OIDC blueprint's `!Env` tags resolve the client id/secret + redirect URI to
-      # the SAME values the API uses, keeping provider config and API config in sync.
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-iqbalai-api}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-change_me_after_authentik_bootstrap}
-      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-http://localhost:8000/api/v1/auth/callback}
-      OIDC_POST_LOGOUT_REDIRECT_URI: ${OIDC_POST_LOGOUT_REDIRECT_URI:-http://localhost:3000/login}
-      AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
-      # SMTP for Authentik-sent mail (password recovery). Values from .env.
-      # Port 465 = implicit SSL → USE_SSL=true / USE_TLS=false.
-      AUTHENTIK_EMAIL__HOST: ${SMTP_HOST}
-      AUTHENTIK_EMAIL__PORT: ${SMTP_PORT}
-      AUTHENTIK_EMAIL__USERNAME: ${SMTP_USERNAME}
-      AUTHENTIK_EMAIL__PASSWORD: ${SMTP_PASSWORD}
-      AUTHENTIK_EMAIL__USE_SSL: ${SMTP_USE_SSL}
-      AUTHENTIK_EMAIL__USE_TLS: ${SMTP_USE_TLS}
-      AUTHENTIK_EMAIL__TIMEOUT: ${SMTP_TIMEOUT}
-      AUTHENTIK_EMAIL__FROM: ${EMAIL_FROM}
-    volumes:
-      - authentik_media:/media
-      - authentik_certs:/certs
-      - authentik_templates:/templates
-      # IqbalAI login/flow branding — restyles the PatternFly flow executor.
-      # Loaded globally by authentik at /web/dist/custom.css (2024.12).
-      - ./infrastructure/authentik/custom.css:/web/dist/custom.css:ro
-      # IqbalAI logo — served at /static/dist/assets/icons/iqbal-logo.png.
-      # Reference this path in System > Brands > Branding logo.
-      - ./infrastructure/authentik/logo.png:/web/dist/assets/icons/iqbal-logo.png:ro
-      # Login flow background. Flow DB points at flow-backgrounds/iqbalai-login-bg.png
-      # (set in admin); bind-mount the repo art over that exact path so redesigns
-      # show up without re-uploading. Also keep /media/branding/ for CSS fallback.
-      # Mounting a single FILE (not the directory) keeps other public uploads writable.
-      - ./infrastructure/authentik/login-bg.png:/media/public/flow-backgrounds/iqbalai-login-bg.png:ro
-      - ./infrastructure/authentik/login-bg.png:/media/branding/login-bg.png:ro
-      # T-247: OIDC provider + application blueprint. Authentik auto-discovers and
-      # applies everything under /blueprints on boot (idempotent), so the OIDC app
-      # self-provisions in a fresh container — no manual setup / stub script.
-      - ./infrastructure/authentik/blueprints:/blueprints/iqbalai:ro
-    ports:
-      - "9000:9000"
-      - "9443:9443"
-    networks:
-      - iqbalai_net
-    depends_on:
-      postgres:
-        condition: service_healthy
-      authentik-redis:
-        condition: service_healthy
-    healthcheck:
-      # First boot runs migrations + worker init (~90s on Docker Desktop).
-      test: ["CMD-SHELL", "ak healthcheck || exit 1"]
-      interval: 30s
-      timeout: 30s
-      retries: 10
-      start_period: 120s
-
-  authentik-worker:
-    image: ghcr.io/goauthentik/server:2024.12
-    mem_limit: 512m
-    restart: unless-stopped
-    command: worker
-    environment:
-      AUTHENTIK_REDIS__HOST: authentik-redis
-      AUTHENTIK_POSTGRESQL__HOST: postgres
-      AUTHENTIK_POSTGRESQL__USER: ${POSTGRES_USER}
-      AUTHENTIK_POSTGRESQL__PASSWORD: ${POSTGRES_PASSWORD}
-      AUTHENTIK_POSTGRESQL__NAME: authentik
-      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
-      # T-247: the worker runs blueprint-apply tasks — same bootstrap token +
-      # OIDC `!Env` inputs as the server so the applied provider matches API config.
-      AUTHENTIK_BOOTSTRAP_TOKEN: ${AUTHENTIK_BOOTSTRAP_TOKEN:-}
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-iqbalai-api}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-change_me_after_authentik_bootstrap}
-      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-http://localhost:8000/api/v1/auth/callback}
-      OIDC_POST_LOGOUT_REDIRECT_URI: ${OIDC_POST_LOGOUT_REDIRECT_URI:-http://localhost:3000/login}
-      # The worker sends the mail — it needs the same SMTP config as the server.
-      AUTHENTIK_EMAIL__HOST: ${SMTP_HOST}
-      AUTHENTIK_EMAIL__PORT: ${SMTP_PORT}
-      AUTHENTIK_EMAIL__USERNAME: ${SMTP_USERNAME}
-      AUTHENTIK_EMAIL__PASSWORD: ${SMTP_PASSWORD}
-      AUTHENTIK_EMAIL__USE_SSL: ${SMTP_USE_SSL}
-      AUTHENTIK_EMAIL__USE_TLS: ${SMTP_USE_TLS}
-      AUTHENTIK_EMAIL__TIMEOUT: ${SMTP_TIMEOUT}
-      AUTHENTIK_EMAIL__FROM: ${EMAIL_FROM}
-    volumes:
-      - authentik_media:/media
-      - authentik_certs:/certs
-      - authentik_templates:/templates
-      # T-247: the worker applies blueprints — mount the same OIDC blueprint dir.
-      - ./infrastructure/authentik/blueprints:/blueprints/iqbalai:ro
-    networks:
-      - iqbalai_net
-    depends_on:
-      authentik-server:
-        condition: service_healthy
 
   redis:
     image: redis:7-alpine
@@ -309,17 +176,7 @@ services:
       QDRANT_URL: ${QDRANT_URL}
       # Container DNS name — do not use localhost here (that is the API container itself).
       WEBSEARCH_URL: ${WEBSEARCH_URL:-http://searxng:8080}
-      OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-http://authentik-server:9000/application/o/iqbalai/}
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
-      OIDC_JWKS_URL: ${OIDC_JWKS_URL:-http://authentik-server:9000/application/o/iqbalai/jwks/}
-      # Browser hits AUTHORIZE on localhost:9000; API container hits TOKEN/REVOKE
-      # on authentik-server (localhost inside the API container is not Authentik).
-      OIDC_AUTHORIZE_URL: ${OIDC_AUTHORIZE_URL:-http://localhost:9000/application/o/authorize/}
-      OIDC_TOKEN_URL: ${OIDC_TOKEN_URL:-http://authentik-server:9000/application/o/token/}
-      OIDC_REVOKE_URL: ${OIDC_REVOKE_URL:-http://authentik-server:9000/application/o/revoke/}
-      AUTHENTIK_API_URL: ${AUTHENTIK_API_URL:-http://authentik-server:9000/api/v3}
-      AUTHENTIK_API_TOKEN: ${AUTHENTIK_API_TOKEN:-}
+      APP_ENV: ${APP_ENV:-development}
       LLM_PROVIDER: ${LLM_PROVIDER}
       LLM_BASE_URL: ${LLM_BASE_URL}
       LLM_API_KEY: ${LLM_API_KEY}
@@ -489,8 +346,7 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
       NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}
-      NEXT_PUBLIC_AUTHENTIK_URL: ${NEXT_PUBLIC_AUTHENTIK_URL:-http://localhost:9000}
-      NEXT_PUBLIC_AUTHENTIK_CLIENT_ID: ${NEXT_PUBLIC_AUTHENTIK_CLIENT_ID:-iqbalai-frontend}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       # Docker Desktop on macOS: reliable file watching for bind-mounted source
       WATCHPACK_POLLING: "true"
       CHOKIDAR_USEPOLLING: "true"

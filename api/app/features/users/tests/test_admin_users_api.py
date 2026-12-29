@@ -88,8 +88,8 @@ def _patch(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.features.users.lifecycle_service.audit", AsyncMock())
     monkeypatch.setattr("app.features.users.lifecycle_service.notify_account_event", AsyncMock())
     monkeypatch.setattr(
-        "app.features.users.lifecycle_service.get_authentik_client",
-        lambda: AsyncMock(deactivate_user=AsyncMock(), activate_user=AsyncMock()),
+        "app.features.users.lifecycle_service.get_identity_service",
+        lambda _s: AsyncMock(deactivate_user=AsyncMock(), activate_user=AsyncMock()),
     )
 
 

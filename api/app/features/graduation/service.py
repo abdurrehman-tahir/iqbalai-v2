@@ -14,6 +14,7 @@ from app.core.exceptions import (
     PermissionDeniedError,
     PreconditionFailedError,
 )
+from app.features.auth.identity_service import IdentityServiceProtocol, get_identity_service
 from app.features.exam_syllabi.repository import ExamSyllabiRepository
 from app.features.grades.models import Grade
 from app.features.grades.scope import assert_grade_in_scope
@@ -47,7 +48,6 @@ from app.features.student_onboarding.repository import StudentProfileRepository
 from app.features.users.models import UserRole
 from app.features.users.repository import UserRepository
 from app.infrastructure.audit.log import audit
-from app.infrastructure.authentik.client import AuthentikClientProtocol, get_authentik_client
 from app.infrastructure.events.graduation import publish_graduation_event
 from app.infrastructure.notifications.account import notify_account_event
 
@@ -74,7 +74,7 @@ class GraduationService:
     def __init__(
         self,
         session: AsyncSession,
-        authentik: AuthentikClientProtocol | None = None,
+        identity: IdentityServiceProtocol | None = None,
     ) -> None:
         self._session = session
         self._requests = GraduationRequestRepository(session)
@@ -86,7 +86,7 @@ class GraduationService:
         self._independent_users = IndependentUserRepository(session)
         self._independent_profiles = IndependentStudentProfileRepository(session)
         self._syllabi = ExamSyllabiRepository(session)
-        self._authentik = authentik or get_authentik_client()
+        self._identity = identity or get_identity_service(session)
 
     async def _get_grade(self, grade_id: str) -> Grade:
         from sqlalchemy import select
@@ -466,7 +466,7 @@ class GraduationService:
             await self._migration_logs.update(log)
             await self._session.commit()
 
-            await self._authentik.set_tenant_type(student.authentik_id, "independent")
+            await self._identity.set_tenant_type(student.authentik_id, "independent")
 
             await audit(
                 session=self._session,
