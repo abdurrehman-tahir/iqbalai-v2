@@ -6569,6 +6569,120 @@
         "title": "PromotionRosterStudentRead",
         "type": "object"
       },
+      "QuestionBankItemRead": {
+        "description": "One banked question (T-272).",
+        "properties": {
+          "bloom_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bloom Level"
+          },
+          "content_hash": {
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "difficulty": {
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "embedding_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embedding Ref"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "question_text": {
+            "title": "Question Text",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "quiz",
+              "collected",
+              "generated"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ref"
+          },
+          "tenant_scope": {
+            "title": "Tenant Scope",
+            "type": "string"
+          },
+          "tenant_type": {
+            "enum": [
+              "school",
+              "independent"
+            ],
+            "title": "Tenant Type",
+            "type": "string"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_type",
+          "tenant_scope",
+          "difficulty",
+          "source",
+          "question_text",
+          "content_hash"
+        ],
+        "title": "QuestionBankItemRead",
+        "type": "object"
+      },
+      "QuestionBankListRead": {
+        "description": "Teacher/admin scoped bank list (T-272).",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionBankItemRead"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "QuestionBankListRead",
+        "type": "object"
+      },
       "QuestionClassificationLiteral": {
         "enum": [
           "misconception",
@@ -6577,6 +6691,78 @@
         ],
         "title": "QuestionClassificationLiteral",
         "type": "string"
+      },
+      "QuestionQueueItemRead": {
+        "description": "One unified-queue delivery slot (T-275).",
+        "properties": {
+          "context": {
+            "additionalProperties": true,
+            "title": "Context",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          },
+          "question_text": {
+            "default": "",
+            "title": "Question Text",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "gap",
+              "repeat",
+              "spaced",
+              "daily"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "scheduled_for": {
+            "title": "Scheduled For",
+            "type": "string"
+          },
+          "student_user_id": {
+            "title": "Student User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "student_user_id",
+          "question_id",
+          "scheduled_for",
+          "priority",
+          "reason"
+        ],
+        "title": "QuestionQueueItemRead",
+        "type": "object"
+      },
+      "QuestionQueueNextRead": {
+        "description": "Next due queue item; ``item`` is null when the student has nothing due.",
+        "properties": {
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionQueueItemRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "QuestionQueueNextRead",
+        "type": "object"
       },
       "QuizAggregateHotspotRead": {
         "properties": {
@@ -8293,6 +8479,123 @@
           }
         },
         "title": "SelfStudyPersistedState",
+        "type": "object"
+      },
+      "SelfStudyQuestionCreate": {
+        "additionalProperties": false,
+        "description": "Persist a self-study ask from the hybrid widget (T-269).",
+        "properties": {
+          "content_element_ref": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Element Ref"
+          },
+          "question_text": {
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Question Text",
+            "type": "string"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          }
+        },
+        "required": [
+          "question_text"
+        ],
+        "title": "SelfStudyQuestionCreate",
+        "type": "object"
+      },
+      "SelfStudyQuestionRead": {
+        "description": "Stored self-study question (T-269).",
+        "properties": {
+          "asked_at": {
+            "title": "Asked At",
+            "type": "string"
+          },
+          "content_element_ref": {
+            "title": "Content Element Ref",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "material_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Id"
+          },
+          "mode": {
+            "const": "reference_self_study",
+            "title": "Mode",
+            "type": "string"
+          },
+          "question_text": {
+            "title": "Question Text",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "student_user_id": {
+            "title": "Student User Id",
+            "type": "string"
+          },
+          "tenant_type": {
+            "enum": [
+              "school",
+              "independent"
+            ],
+            "title": "Tenant Type",
+            "type": "string"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_type",
+          "student_user_id",
+          "session_id",
+          "question_text",
+          "mode",
+          "content_element_ref",
+          "asked_at"
+        ],
+        "title": "SelfStudyQuestionRead",
         "type": "object"
       },
       "SelfStudySessionRead": {
@@ -11446,6 +11749,40 @@
         "title": "SuccessEnvelope[PrepBookTopicListRead]",
         "type": "object"
       },
+      "SuccessEnvelope_QuestionBankListRead_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/QuestionBankListRead"
+          },
+          "message": {
+            "default": "ok",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SuccessEnvelope[QuestionBankListRead]",
+        "type": "object"
+      },
+      "SuccessEnvelope_QuestionQueueNextRead_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/QuestionQueueNextRead"
+          },
+          "message": {
+            "default": "ok",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SuccessEnvelope[QuestionQueueNextRead]",
+        "type": "object"
+      },
       "SuccessEnvelope_QuizAttemptResultRead_": {
         "properties": {
           "data": {
@@ -11699,6 +12036,23 @@
           "data"
         ],
         "title": "SuccessEnvelope[SelfStudyMaterialUploadResult]",
+        "type": "object"
+      },
+      "SuccessEnvelope_SelfStudyQuestionRead_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SelfStudyQuestionRead"
+          },
+          "message": {
+            "default": "ok",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SuccessEnvelope[SelfStudyQuestionRead]",
         "type": "object"
       },
       "SuccessEnvelope_SelfStudySessionRead_": {
@@ -20680,6 +21034,27 @@
         ]
       }
     },
+    "/api/v1/question-bank": {
+      "get": {
+        "operationId": "question_bank_list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_QuestionBankListRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List tenant-scoped question bank items",
+        "tags": [
+          "question-bank"
+        ]
+      }
+    },
     "/api/v1/reviews": {
       "get": {
         "operationId": "list_next_day_reviews",
@@ -22636,6 +23011,58 @@
           }
         },
         "summary": "End a self-study session",
+        "tags": [
+          "self-study"
+        ]
+      }
+    },
+    "/api/v1/self-study/me/sessions/{session_id}/questions": {
+      "post": {
+        "operationId": "self_study_create_session_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfStudyQuestionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_SelfStudyQuestionRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Persist a self-study question for the active session",
         "tags": [
           "self-study"
         ]
@@ -25273,6 +25700,27 @@
         "summary": "Upload a student_question_image (JPEG/PNG/WEBP, \u22645 MB, EXIF stripped) (T-166)",
         "tags": [
           "student-question-images"
+        ]
+      }
+    },
+    "/api/v1/students/me/question-queue/next": {
+      "get": {
+        "operationId": "student_question_queue_next",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope_QuestionQueueNextRead_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Highest-priority due item on the unified student question queue",
+        "tags": [
+          "question-queue"
         ]
       }
     },

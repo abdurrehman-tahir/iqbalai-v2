@@ -30,6 +30,8 @@ from app.features.independent_student_onboarding.router import (
 from app.features.independent_teacher_onboarding.router import (
     router as independent_teacher_onboarding_router,
 )
+from app.features.intelligence.router import queue_router as question_queue_router
+from app.features.intelligence.router import router as question_bank_router
 from app.features.invites.router import router as invites_router
 from app.features.lecture_ratings.router import staff_router as lecture_rating_summary_router
 from app.features.lecture_ratings.router import student_router as student_lecture_rating_router
@@ -122,6 +124,8 @@ router.include_router(student_enrollments_router)
 router.include_router(student_onboarding_router)
 router.include_router(student_mode_router)
 router.include_router(self_study_router)
+router.include_router(question_bank_router)
+router.include_router(question_queue_router)
 router.include_router(student_privacy_router)
 router.include_router(parent_lecture_questions_router)
 router.include_router(student_voice_router)

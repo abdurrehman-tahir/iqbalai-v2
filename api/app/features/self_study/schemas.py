@@ -75,7 +75,7 @@ class DueFlashcardRead(BaseModel):
     front_text: str
     back_text: str
     concept_tag: str | None = None
-    # Always null until M-18 owns scheduling (py-fsrs).
+    # Provisional queue timestamp until M-18d FSRS; schedule_computed stays false.
     due_at: str | None = None
 
 
@@ -265,3 +265,28 @@ class AdherenceSummaryRead(BaseModel):
     plan_id: str
     days: list[AdherenceDayRead]
     alert_fired: bool = False
+
+
+class SelfStudyQuestionCreate(BaseModel):
+    """Persist a self-study ask from the hybrid widget (T-269)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    question_text: str = Field(min_length=1, max_length=8000)
+    topic_id: str | None = Field(default=None, max_length=64)
+    content_element_ref: str | None = Field(default=None, max_length=255)
+
+
+class SelfStudyQuestionRead(BaseModel):
+    """Stored self-study question (T-269)."""
+
+    id: str
+    tenant_type: Literal["school", "independent"]
+    student_user_id: str
+    session_id: str
+    material_id: str | None = None
+    topic_id: str | None = None
+    question_text: str
+    mode: Literal["reference_self_study"]
+    content_element_ref: str
+    asked_at: str

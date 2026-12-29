@@ -253,13 +253,16 @@ class SelfStudySessionService:
             .limit(100)
         )
         rows = list(result.scalars().all())
+        from app.features.intelligence.queue import flashcard_due_map
+
+        due_map = await flashcard_due_map(self._session, student_user_id=user.id) if rows else {}
         items = [
             DueFlashcardRead(
                 id=r.id,
                 front_text=r.front_text,
                 back_text=r.back_text,
                 concept_tag=r.concept_tag,
-                due_at=None,
+                due_at=due_map[r.id].isoformat() if r.id in due_map else None,
             )
             for r in rows
         ]

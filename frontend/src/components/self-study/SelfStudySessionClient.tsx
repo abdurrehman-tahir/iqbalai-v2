@@ -6,7 +6,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { HybridInputWidget, type SubmitPayload } from "@/components/shared/HybridInputWidget";
 import {
@@ -30,12 +30,14 @@ const FIVE_MINUTES_SECONDS = 5 * 60;
 
 export function SelfStudySessionClient({ homeHref }: Props) {
   const t = useTranslations("self_study.session");
+  const format = useFormatter();
   const qc = useQueryClient();
   const { mounted, token } = useClientAuth();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [lastAnswer, setLastAnswer] = useState<string | null>(null);
+  const [questionsAsked, setQuestionsAsked] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [pendingGoalText, setPendingGoalText] = useState<string | null>(null);
   const [showReplaceConfirm, setShowReplaceConfirm] = useState(false);
@@ -59,7 +61,7 @@ export function SelfStudySessionClient({ homeHref }: Props) {
         time_on_topic_seconds: sessionStartedAt
           ? Math.max(0, Math.floor((Date.now() - sessionStartedAt) / 1000))
           : 0,
-        questions_asked_this_session: lastAnswer ? 1 : 0,
+        questions_asked_this_session: questionsAsked,
         daily_goal_text: goal?.goal_text ?? null,
         panel_visible: true,
       }
@@ -123,6 +125,7 @@ export function SelfStudySessionClient({ homeHref }: Props) {
       setSessionId(null);
       setSessionStartedAt(null);
       setLastAnswer(null);
+      setQuestionsAsked(0);
       setShowAchievementCheck(false);
     },
   });
@@ -134,11 +137,7 @@ export function SelfStudySessionClient({ homeHref }: Props) {
 
   const requestEndSession = () => {
     const duration = sessionDurationSeconds();
-    if (
-      goal &&
-      goal.achievement_check_pending &&
-      duration >= FIVE_MINUTES_SECONDS
-    ) {
+    if (goal && goal.achievement_check_pending && duration >= FIVE_MINUTES_SECONDS) {
       setShowAchievementCheck(true);
       return;
     }
@@ -157,7 +156,7 @@ export function SelfStudySessionClient({ homeHref }: Props) {
         onSettled: () => {
           endMutation.mutate();
         },
-      },
+      }
     );
   };
 
@@ -173,9 +172,26 @@ export function SelfStudySessionClient({ homeHref }: Props) {
     setGoalMutation.mutate({ goal_text: pendingGoalText, confirm_replace: true });
   };
 
+  const askMutation = useMutation({
+    mutationFn: (question_text: string) =>
+      selfStudyApi.createSessionQuestion(token!, sessionId!, { question_text }),
+    onSuccess: (row) => {
+      setLastAnswer(row.question_text);
+      setQuestionsAsked((n) => n + 1);
+      setError(null);
+    },
+    onError: (err) => {
+      setError(err instanceof Error ? err.message : t("ask_error"));
+    },
+  });
+
   const onSubmit = async (payload: SubmitPayload): Promise<void> => {
-    // Full Pattern A Q&A lands in later tickets — widget reuse is the T-210 gate.
-    setLastAnswer(payload.text.trim() || t("submitted_voice_or_image"));
+    const text = payload.text.trim();
+    if (!text) {
+      setError(t("ask_empty"));
+      return;
+    }
+    await askMutation.mutateAsync(text);
   };
 
   return (
@@ -185,7 +201,10 @@ export function SelfStudySessionClient({ homeHref }: Props) {
           <h2 className="text-2xl font-semibold text-gray-900">{t("title")}</h2>
           <p className="mt-1 text-sm text-gray-600">{t("subtitle")}</p>
         </div>
-        <a href={homeHref} className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
+        <a
+          href={homeHref}
+          className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
+        >
           {t("back_home")}
         </a>
       </div>
@@ -330,11 +349,21 @@ export function SelfStudySessionClient({ homeHref }: Props) {
           aria-label={t("widget_label")}
           data-testid="self-study-hybrid-widget"
         >
+          {askMutation.isPending && (
+            <p className="text-sm text-gray-500" data-testid="self-study-ask-loading">
+              {t("ask_saving")}
+            </p>
+          )}
           <HybridInputWidget
             onSubmit={onSubmit}
-            disabled={false}
+            disabled={askMutation.isPending}
             placeholder={t("ask_placeholder")}
           />
+          {!lastAnswer && !askMutation.isPending && (
+            <p className="text-sm text-gray-600" data-testid="self-study-ask-empty">
+              {t("ask_empty_state")}
+            </p>
+          )}
           {lastAnswer && (
             <p className="text-sm text-gray-700" data-testid="self-study-last-submit">
               {t("last_submit", { text: lastAnswer })}
@@ -383,6 +412,17 @@ export function SelfStudySessionClient({ homeHref }: Props) {
               >
                 <p className="font-medium text-gray-900">{card.front_text}</p>
                 <p className="mt-1 text-gray-600">{card.back_text}</p>
+                {card.due_at ? (
+                  <p className="mt-1 text-xs text-gray-500" data-testid="due-flashcard-due-at">
+                    {t("due_at", {
+                      when: format.dateTime(new Date(card.due_at), {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "Asia/Karachi",
+                      }),
+                    })}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

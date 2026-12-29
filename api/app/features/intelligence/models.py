@@ -54,6 +54,13 @@ class CollectionClassification(StrEnum):
     UNCLASSIFIED = "unclassified"
 
 
+class CollectionTeacherShare(StrEnum):
+    """#72 stamp copied onto school collection rows (T-270)."""
+
+    SHARE = "share"
+    PRIVATE = "private"
+
+
 class QuestionBankSource(StrEnum):
     """Bank ingest origin (#74)."""
 
@@ -116,6 +123,11 @@ class SchoolCollectedQuestion(AuditMixin, SoftDeleteMixin, Base):
         Index("ix_collected_questions_lecture_question_id", "lecture_question_id"),
         Index("ix_collected_questions_topic_id", "topic_id"),
         Index("ix_collected_questions_mode", "mode"),
+        Index(
+            "uq_collected_questions_source_event_id",
+            "source_event_id",
+            unique=True,
+        ),
         {"schema": "school"},
     )
 
@@ -149,6 +161,15 @@ class SchoolCollectedQuestion(AuditMixin, SoftDeleteMixin, Base):
         nullable=True,
     )
     source_event_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    teacher_activity_share: Mapped[CollectionTeacherShare | None] = mapped_column(
+        _enum(
+            CollectionTeacherShare,
+            "collected_questions_teacher_share_enum",
+            "school",
+        ),
+        nullable=True,
+    )
+    classifier_prompt_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     def __init__(self, **kwargs: object) -> None:
         if "id" not in kwargs:
@@ -279,6 +300,11 @@ class IndependentCollectedQuestion(AuditMixin, SoftDeleteMixin, Base):
         Index("ix_collected_questions_lecture_question_id", "lecture_question_id"),
         Index("ix_collected_questions_topic_id", "topic_id"),
         Index("ix_collected_questions_mode", "mode"),
+        Index(
+            "uq_ind_collected_questions_source_event_id",
+            "source_event_id",
+            unique=True,
+        ),
         {"schema": "independent"},
     )
 
@@ -312,6 +338,15 @@ class IndependentCollectedQuestion(AuditMixin, SoftDeleteMixin, Base):
     # Independent has no M-12 ``student_questions`` table; keep the id when known.
     lecture_question_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     source_event_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    teacher_activity_share: Mapped[CollectionTeacherShare | None] = mapped_column(
+        _enum(
+            CollectionTeacherShare,
+            "collected_questions_teacher_share_enum",
+            "independent",
+        ),
+        nullable=True,
+    )
+    classifier_prompt_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     def __init__(self, **kwargs: object) -> None:
         if "id" not in kwargs:

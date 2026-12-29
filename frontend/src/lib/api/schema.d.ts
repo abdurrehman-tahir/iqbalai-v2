@@ -2013,6 +2013,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/question-bank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List tenant-scoped question bank items */
+        get: operations["question_bank_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reviews": {
         parameters: {
             query?: never;
@@ -2753,6 +2770,23 @@ export interface paths {
         put?: never;
         /** End a self-study session */
         post: operations["self_study_end_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/self-study/me/sessions/{session_id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Persist a self-study question for the active session */
+        post: operations["self_study_create_session_question"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3752,6 +3786,23 @@ export interface paths {
         put?: never;
         /** Upload a student_question_image (JPEG/PNG/WEBP, ≤5 MB, EXIF stripped) (T-166) */
         post: operations["student_upload_question_image"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/me/question-queue/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Highest-priority due item on the unified student question queue */
+        get: operations["student_question_queue_next"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7236,10 +7287,89 @@ export interface components {
             student_user_id: string;
         };
         /**
+         * QuestionBankItemRead
+         * @description One banked question (T-272).
+         */
+        QuestionBankItemRead: {
+            /** Bloom Level */
+            bloom_level?: string | null;
+            /** Content Hash */
+            content_hash: string;
+            /** Difficulty */
+            difficulty: string;
+            /** Embedding Ref */
+            embedding_ref?: string | null;
+            /** Id */
+            id: string;
+            /** Question Text */
+            question_text: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "quiz" | "collected" | "generated";
+            /** Source Ref */
+            source_ref?: string | null;
+            /** Tenant Scope */
+            tenant_scope: string;
+            /**
+             * Tenant Type
+             * @enum {string}
+             */
+            tenant_type: "school" | "independent";
+            /** Topic Id */
+            topic_id?: string | null;
+        };
+        /**
+         * QuestionBankListRead
+         * @description Teacher/admin scoped bank list (T-272).
+         */
+        QuestionBankListRead: {
+            /** Items */
+            items: components["schemas"]["QuestionBankItemRead"][];
+        };
+        /**
          * QuestionClassificationLiteral
          * @enum {string}
          */
         QuestionClassificationLiteral: "misconception" | "knowledge_gap" | "unclassified";
+        /**
+         * QuestionQueueItemRead
+         * @description One unified-queue delivery slot (T-275).
+         */
+        QuestionQueueItemRead: {
+            /** Context */
+            context?: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: string;
+            /** Priority */
+            priority: number;
+            /** Question Id */
+            question_id: string;
+            /**
+             * Question Text
+             * @default
+             */
+            question_text: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "gap" | "repeat" | "spaced" | "daily";
+            /** Scheduled For */
+            scheduled_for: string;
+            /** Student User Id */
+            student_user_id: string;
+        };
+        /**
+         * QuestionQueueNextRead
+         * @description Next due queue item; ``item`` is null when the student has nothing due.
+         */
+        QuestionQueueNextRead: {
+            item?: components["schemas"]["QuestionQueueItemRead"] | null;
+        };
         /** QuizAggregateHotspotRead */
         QuizAggregateHotspotRead: {
             /** Difficulty */
@@ -7925,6 +8055,50 @@ export interface components {
             last_material_id?: string | null;
             /** Last Plan View */
             last_plan_view?: string | null;
+        };
+        /**
+         * SelfStudyQuestionCreate
+         * @description Persist a self-study ask from the hybrid widget (T-269).
+         */
+        SelfStudyQuestionCreate: {
+            /** Content Element Ref */
+            content_element_ref?: string | null;
+            /** Question Text */
+            question_text: string;
+            /** Topic Id */
+            topic_id?: string | null;
+        };
+        /**
+         * SelfStudyQuestionRead
+         * @description Stored self-study question (T-269).
+         */
+        SelfStudyQuestionRead: {
+            /** Asked At */
+            asked_at: string;
+            /** Content Element Ref */
+            content_element_ref: string;
+            /** Id */
+            id: string;
+            /** Material Id */
+            material_id?: string | null;
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "reference_self_study";
+            /** Question Text */
+            question_text: string;
+            /** Session Id */
+            session_id: string;
+            /** Student User Id */
+            student_user_id: string;
+            /**
+             * Tenant Type
+             * @enum {string}
+             */
+            tenant_type: "school" | "independent";
+            /** Topic Id */
+            topic_id?: string | null;
         };
         /** SelfStudySessionRead */
         SelfStudySessionRead: {
@@ -9340,6 +9514,24 @@ export interface components {
              */
             message: string;
         };
+        /** SuccessEnvelope[QuestionBankListRead] */
+        SuccessEnvelope_QuestionBankListRead_: {
+            data: components["schemas"]["QuestionBankListRead"];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
+        /** SuccessEnvelope[QuestionQueueNextRead] */
+        SuccessEnvelope_QuestionQueueNextRead_: {
+            data: components["schemas"]["QuestionQueueNextRead"];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
         /** SuccessEnvelope[QuizAttemptResultRead] */
         SuccessEnvelope_QuizAttemptResultRead_: {
             data: components["schemas"]["QuizAttemptResultRead"];
@@ -9469,6 +9661,15 @@ export interface components {
         /** SuccessEnvelope[SelfStudyMaterialUploadResult] */
         SuccessEnvelope_SelfStudyMaterialUploadResult_: {
             data: components["schemas"]["SelfStudyMaterialUploadResult"];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
+        /** SuccessEnvelope[SelfStudyQuestionRead] */
+        SuccessEnvelope_SelfStudyQuestionRead_: {
+            data: components["schemas"]["SelfStudyQuestionRead"];
             /**
              * Message
              * @default ok
@@ -15181,6 +15382,26 @@ export interface operations {
             };
         };
     };
+    question_bank_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_QuestionBankListRead_"];
+                };
+            };
+        };
+    };
     list_next_day_reviews: {
         parameters: {
             query?: {
@@ -16539,6 +16760,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuccessEnvelope_SelfStudySessionRead_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    self_study_create_session_question: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelfStudyQuestionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_SelfStudyQuestionRead_"];
                 };
             };
             /** @description Validation Error */
@@ -18445,6 +18701,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    student_question_queue_next: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_QuestionQueueNextRead_"];
                 };
             };
         };

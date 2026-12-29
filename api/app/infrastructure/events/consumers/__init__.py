@@ -8,6 +8,10 @@ import nats
 import structlog
 
 from app.config import get_settings
+from app.features.intelligence.events import (
+    run_intelligence_collector,
+    run_intelligence_queue_consumer,
+)
 from app.infrastructure.events.consumers.analytics import run_analytics_consumer
 from app.infrastructure.events.consumers.lag_monitor import ensure_lag_monitor_started
 from app.infrastructure.events.consumers.live_feedback import (
@@ -43,6 +47,14 @@ async def start_m14_consumers() -> None:
             asyncio.create_task(run_analytics_consumer(), name="m14-analytics"),
             asyncio.create_task(run_session_context_consumer(), name="m14-session-context"),
             asyncio.create_task(run_live_feedback_consumer(), name="m14-live-feedback"),
+            asyncio.create_task(
+                run_intelligence_collector(),
+                name="intelligence-question-collector",
+            ),
+            asyncio.create_task(
+                run_intelligence_queue_consumer(),
+                name="intelligence-question-queue",
+            ),
         ]
     )
     logger.info("m14_consumers_started", count=len(_TASKS))

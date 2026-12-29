@@ -61,6 +61,8 @@ def test_m12_student_questions_stays_school_lecture_store() -> None:
     assert "lecture_id" in lecture_cols
     assert "session_id" in lecture_cols
     collected_cols = {c.name for c in Base.metadata.tables["school.collected_questions"].columns}
+    assert "teacher_activity_share" in collected_cols
+    assert "source_event_id" in collected_cols
     assert "lecture_id" not in collected_cols
     assert "mode" in collected_cols
     assert "content_element_ref" in collected_cols

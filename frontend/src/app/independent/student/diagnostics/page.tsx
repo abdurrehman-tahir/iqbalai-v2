@@ -23,7 +23,7 @@ export default function IndependentStudentDiagnosticsPage() {
         framework_name: "Matric Punjab Board",
         subject_name: "",
         grade_label: "",
-        generate: false,
+        generate: true,
         question_count: 15,
         language: "en",
         context_json: {},

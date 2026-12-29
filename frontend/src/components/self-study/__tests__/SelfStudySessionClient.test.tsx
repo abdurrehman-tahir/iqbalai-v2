@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   startSession: vi.fn(),
   endSession: vi.fn(),
   respondGoalAchievement: vi.fn(),
+  createSessionQuestion: vi.fn(),
 }));
 
 vi.mock("@/hooks/use-client-auth", () => ({
@@ -30,9 +31,7 @@ vi.mock("@/components/shared/HybridInputWidget", () => ({
     <button
       type="button"
       data-testid={
-        placeholder?.toLowerCase().includes("achieve")
-          ? "mock-goal-widget"
-          : "mock-ask-widget"
+        placeholder?.toLowerCase().includes("achieve") ? "mock-goal-widget" : "mock-ask-widget"
       }
       onClick={() => void onSubmit({ text: "Master chapter 5" })}
     >
@@ -58,6 +57,7 @@ vi.mock("@/lib/api", async () => {
       startSession: mocks.startSession,
       endSession: mocks.endSession,
       respondGoalAchievement: mocks.respondGoalAchievement,
+      createSessionQuestion: mocks.createSessionQuestion,
       prepBookGate: vi.fn().mockResolvedValue({
         has_prep_book: false,
         allowed: false,
@@ -97,7 +97,7 @@ function wrap(ui: React.ReactElement) {
       <NextIntlClientProvider locale="en" messages={en}>
         {ui}
       </NextIntlClientProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
 }
 
@@ -109,6 +109,7 @@ describe("SelfStudySessionClient daily goal (T-211)", () => {
     mocks.startSession.mockReset();
     mocks.endSession.mockReset();
     mocks.respondGoalAchievement.mockReset();
+    mocks.createSessionQuestion.mockReset();
     mocks.listDueFlashcards.mockResolvedValue({
       items: [],
       schedule_computed: false,
@@ -151,15 +152,74 @@ describe("SelfStudySessionClient daily goal (T-211)", () => {
 
     wrap(<SelfStudySessionClient homeHref="/independent/student" />);
     await waitFor(() => {
-      expect(screen.getByTestId("self-study-goal-text")).toHaveTextContent(
-        "Master chapter 5",
-      );
+      expect(screen.getByTestId("self-study-goal-text")).toHaveTextContent("Master chapter 5");
     });
     screen.getByTestId("self-study-start-session").click();
     await waitFor(() => {
-      expect(screen.getByTestId("live-feedback-daily-goal")).toHaveTextContent(
-        "Master chapter 5",
-      );
+      expect(screen.getByTestId("live-feedback-daily-goal")).toHaveTextContent("Master chapter 5");
     });
+  });
+
+  it("persists a self-study question from the hybrid widget", async () => {
+    mocks.startSession.mockResolvedValue({
+      id: "sess-1",
+      tenant_type: "independent",
+      mode: "self_study",
+      status: "active",
+      material_id: null,
+      study_plan_id: null,
+      retrieval_primary: "student_upload_chunks",
+      retrieval_overlays: ["ai_knowledge"],
+      reaches_flow7: false,
+    });
+    mocks.createSessionQuestion.mockResolvedValue({
+      id: "q-1",
+      tenant_type: "independent",
+      student_user_id: "ind-1",
+      session_id: "sess-1",
+      material_id: null,
+      topic_id: null,
+      question_text: "Master chapter 5",
+      mode: "reference_self_study",
+      content_element_ref: "session:sess-1",
+      asked_at: "2026-12-30T00:00:00Z",
+    });
+
+    wrap(<SelfStudySessionClient homeHref="/independent/student" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("self-study-start-session")).toBeInTheDocument();
+    });
+    screen.getByTestId("self-study-start-session").click();
+    await waitFor(() => {
+      expect(screen.getByTestId("self-study-ask-empty")).toBeInTheDocument();
+    });
+    screen.getByTestId("mock-ask-widget").click();
+    await waitFor(() => {
+      expect(screen.getByTestId("self-study-last-submit")).toHaveTextContent("Master chapter 5");
+    });
+    expect(mocks.createSessionQuestion).toHaveBeenCalledWith("tok", "sess-1", {
+      question_text: "Master chapter 5",
+    });
+  });
+
+  it("shows the provisional due_at from the question queue", async () => {
+    mocks.listDueFlashcards.mockResolvedValue({
+      items: [
+        {
+          id: "fc-1",
+          front_text: "What is inertia?",
+          back_text: "Resistance to change",
+          concept_tag: "inertia",
+          due_at: "2026-12-30T12:00:00Z",
+        },
+      ],
+      schedule_computed: false,
+      schedule_owner: "flow_9",
+    });
+    wrap(<SelfStudySessionClient homeHref="/independent/student" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("due-flashcard-due-at")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("due-flashcard-item")).toHaveTextContent("What is inertia?");
   });
 });

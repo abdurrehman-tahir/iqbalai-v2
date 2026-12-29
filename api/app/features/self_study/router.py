@@ -20,6 +20,7 @@ from app.features.self_study.categorisation import (
 from app.features.self_study.goals import SelfStudyGoalService
 from app.features.self_study.materials import SelfStudyMaterialService
 from app.features.self_study.plans import SelfStudyPlanService
+from app.features.self_study.question_service import SelfStudyQuestionService
 from app.features.self_study.reminders import SelfStudyReminderService
 from app.features.self_study.schemas import (
     AdherenceSummaryRead,
@@ -39,6 +40,8 @@ from app.features.self_study.schemas import (
     SelfStudyMaterialRead,
     SelfStudyMaterialTypedCreate,
     SelfStudyMaterialUploadResult,
+    SelfStudyQuestionCreate,
+    SelfStudyQuestionRead,
     SelfStudySessionRead,
     SelfStudySessionStart,
     SelfStudyStateUpdate,
@@ -115,6 +118,23 @@ async def end_session(
 ) -> dict[str, Any]:
     svc = SelfStudySessionService(db)
     row = await svc.end_session(session_id, claims)
+    return success(row.model_dump())
+
+
+@router.post(
+    "/sessions/{session_id}/questions",
+    response_model=SuccessEnvelope[SelfStudyQuestionRead],
+    operation_id="self_study_create_session_question",
+    summary="Persist a self-study question for the active session",
+)
+async def create_session_question(
+    session_id: str,
+    payload: SelfStudyQuestionCreate,
+    claims: dict[str, object] = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    svc = SelfStudyQuestionService(db)
+    row = await svc.create_question(session_id, payload, claims)
     return success(row.model_dump())
 
 

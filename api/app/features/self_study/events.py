@@ -20,6 +20,8 @@ SELF_STUDY_MATERIAL_UPLOADED = "self_study.material_uploaded"
 SELF_STUDY_PLAN_GENERATED = "self_study.plan_generated"
 SELF_STUDY_ADHERENCE_UPDATED = "self_study.adherence_updated"
 SELF_STUDY_ADHERENCE_ALERT = "self_study.adherence_alert"
+# Locked ARCH §9.3 subject — self-study asks reuse student.qa.asked (no new subject).
+STUDENT_QA_ASKED = "student.qa.asked"
 
 
 def tag_self_study_payload(payload: dict[str, Any]) -> dict[str, Any]:
@@ -92,6 +94,11 @@ async def publish_self_study_adherence_updated(*, payload: dict[str, Any]) -> No
 
 async def publish_self_study_adherence_alert(*, payload: dict[str, Any]) -> None:
     await _publish_self_study_subject(subject=SELF_STUDY_ADHERENCE_ALERT, payload=payload)
+
+
+async def publish_self_study_question_asked(*, payload: dict[str, Any]) -> None:
+    """Emit ``student.qa.asked`` after the self-study question row commits."""
+    await _publish_self_study_subject(subject=STUDENT_QA_ASKED, payload=payload)
 
 
 def should_forward_to_flow7(payload: dict[str, Any]) -> bool:

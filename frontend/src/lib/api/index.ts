@@ -110,6 +110,8 @@ import type {
   SelfStudyStateUpdate,
   SelfStudySessionRead,
   SelfStudySessionStart,
+  SelfStudyQuestionCreate,
+  SelfStudyQuestionRead,
   DueFlashcardsListRead,
   SelfStudyGoalRead,
   SelfStudyGoalTodayRead,
@@ -985,10 +987,8 @@ export const subscriptionsApi = {
     ),
   delete: (token: string, id: string) =>
     request<void>(`/admin/subscription-tiers/${id}`, { method: "DELETE" }, token),
-  listScoped: (token: string) =>
-    request<SubscriptionTierRead[]>("/subscription-tiers", {}, token),
-  getOwnState: (token: string) =>
-    request<SubscriptionStateRead>("/subscriptions/me", {}, token),
+  listScoped: (token: string) => request<SubscriptionTierRead[]>("/subscription-tiers", {}, token),
+  getOwnState: (token: string) => request<SubscriptionStateRead>("/subscriptions/me", {}, token),
   attemptUpgrade: (token: string) =>
     request<import("./types").SubscriptionUpgradeRead>(
       "/subscriptions/upgrade",
@@ -1680,6 +1680,12 @@ export const selfStudyApi = {
     request<SelfStudySessionRead>(
       `/self-study/me/sessions/${sessionId}/end`,
       { method: "POST", body: JSON.stringify({}) },
+      token
+    ),
+  createSessionQuestion: (token: string, sessionId: string, data: SelfStudyQuestionCreate) =>
+    request<SelfStudyQuestionRead>(
+      `/self-study/me/sessions/${sessionId}/questions`,
+      { method: "POST", body: JSON.stringify(data) },
       token
     ),
   listDueFlashcards: (token: string) =>
