@@ -438,7 +438,7 @@ jobs:
           (cd api && DB_URL=postgresql+asyncpg://iqbalai:ci-only-not-a-real-secret@localhost:5432/iqbalai \
             uv run alembic upgrade heads)
           docker compose up -d api --wait
-          docker compose --profile workers up -d celery-worker --wait
+          # @auth @real needs api only — celery has no healthcheck; --wait would hang CI.
       - name: Seed demo data + E2E auth identities
         if: steps.detect.outputs.fe == 'yes'
         run: |
