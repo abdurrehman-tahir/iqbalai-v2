@@ -307,6 +307,12 @@ export type AuditLogEntryRead = Schemas["AuditLogEntryRead"];
 export type AuditLogListResponse = Schemas["PaginatedEnvelope_AuditLogEntryRead_"];
 export type NotificationRead = Schemas["NotificationRead"];
 export type PostLoginResponse = Schemas["PostLoginResponse"];
+export type LoginRequest = Schemas["LoginRequest"];
+export type LoginResponse = Schemas["LoginResponse"];
+export type ForgotPasswordRequest = Schemas["ForgotPasswordRequest"];
+export type ResetPasswordRequest = Schemas["ResetPasswordRequest"];
+export type EmailTokenRequest = Schemas["EmailTokenRequest"];
+export type GenericMessageResponse = Schemas["GenericMessageResponse"];
 export type TosAcceptResponse = Schemas["TosAcceptResponse"];
 export type TosDeclineResponse = Schemas["TosDeclineResponse"];
 

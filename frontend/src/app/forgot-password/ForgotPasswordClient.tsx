@@ -30,7 +30,7 @@ export function ForgotPasswordClient() {
   const onSubmit = async (values: FormValues) => {
     setLoading(true);
     try {
-      await authApi.forgotPassword(values.email);
+      await authApi.forgotPassword({ email: values.email });
       setDone(true);
     } finally {
       setLoading(false);

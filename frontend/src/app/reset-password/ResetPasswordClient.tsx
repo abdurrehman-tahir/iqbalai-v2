@@ -42,7 +42,7 @@ export function ResetPasswordClient() {
     setError(null);
     setLoading(true);
     try {
-      await authApi.resetPassword(token, values.password);
+      await authApi.resetPassword({ token, password: values.password });
       router.replace("/login?reset=1");
     } catch {
       setError(t("errorToken"));

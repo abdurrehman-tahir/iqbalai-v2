@@ -44,11 +44,10 @@ export function LoginClient() {
     setLoading(true);
     try {
       const next = searchParams.get("next") ?? undefined;
-      const result = await authApi.login({
-        email: values.email,
-        password: values.password,
+      const result = await authApi.login(
+        { email: values.email, password: values.password },
         next,
-      });
+      );
       const path =
         result.redirect_path ||
         (result.tos_acceptance_required

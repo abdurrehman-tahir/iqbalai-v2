@@ -23,7 +23,7 @@ export function VerifyEmailClient() {
     let cancelled = false;
     (async () => {
       try {
-        await authApi.verifyEmail(token);
+        await authApi.verifyEmail({ token });
         if (!cancelled) {
           setMessage(t("success"));
           setIsError(false);

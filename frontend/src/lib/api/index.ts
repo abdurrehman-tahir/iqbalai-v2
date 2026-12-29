@@ -29,6 +29,12 @@ import type {
   PersonaRead,
   PersonaUpdate,
   PostLoginResponse,
+  LoginRequest,
+  LoginResponse,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+  EmailTokenRequest,
+  GenericMessageResponse,
   SubjectCreate,
   SubjectRead,
   SubjectUpdate,
@@ -436,14 +442,12 @@ async function requestFormData<T>(path: string, formData: FormData, token?: stri
   return (envelope.data ?? envelope) as T;
 }
 
-export type LoginResponse = PostLoginResponse & { redirect_path: string };
-
 export const authApi = {
-  login: (data: { email: string; password: string; next?: string }) => {
-    const qs = data.next ? `?next=${encodeURIComponent(data.next)}` : "";
+  login: (data: LoginRequest, next?: string) => {
+    const qs = next ? `?next=${encodeURIComponent(next)}` : "";
     return request<LoginResponse>(`/auth/login${qs}`, {
       method: "POST",
-      body: JSON.stringify({ email: data.email, password: data.password }),
+      body: JSON.stringify(data),
     });
   },
 
@@ -453,22 +457,22 @@ export const authApi = {
 
   logout: () => request<void>("/auth/logout", { method: "POST" }),
 
-  forgotPassword: (email: string) =>
-    request<{ message: string }>("/auth/forgot-password", {
+  forgotPassword: (data: ForgotPasswordRequest) =>
+    request<GenericMessageResponse>("/auth/forgot-password", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify(data),
     }),
 
-  resetPassword: (token: string, password: string) =>
-    request<{ message: string }>("/auth/reset-password", {
+  resetPassword: (data: ResetPasswordRequest) =>
+    request<GenericMessageResponse>("/auth/reset-password", {
       method: "POST",
-      body: JSON.stringify({ token, password }),
+      body: JSON.stringify(data),
     }),
 
-  verifyEmail: (token: string) =>
-    request<{ message: string }>("/auth/verify-email", {
+  verifyEmail: (data: EmailTokenRequest) =>
+    request<GenericMessageResponse>("/auth/verify-email", {
       method: "POST",
-      body: JSON.stringify({ token }),
+      body: JSON.stringify(data),
     }),
 
   acceptInvite: (data: AcceptInviteRequest) =>
