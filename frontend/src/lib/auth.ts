@@ -14,6 +14,8 @@ import type { IndependentUserRole, UserRole } from "@/lib/api/types";
 export interface LoginRedirectOptions {
   loginHint?: string;
   next?: string;
+  /** Legacy OIDC flag — kept for signup/invite flows; in-app login ignores it. */
+  promptLogin?: boolean;
 }
 
 /** Branded in-app login page (M-24). */

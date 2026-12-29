@@ -73,6 +73,15 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
     defaults:
       run:
         working-directory: api
@@ -94,6 +103,7 @@ jobs:
       - name: Run tests
         env:
           DB_URL: postgresql+asyncpg://iqbalai:ci_password@localhost:5432/iqbalai
+          REDIS_URL: redis://localhost:6379/0
         run: uv run pytest tests/ app/ --tb=short -q
       - name: Check test collection (must not error)
         run: uv run pytest --collect-only -q
@@ -436,6 +446,7 @@ jobs:
           uv run --project api python scripts/seed_e2e_auth_users.py
         env:
           DB_URL: postgresql+asyncpg://iqbalai:ci-only-not-a-real-secret@localhost:5432/iqbalai
+          REDIS_URL: redis://localhost:6379/0
           E2E_SEED_PASSWORD: IqbalAI-E2E-Seed-Dev-Only-2026!
       - name: Playwright smoke (@smoke mock + @real backend, incl. @auth @real)
         if: steps.detect.outputs.fe == 'yes'

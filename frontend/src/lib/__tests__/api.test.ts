@@ -207,7 +207,7 @@ describe("authApi.postLogin", () => {
         account_status: "active",
       },
     });
-    const result = await authApi.postLogin("tok");
+    const result = await authApi.postLogin();
     expect(result.tos_acceptance_required).toBe(true);
   });
 });

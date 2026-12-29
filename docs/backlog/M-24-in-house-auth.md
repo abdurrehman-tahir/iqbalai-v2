@@ -82,4 +82,5 @@
 
 ## T-293 — Remove Authentik infrastructure
 
-**Status:** done
+**Status:** done  
+**Commit:** `95ee52b`
