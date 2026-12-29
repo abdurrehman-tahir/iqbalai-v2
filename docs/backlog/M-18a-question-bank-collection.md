@@ -111,7 +111,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.1 (collect every question across both modes; both tenants identical)
@@ -162,7 +163,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.1 locked rules (NATS / `student_events` source; content-element tag; #72; both tenants)
@@ -205,7 +207,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.2 (Flow 9 owns the formal persisted detector; shares §8.6 prompt family with M-12)
@@ -244,7 +247,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.3 (sources: quizzes #23b, collected student questions #42, LLM generation; tenant + curriculum scope; dedupe)
@@ -286,7 +290,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.3 / §6 (six Bloom levels; batched tagging; cost cap)
@@ -323,7 +328,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.3 (replaces M-08 “LLM-generated diagnostic questions for now”)
@@ -362,7 +368,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.4 (one queue; priority gap → repeat → spaced → daily; flashcards become queue entries; Flow 8 surfaces due cards)
@@ -408,7 +415,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.1 #72, §4 independent visibility, §12 #12
@@ -449,7 +457,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §12 acceptance #1–#2
