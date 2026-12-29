@@ -185,7 +185,7 @@ export function SelfStudySessionClient({ homeHref }: Props) {
           <h2 className="text-2xl font-semibold text-gray-900">{t("title")}</h2>
           <p className="mt-1 text-sm text-gray-600">{t("subtitle")}</p>
         </div>
-        <a href={homeHref} className="text-sm text-blue-600 hover:underline">
+        <a href={homeHref} className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
           {t("back_home")}
         </a>
       </div>

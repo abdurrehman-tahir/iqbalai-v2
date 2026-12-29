@@ -260,7 +260,7 @@ export function LectureWizardClient() {
           {data.curriculum_id && !parseDegraded && topics.length > 0 ? (
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium text-gray-900">{t("topics_label")}</legend>
-              <ul className="max-h-64 space-y-1 overflow-y-auto rounded-md border border-gray-200 p-2">
+              <ul className="max-h-64 space-y-1 overflow-y-auto rounded-md border border-gray-200 bg-card p-2">
                 {topics.map((topic) => (
                   <li key={topic.path}>
                     <button
@@ -834,7 +834,7 @@ function LectureParagraphsView({
   return (
     <ul className="space-y-3">
       {query.data.map((paragraph) => (
-        <li key={paragraph.ordinal} className="space-y-1 rounded-md border border-gray-200 p-3">
+        <li key={paragraph.ordinal} className="space-y-1 rounded-md border border-gray-200 bg-card p-3">
           <SourceBadge paragraph={paragraph} t={t} />
           <p dir="auto" className="text-sm text-gray-800">
             {paragraph.text}
@@ -861,7 +861,7 @@ function SourceBadge({
       );
     case "reference":
       return (
-        <span className="inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-800">
+        <span className="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
           {t("badge_reference", { book: paragraph.book_name ?? "" })}
         </span>
       );
@@ -960,7 +960,7 @@ function LectureLinksPanel({
           {links.map((link) => (
             <li
               key={link.id}
-              className="rounded-md border border-gray-200 p-2 text-sm text-gray-800"
+              className="rounded-md border border-gray-200 bg-card p-2 text-sm text-gray-800"
             >
               {t("links_item", {
                 grade: link.target_grade_name,
@@ -1032,7 +1032,7 @@ function LecturePublishPanel({
   });
 
   return (
-    <section className="space-y-3 rounded-lg border border-gray-200 p-4" aria-labelledby="lecture-publish-heading">
+    <section className="space-y-3 rounded-lg border border-gray-200 bg-card p-4" aria-labelledby="lecture-publish-heading">
       <h4 id="lecture-publish-heading" className="text-base font-medium text-gray-900">
         {t("publish_title")}
       </h4>
@@ -1079,7 +1079,7 @@ function LectureQuizResultsPanel({
 
   return (
     <section
-      className="space-y-3 rounded-lg border border-gray-200 p-4"
+      className="space-y-3 rounded-lg border border-gray-200 bg-card p-4"
       aria-labelledby="lecture-quiz-results-heading"
       data-testid="lecture-quiz-results"
     >
@@ -1417,7 +1417,7 @@ function LectureTeacherTipsPanel({
   const { tips } = data;
 
   return (
-    <details className="space-y-2 rounded-md border border-gray-200 p-3" open>
+    <details className="space-y-2 rounded-md border border-gray-200 bg-card p-3" open>
       <summary
         id="teacher-tips-heading"
         className="cursor-pointer text-lg font-medium text-gray-900"
@@ -1554,7 +1554,7 @@ function VoiceConversationPanel({
       {voice.turns.length > 0 ? (
         <ul className="max-h-64 space-y-2 overflow-y-auto" aria-label={t("voice_transcript_label")}>
           {voice.turns.map((turn, i) => (
-            <li key={i} className="rounded-md border border-gray-200 p-2 text-sm">
+            <li key={i} className="rounded-md border border-gray-200 bg-card p-2 text-sm">
               <p dir="auto" className="text-gray-500">
                 {turn.transcript}
               </p>

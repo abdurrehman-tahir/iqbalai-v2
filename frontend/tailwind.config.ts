@@ -55,19 +55,45 @@ const config: Config = {
           foreground: "hsl(var(--card-foreground))",
         },
         // Legacy brand scale — retained until components migrate to `primary`.
+        // 50-500 are the peach accent (tints, highlights); 600-900 are ink (actions, text).
         brand: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          900: "#1e3a8a",
+          50: "#fbf0e8",
+          100: "#f8e5d8",
+          200: "#f0d3c1",
+          300: "#e8b99d",
+          400: "#de9a76",
+          500: "#b8653f",
+          600: "#1d2126",
+          700: "#2c3138",
+          800: "#24282e",
+          900: "#14171a",
+        },
+        // Neutral ramp tuned to the warm-grey canvas. Overrides Tailwind's
+        // blue-tinted default so not-yet-migrated `gray-*` usages match.
+        gray: {
+          50: "#f7f7f6",
+          100: "#efefee",
+          200: "#e1e0de",
+          300: "#cfcdca",
+          400: "#96969a",
+          500: "#626368",
+          600: "#515257",
+          700: "#3d3f44",
+          800: "#2a2d32",
+          900: "#1b1e22",
+          950: "#111316",
         },
       },
+      backgroundImage: {
+        // Page canvas: soft peach/rose glow rising from the bottom edge.
+        canvas:
+          "radial-gradient(70% 45% at 75% 100%, hsl(var(--glow-peach) / 0.9), transparent), radial-gradient(45% 35% at 15% 100%, hsl(var(--glow-rose) / 0.8), transparent)",
+      },
       borderRadius: {
+        xl: "calc(var(--radius) + 4px)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        sm: "calc(var(--radius) - 6px)",
       },
       fontFamily: {
         sans: ["Inter", "sans-serif"],

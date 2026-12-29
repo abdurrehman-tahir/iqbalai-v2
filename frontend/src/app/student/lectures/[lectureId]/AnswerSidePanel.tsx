@@ -106,7 +106,7 @@ export function AnswerSidePanel({
           <div
             key={turn.id}
             className={`rounded-md p-3 text-sm ${
-              turn.role === "user" ? "bg-blue-50 text-blue-950" : "bg-emerald-50 text-emerald-950"
+              turn.role === "user" ? "bg-brand-50 text-brand-900" : "bg-emerald-50 text-emerald-950"
             }`}
             data-testid={`conversation-turn-${turn.role}`}
           >

@@ -25,7 +25,7 @@ export default async function RootLayout({
       translate="no"
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-white text-gray-900 antialiased">
+      <body className="min-h-screen antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>

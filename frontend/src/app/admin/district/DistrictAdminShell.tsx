@@ -42,10 +42,10 @@ export function DistrictAdminShell({ children }: { children: React.ReactNode }) 
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                     active
-                      ? "bg-brand-50 text-brand-700"
-                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-gray-600 hover:bg-card/60 hover:text-gray-900",
                   )}
                 >
                   <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -60,15 +60,15 @@ export function DistrictAdminShell({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <aside className="hidden md:flex md:w-64 md:flex-col border-e border-gray-200 bg-white">
-        <div className="flex h-16 items-center px-6 border-b border-gray-100">
-          <span className="text-xl font-bold text-brand-700">IqbalAI</span>
+    <div className="flex min-h-screen">
+      <aside className="hidden md:flex md:w-64 md:flex-col border-e border-border bg-card/40">
+        <div className="flex h-16 items-center px-6">
+          <span className="text-xl font-semibold tracking-tight text-foreground">IqbalAI</span>
           <span className="ms-2 text-xs text-gray-400 font-medium">{t("badge")}</span>
         </div>
         <div className="flex flex-1 flex-col justify-between overflow-y-auto">
           <NavLinks />
-          <div className="px-3 py-4 border-t border-gray-100 space-y-1">
+          <div className="px-3 py-4 border-t border-border space-y-1">
             <LanguageSwitcher />
             <Button
               variant="ghost"
@@ -93,13 +93,13 @@ export function DistrictAdminShell({ children }: { children: React.ReactNode }) 
 
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-50 w-64 bg-white border-e border-gray-200 flex flex-col md:hidden transition-transform",
+          "fixed inset-y-0 start-0 z-50 w-64 bg-background border-e border-border flex flex-col md:hidden transition-transform",
           drawerOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
         )}
         aria-hidden={!drawerOpen}
       >
-        <div className="flex h-16 items-center justify-between px-6 border-b border-gray-100">
-          <span className="text-xl font-bold text-brand-700">IqbalAI</span>
+        <div className="flex h-16 items-center justify-between px-6">
+          <span className="text-xl font-semibold tracking-tight text-foreground">IqbalAI</span>
           <Button variant="ghost" size="icon" onClick={() => setDrawerOpen(false)}>
             <X className="size-5" aria-hidden="true" />
           </Button>
@@ -108,7 +108,7 @@ export function DistrictAdminShell({ children }: { children: React.ReactNode }) 
       </aside>
 
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-gray-200 bg-white px-4 md:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-background/80 backdrop-blur px-4 md:px-6">
           <Button
             variant="ghost"
             size="icon"

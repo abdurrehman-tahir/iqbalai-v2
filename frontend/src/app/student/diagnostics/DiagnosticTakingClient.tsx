@@ -240,7 +240,7 @@ export function DiagnosticTakingClient({ startRequest }: Props) {
           <label className="block space-y-2">
             <span className="text-sm text-gray-700">{t("open_answer_label")}</span>
             <textarea
-              className="min-h-24 w-full rounded-md border border-gray-200 p-3 text-sm"
+              className="min-h-24 w-full rounded-md border border-gray-200 bg-card p-3 text-sm"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
             />

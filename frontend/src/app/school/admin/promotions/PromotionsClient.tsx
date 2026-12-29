@@ -147,7 +147,7 @@ export function PromotionsClient() {
             <Label htmlFor="reject-reason">{t("reject_modal.reason_label")}</Label>
             <textarea
               id="reject-reason"
-              className="min-h-24 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="min-h-24 w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               required

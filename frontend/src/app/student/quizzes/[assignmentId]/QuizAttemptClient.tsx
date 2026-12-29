@@ -49,7 +49,7 @@ export function QuizAttemptClient({ assignmentId }: Props) {
         <p className="text-sm text-gray-600">{t("results_supportive")}</p>
         <ul className="space-y-3">
           {result.questions.map((q) => (
-            <li key={q.question_id} className="rounded-md border border-gray-200 p-3">
+            <li key={q.question_id} className="rounded-md border border-gray-200 bg-card p-3">
               <p className="text-sm font-medium text-gray-900">
                 {q.ordinal}. {q.stem}
               </p>
@@ -68,7 +68,7 @@ export function QuizAttemptClient({ assignmentId }: Props) {
             </li>
           ))}
         </ul>
-        <a href="/student" className="text-sm text-blue-600 hover:underline">
+        <a href="/student" className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
           {t("back_dashboard")}
         </a>
       </section>
@@ -99,7 +99,7 @@ export function QuizAttemptClient({ assignmentId }: Props) {
 
       <ol className="space-y-4">
         {(quiz?.questions ?? []).map((q) => (
-          <li key={q.id} className="rounded-md border border-gray-200 p-3 space-y-2">
+          <li key={q.id} className="rounded-md border border-gray-200 bg-card p-3 space-y-2">
             <p className="text-sm font-medium text-gray-900">
               {q.ordinal}. {q.stem}
             </p>

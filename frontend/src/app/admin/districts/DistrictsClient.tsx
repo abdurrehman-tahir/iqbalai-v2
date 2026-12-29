@@ -198,7 +198,7 @@ export function DistrictsClient() {
                         size="icon"
                         onClick={() => openInvite(district)}
                         aria-label={t("actions.invite", { name: district.name })}
-                        className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                        className="text-brand-700 hover:bg-brand-50"
                       >
                         <UserPlus className="size-4" aria-hidden="true" />
                       </Button>

@@ -72,18 +72,18 @@ export function BenchmarkCard({ token, t, queryKeyPrefix }: BenchmarkCardProps) 
 
   return (
     <section
-      className="space-y-2 rounded-md border border-indigo-200 bg-indigo-50 p-3"
+      className="space-y-2 rounded-md border border-brand-200 bg-brand-50 p-3"
       aria-labelledby="benchmark-heading"
     >
-      <h3 id="benchmark-heading" className="text-sm font-medium text-indigo-900">
+      <h3 id="benchmark-heading" className="text-sm font-medium text-brand-900">
         {t("benchmark_title")}
       </h3>
       {rows.length === 0 ? (
-        <p className="text-sm text-indigo-800">{t("benchmark_empty")}</p>
+        <p className="text-sm text-brand-700">{t("benchmark_empty")}</p>
       ) : (
         <ul className="space-y-1">
           {rows.map((row) => (
-            <li key={row.id} className="text-sm text-indigo-900">
+            <li key={row.id} className="text-sm text-brand-900">
               {t("benchmark_line", {
                 percent: row.top_percent,
                 subject: row.subject_name,

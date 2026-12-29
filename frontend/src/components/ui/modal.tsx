@@ -77,7 +77,7 @@ export function Modal({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          "relative z-10 w-full rounded-xl bg-white shadow-xl outline-none",
+          "relative z-10 w-full rounded-xl bg-card shadow-xl outline-none",
           "max-h-[90vh] flex flex-col",
           sizeClasses[size],
         )}

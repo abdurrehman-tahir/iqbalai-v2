@@ -377,7 +377,7 @@ function ParagraphsView({
   return (
     <ul className="space-y-3">
       {query.data.map((paragraph) => (
-        <li key={paragraph.ordinal} className="space-y-1 rounded-md border border-gray-200 p-3">
+        <li key={paragraph.ordinal} className="space-y-1 rounded-md border border-gray-200 bg-card p-3">
           <SourceBadge tier={paragraph.tier} bookName={paragraph.book_name} t={t} />
           <p dir="auto" className="text-sm text-gray-800">
             {paragraph.text}
@@ -400,7 +400,7 @@ function SourceBadge({
   switch (tier) {
     case "reference":
       return (
-        <span className="inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-800">
+        <span className="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
           {t("badge_reference", { book: bookName ?? "" })}
         </span>
       );

@@ -107,13 +107,13 @@ export function StudentHomeClient() {
         <h2 className="text-2xl font-semibold text-gray-900">{t("title")}</h2>
         <p className="mt-2 text-sm text-gray-600">{t("subtitle")}</p>
         <p className="mt-3 flex flex-wrap gap-4">
-          <a href="/student/exam-frameworks" className="text-sm text-blue-600 hover:underline">
+          <a href="/student/exam-frameworks" className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
             {t("exam_frameworks_link")}
           </a>
-          <a href="/student/diagnostics" className="text-sm text-blue-600 hover:underline">
+          <a href="/student/diagnostics" className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
             {t("diagnostics_link")}
           </a>
-          <a href="/student/data-rights" className="text-sm text-blue-600 hover:underline">
+          <a href="/student/data-rights" className="text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700">
             {t("data_rights_link")}
           </a>
         </p>
@@ -159,7 +159,7 @@ export function StudentHomeClient() {
             )}
           <a
             href="/student/self-study"
-            className="inline-block text-sm text-blue-600 hover:underline"
+            className="inline-block text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
             data-testid="self-study-session-link"
           >
             {t("self_study_session_link")}
@@ -169,13 +169,13 @@ export function StudentHomeClient() {
 
       {onboarding?.school_read_only && onboarding.graduation_message && (
         <div
-          className="rounded-lg border border-blue-200 bg-blue-50 p-4 space-y-3"
+          className="rounded-lg border border-brand-200 bg-brand-50 p-4 space-y-3"
           data-testid="graduation-read-only-banner"
         >
-          <h3 className="text-sm font-semibold text-blue-900">{t("graduation_banner_title")}</h3>
-          <p className="text-sm text-blue-800">{onboarding.graduation_message}</p>
+          <h3 className="text-sm font-semibold text-brand-900">{t("graduation_banner_title")}</h3>
+          <p className="text-sm text-brand-700">{onboarding.graduation_message}</p>
           {onboarding.migration_scheduled_at && (
-            <p className="text-sm text-blue-700">
+            <p className="text-sm text-brand-700">
               {t("graduation_migration_date", {
                 date: onboarding.migration_scheduled_at.slice(0, 10),
               })}

@@ -113,7 +113,7 @@ export function ReferenceUploadForm({ detailBasePath }: ReferenceUploadFormProps
           {t("upload.admin_public_notice")}
         </p>
       ) : (
-        <div className="rounded-md border border-gray-200 px-3 py-3">
+        <div className="rounded-md border border-gray-200 bg-card px-3 py-3">
           <label className="flex items-start gap-3 text-sm text-gray-800">
             <input
               id="reference-make-public"
@@ -149,7 +149,7 @@ export function ReferenceUploadForm({ detailBasePath }: ReferenceUploadFormProps
         ) : (
           <select
             id="reference-subject"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={subjectId}
             onChange={(event) => setSubjectId(event.target.value)}
           >
@@ -170,7 +170,7 @@ export function ReferenceUploadForm({ detailBasePath }: ReferenceUploadFormProps
         ) : (
           <select
             id="reference-grade"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={gradeOrdinal}
             onChange={(event) => setGradeOrdinal(event.target.value)}
           >
@@ -190,7 +190,7 @@ export function ReferenceUploadForm({ detailBasePath }: ReferenceUploadFormProps
         </Label>
         <select
           id="reference-language"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
           value={language}
           onChange={(event) => setLanguage(event.target.value as (typeof LANGUAGES)[number])}
         >

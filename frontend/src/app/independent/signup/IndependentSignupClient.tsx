@@ -135,7 +135,7 @@ export function IndependentSignupClient() {
           <Label htmlFor="role" required>{t("role_label")}</Label>
           <select
             id="role"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             {...form.register("role")}
           >
             <option value="independent_teacher">{t("role_teacher")}</option>
@@ -157,7 +157,7 @@ export function IndependentSignupClient() {
           <Label htmlFor="language" required>{t("language_label")}</Label>
           <select
             id="language"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             {...form.register("language_preference")}
           >
             {languages.map((lang) => (
@@ -184,7 +184,7 @@ export function IndependentSignupClient() {
               <Label htmlFor="exam-framework" required>{t("exam_framework_label")}</Label>
               <select
                 id="exam-framework"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="mt-1 block w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
                 {...form.register("exam_syllabus_id")}
               >
                 <option value="">{t("exam_framework_placeholder")}</option>

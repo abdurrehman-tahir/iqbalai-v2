@@ -154,7 +154,7 @@ export function SchoolsClient() {
           <Label htmlFor="district-filter">{t("district_filter_label")}</Label>
           <select
             id="district-filter"
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={filterDistrictId}
             onChange={(e) => setFilterDistrictId(e.target.value)}
           >
@@ -198,7 +198,7 @@ export function SchoolsClient() {
           <Label htmlFor="district-filter">{t("district_filter_label")}</Label>
           <select
             id="district-filter"
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
             value={filterDistrictId}
             onChange={(e) => setFilterDistrictId(e.target.value)}
           >
@@ -287,7 +287,7 @@ export function SchoolsClient() {
               </Label>
               <select
                 id="school-district"
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-md border border-gray-300 bg-card px-3 py-2 text-sm"
                 {...form.register("district_id")}
               >
                 {(districts ?? []).map((d: District) => (

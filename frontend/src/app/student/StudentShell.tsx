@@ -35,9 +35,9 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col">
       {/* Wraps below sm so the 360px floor never scrolls horizontally (Rule 11). */}
-      <header className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-gray-200 bg-white px-4 py-2 sm:px-6">
+      <header className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-card/40 px-4 py-2 sm:px-6">
         <h1 className="text-lg font-semibold text-gray-900">
           {onOnboardingPage ? t("onboarding.header_title") : t("header_title")}
         </h1>
@@ -52,7 +52,7 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
       </header>
       {!onOnboardingPage && (
         <nav
-          className="flex flex-wrap gap-1 border-b border-gray-200 bg-white px-4 sm:px-6"
+          className="flex flex-wrap gap-1 border-b border-border bg-card/40 px-4 sm:px-6"
           aria-label={t("nav.label")}
           data-testid="student-nav"
         >

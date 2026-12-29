@@ -84,7 +84,7 @@ export function ClusterDrillDown({
 
         <ul className="space-y-3">
           {(cluster.questions ?? []).map((q) => (
-            <li key={q.question_id} className="space-y-2 rounded-md border border-gray-200 p-3">
+            <li key={q.question_id} className="space-y-2 rounded-md border border-gray-200 bg-card p-3">
               {q.student_name && (
                 <p className="text-xs font-medium text-gray-700" data-testid="drilldown-student">
                   {q.student_name}
@@ -96,7 +96,7 @@ export function ClusterDrillDown({
                   href={`/teacher/lectures/${cluster.lecture_id}${
                     q.paragraph_id ? `?paragraph=${encodeURIComponent(q.paragraph_id)}` : ""
                   }`}
-                  className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
                 >
                   {t("open_content")}
                 </Link>

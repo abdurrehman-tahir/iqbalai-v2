@@ -102,7 +102,7 @@ export function HighlightCard({ item }: Props) {
         ) : null}
         <a
           href={lecturePositionHref(item)}
-          className="inline-flex min-h-11 items-center gap-1 text-blue-700 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
           data-testid="my-highlight-open"
         >
           <ExternalLink className="size-4" aria-hidden="true" />

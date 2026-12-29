@@ -81,7 +81,7 @@ export function MiniSimulation({ lectureId, conceptId, spec }: Props) {
 
   return (
     <section
-      className="space-y-3 rounded-md border border-sky-200 bg-sky-50 p-3"
+      className="space-y-3 rounded-md border border-brand-200 bg-brand-50 p-3"
       aria-labelledby={`mini-sim-${conceptId}`}
       data-testid="mini-sim"
     >
@@ -129,7 +129,7 @@ export function MiniSimulation({ lectureId, conceptId, spec }: Props) {
               step={v.step}
               value={values[v.key] ?? v.default}
               onChange={(e) => onChange(v.key, e.target.value)}
-              className="h-11 w-full accent-sky-700"
+              className="h-11 w-full accent-brand-600"
               data-testid={`mini-sim-slider-${v.key}`}
             />
           </div>
