@@ -14,10 +14,10 @@ from app.core.exceptions import (
     PreconditionFailedError,
     ValidationError,
 )
+from app.features.auth.identity_service import IdentityServiceProtocol, get_identity_service
 from app.features.users.models import User, UserAccountStatus, UserRole
 from app.features.users.repository import UserRepository
 from app.infrastructure.audit.log import audit
-from app.infrastructure.authentik.client import AuthentikClientProtocol, get_authentik_client
 from app.infrastructure.notifications.account import notify_account_event
 
 logger = structlog.get_logger(__name__)
@@ -49,11 +49,11 @@ class UserLifecycleService:
     def __init__(
         self,
         session: AsyncSession,
-        authentik: AuthentikClientProtocol | None = None,
+        identity: IdentityServiceProtocol | None = None,
     ) -> None:
         self._session = session
         self._repo = UserRepository(session)
-        self._authentik = authentik or get_authentik_client()
+        self._identity = identity or get_identity_service(session)
 
     async def list_users(self, claims: dict[str, object], caller_role: str) -> list[User]:
         if ROLE_HIERARCHY.get(caller_role, 0) >= ROLE_HIERARCHY["platform_admin"]:
@@ -146,7 +146,7 @@ class UserLifecycleService:
         await self._assert_admin_floor(target, actor_authentik_id=actor_id, action="suspend")
 
         target.status = UserAccountStatus.SUSPENDED
-        await self._authentik.deactivate_user(target.authentik_id)
+        await self._identity.deactivate_user(target.authentik_id)
         updated = await self._repo.update(target)
 
         await audit(
@@ -200,7 +200,7 @@ class UserLifecycleService:
             raise ValidationError("User is already active")
 
         target.status = UserAccountStatus.ACTIVE
-        await self._authentik.activate_user(target.authentik_id)
+        await self._identity.activate_user(target.authentik_id)
         updated = await self._repo.update(target)
 
         await audit(
@@ -255,7 +255,7 @@ class UserLifecycleService:
 
         target.status = UserAccountStatus.DEACTIVATED
         target.deleted_at = datetime.now(timezone.utc)
-        await self._authentik.deactivate_user(target.authentik_id)
+        await self._identity.deactivate_user(target.authentik_id)
         updated = await self._repo.update(target)
 
         await audit(

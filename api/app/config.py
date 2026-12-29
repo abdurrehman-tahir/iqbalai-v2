@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    APP_ENV: str = "development"  # development | staging | production
+
     # Database
     DB_URL: str = "postgresql+asyncpg://iqbalai:iqbalai@localhost:5432/iqbalai"
 
@@ -48,22 +50,7 @@ class Settings(BaseSettings):
     # Qdrant
     QDRANT_URL: str = "http://localhost:6333"
 
-    # OIDC / Authentik
-    OIDC_ISSUER_URL: str = "http://localhost:9000/application/o/iqbalai/"
-    OIDC_CLIENT_ID: str = "iqbalai-api"
-    OIDC_CLIENT_SECRET: str = "change_me"
-    OIDC_JWKS_URL: str = "http://localhost:9000/application/o/iqbalai/jwks/"
-    # Authorize/token endpoints are shared across all Authentik providers (not
-    # slugged per-application like the issuer/JWKS above) — T-244, ARCH §6.4.
-    OIDC_AUTHORIZE_URL: str = "http://localhost:9000/application/o/authorize/"
-    OIDC_TOKEN_URL: str = "http://localhost:9000/application/o/token/"
-    # RFC 7009 revoke endpoint, called at logout (T-246, ARCH §6.8) — also
-    # shared/unslugged, same as authorize/token above.
-    OIDC_REVOKE_URL: str = "http://localhost:9000/application/o/revoke/"
-    AUTHENTIK_API_URL: str = "http://localhost:9000/api/v3"
-    AUTHENTIK_API_TOKEN: str = ""
-
-    # Cookie session (T-244, ARCH §6.4/§6.17). `Secure` requires HTTPS — strict
+    # Cookie session (M-24 — opaque Redis-backed `iqbalai_access`). `Secure` requires HTTPS — strict
     # by default; local dev over http://localhost sets this false in .env.
     COOKIE_SECURE: bool = True
 

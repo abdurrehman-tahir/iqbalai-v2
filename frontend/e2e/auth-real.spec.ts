@@ -1,22 +1,8 @@
 /**
- * T-247 — Per-role real-backend + real-Authentik auth E2E suite (@auth @real).
+ * T-247 / M-24 — Per-role real-backend password login (@auth @real).
  *
- * Closes the login-flow audit: every prior M-07a ticket (T-238-T-246) fixed one
- * finding in isolation, tested against a mocked token exchange. This suite is
- * the first end-to-end proof — a real browser through Authentik's own login
- * form, against the real composed backend (ARCH §6.4/§6.8/§6.17) — so a broken
- * login can never ride a green PR again.
- *
- * Requires the composed stack (postgres + redis + authentik-server/worker +
- * api) up, Authentik bootstrapped (OIDC blueprint applied — see
- * infrastructure/authentik/blueprints/iqbalai-oidc.yaml), and
- * `scripts/seed_e2e_auth_users.py` run against it. See `.github/workflows/ci.yml`'s
- * `e2e-smoke` job for how CI wires this.
- *
- * Authentik form selectors (Playwright pierces shadow DOM by default):
- * identification `input[name="uidField"]`, password `input[name="password"]`,
- * submit via `button[type="submit"]` (label is "Log in" / "Continue" depending
- * on stage/locale).
+ * Requires postgres + redis + api, plus `scripts/seed_e2e_auth_users.py` (auth_identities).
+ * See `.github/workflows/ci.yml` `e2e-smoke` for CI wiring.
  */
 import { test, expect } from "@playwright/test";
 import {
@@ -26,7 +12,7 @@ import {
   ROLE_JOURNEYS,
   acceptTosIfPresent,
   apiReachable,
-  loginViaAuthentik,
+  loginViaPassword,
 } from "./helpers/real-auth";
 
 test.describe("Per-role real login journeys (T-247) @auth @real", () => {
@@ -38,7 +24,7 @@ test.describe("Per-role real login journeys (T-247) @auth @real", () => {
 
   for (const { role, email, dashboardPath } of ROLE_JOURNEYS) {
     test(`${role} logs in and lands on ${dashboardPath} with real content`, async ({ page }) => {
-      await loginViaAuthentik(page, email, E2E_SEED_PASSWORD);
+      await loginViaPassword(page, email, E2E_SEED_PASSWORD);
 
       // First-login ToS gate (T-242): accept it before asserting the
       // dashboard, so this journey stays green across both first-run and
@@ -67,7 +53,7 @@ test.describe("ToS acceptance gate blocks mutation until accepted (T-242) @auth 
   }) => {
     // Independent student is the freshest identity least likely to have
     // already accepted a prior ToS version in a persistent dev environment.
-    await loginViaAuthentik(page, "independent.student@iqbalai.dev", E2E_SEED_PASSWORD);
+    await loginViaPassword(page, "independent.student@iqbalai.dev", E2E_SEED_PASSWORD);
     test.skip(
       !page.url().includes("tos_required=1"),
       "Identity has already accepted the current ToS — nothing to prove here"
@@ -93,25 +79,7 @@ test.describe("Unauthenticated access (T-244) @auth @real", () => {
   });
 });
 
-test.describe("Tampered OIDC callback (T-244) @auth @real", () => {
-  test.beforeEach(async () => {
-    test.skip(!(await apiReachable()), `API not reachable at ${API_BASE}`);
-  });
-
-  test("a forged state param is rejected with a clean error, not a hang or 500", async ({
-    page,
-  }) => {
-    const response = await page.goto(
-      `${API_BASE}/auth/callback?code=forged-code&state=forged-state`
-    );
-    // Rejected callbacks 302 to APP_URL/login?error=auth_failed (router.py _reject()).
-    expect(page.url()).toContain("/login");
-    expect(page.url()).toContain("error=");
-    expect(response?.status()).toBeLessThan(500);
-  });
-});
-
-test.describe("Logout kills the session (T-246) @auth @real", () => {
+test.describe("Logout kills the session (M-24) @auth @real", () => {
   test.describe.configure({ timeout: AUTH_FLOW_TIMEOUT_MS + 30_000 });
 
   test.beforeEach(async () => {
@@ -124,7 +92,7 @@ test.describe("Logout kills the session (T-246) @auth @real", () => {
     // Student shell keeps Sign out in the header even on /student/onboarding;
     // teacher shell only mounts it in the desktop aside, which is hidden while
     // onboarding is incomplete — so a fresh seed teacher can never click it.
-    await loginViaAuthentik(page, "student@iqbalai.dev", E2E_SEED_PASSWORD);
+    await loginViaPassword(page, "student@iqbalai.dev", E2E_SEED_PASSWORD);
     if (page.url().includes("tos_required=1")) {
       await acceptTosIfPresent(page);
     }
@@ -137,19 +105,10 @@ test.describe("Logout kills the session (T-246) @auth @real", () => {
 
     // Shell copy is "Sign out" (messages/*/common.json) — not "Log out".
     await page.getByRole("button", { name: /sign out/i }).click();
-    // Authentik 2024.12 EndSessionView does not honor redirect_uri — it
-    // dispatches the provider invalidation flow (`/if/flow/...`). Matching
-    // only /login would hang here; matching end-session is the first hop.
-    await page.waitForURL(/login|end-session|if\/flow/i, { timeout: 15_000 });
-    // Logout can still be mid-redirect through Authentik's invalidation flow;
-    // navigating immediately races that hop and Playwright reports the goto
-    // as interrupted. Wait for the app login page when the chain finishes.
-    await page
-      .waitForURL((url) => url.origin === appOrigin && url.pathname === "/login", {
-        timeout: 20_000,
-        waitUntil: "commit",
-      })
-      .catch(() => undefined);
+    await page.waitForURL((url) => url.origin === appOrigin && url.pathname === "/login", {
+      timeout: 20_000,
+      waitUntil: "commit",
+    });
 
     await page.goto("/teacher");
     await page.waitForURL((url) => url.origin === appOrigin && url.pathname === "/login", {

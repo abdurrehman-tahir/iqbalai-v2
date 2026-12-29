@@ -29,6 +29,12 @@ import type {
   PersonaRead,
   PersonaUpdate,
   PostLoginResponse,
+  LoginRequest,
+  LoginResponse,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+  EmailTokenRequest,
+  GenericMessageResponse,
   SubjectCreate,
   SubjectRead,
   SubjectUpdate,
@@ -437,20 +443,37 @@ async function requestFormData<T>(path: string, formData: FormData, token?: stri
 }
 
 export const authApi = {
-  postLogin: (token: string) =>
-    request<PostLoginResponse>("/auth/post-login", { method: "POST" }, token),
+  login: (data: LoginRequest, next?: string) => {
+    const qs = next ? `?next=${encodeURIComponent(next)}` : "";
+    return request<LoginResponse>(`/auth/login${qs}`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
 
-  /** Current session's display state (T-245) — cookie-authenticated. */
+  postLogin: () => request<PostLoginResponse>("/auth/post-login", { method: "POST" }),
+
   me: () => request<MeResponse>("/auth/me"),
 
-  /**
-   * Server-side logout (T-246, ARCH §6.8): revokes the refresh token at
-   * Authentik, blacklists the access token's jti, and clears both session
-   * cookies. Always resolves — the backend 204s even with a dying/absent
-   * session, so this never blocks the caller from proceeding to the
-   * Authentik end-session redirect.
-   */
   logout: () => request<void>("/auth/logout", { method: "POST" }),
+
+  forgotPassword: (data: ForgotPasswordRequest) =>
+    request<GenericMessageResponse>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  resetPassword: (data: ResetPasswordRequest) =>
+    request<GenericMessageResponse>("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  verifyEmail: (data: EmailTokenRequest) =>
+    request<GenericMessageResponse>("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
 
   acceptInvite: (data: AcceptInviteRequest) =>
     request<{ status: string; email?: string; message: string }>("/auth/accept-invite", {

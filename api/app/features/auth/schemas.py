@@ -2,9 +2,40 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field
 
 from app.features.users.models import UserAccountStatus
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=1)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class EmailTokenRequest(BaseModel):
+    token: str = Field(min_length=1)
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
+
+
+class GenericMessageResponse(BaseModel):
+    message: str = "If your request was valid, you will receive an email shortly."
 
 
 class PostLoginResponse(BaseModel):
@@ -22,6 +53,12 @@ class PostLoginResponse(BaseModel):
     current_tos_version_id: str | None
     account_status: str = UserAccountStatus.ACTIVE.value
     parent_state: str | None = None
+
+
+class LoginResponse(PostLoginResponse):
+    """Response from POST /api/v1/auth/login (M-24)."""
+
+    redirect_path: str
 
 
 class MeResponse(BaseModel):

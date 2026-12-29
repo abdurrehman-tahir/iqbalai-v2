@@ -3,20 +3,12 @@ import { describe, it, expect, vi } from "vitest";
 import { assertAuthEnv, DEPLOY_CRITICAL_AUTH_ENV_VARS } from "../env-guard";
 
 const FULL_ENV = {
-  NEXT_PUBLIC_AUTHENTIK_URL: "https://iqbalai.pk/idp",
   NEXT_PUBLIC_APP_URL: "https://iqbalai.pk",
-  NEXT_PUBLIC_AUTHENTIK_CLIENT_ID: "iqbalai-frontend",
 };
 
 describe("assertAuthEnv", () => {
   it("throws in production when a deploy-critical var is missing", () => {
-    const incomplete = {
-      NEXT_PUBLIC_APP_URL: FULL_ENV.NEXT_PUBLIC_APP_URL,
-      NEXT_PUBLIC_AUTHENTIK_CLIENT_ID: FULL_ENV.NEXT_PUBLIC_AUTHENTIK_CLIENT_ID,
-    };
-    expect(() => assertAuthEnv("production", incomplete)).toThrow(
-      /NEXT_PUBLIC_AUTHENTIK_URL/,
-    );
+    expect(() => assertAuthEnv("production", {})).toThrow(/NEXT_PUBLIC_APP_URL/);
   });
 
   it("throws in production when all vars are missing", () => {
@@ -40,11 +32,7 @@ describe("assertAuthEnv", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it("DEPLOY_CRITICAL_AUTH_ENV_VARS lists exactly the three login-path vars", () => {
-    expect(DEPLOY_CRITICAL_AUTH_ENV_VARS).toEqual([
-      "NEXT_PUBLIC_AUTHENTIK_URL",
-      "NEXT_PUBLIC_APP_URL",
-      "NEXT_PUBLIC_AUTHENTIK_CLIENT_ID",
-    ]);
+  it("DEPLOY_CRITICAL_AUTH_ENV_VARS lists the app URL", () => {
+    expect(DEPLOY_CRITICAL_AUTH_ENV_VARS).toEqual(["NEXT_PUBLIC_APP_URL"]);
   });
 });

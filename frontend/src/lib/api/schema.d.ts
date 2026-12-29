@@ -544,20 +544,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/callback": {
+    "/api/v1/auth/change-password": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * OIDC callback — server-side code+PKCE exchange (ARCH §6.4 steps 7-11)
-         * @description Validates state, exchanges the code + PKCE verifier with Authentik server-side, validates the id_token nonce, provisions/looks up the user, sets the iqbalai_access/iqbalai_refresh cookies, and redirects to the caller's dashboard. Any failure redirects to a clean error page — never a hang, never a 500 for an untrusted callback.
-         */
-        get: operations["auth_callback"];
+        get?: never;
         put?: never;
-        post?: never;
+        /** Change password (authenticated) */
+        post: operations["auth_change_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request password reset email */
+        post: operations["auth_forgot_password"];
         delete?: never;
         options?: never;
         head?: never;
@@ -571,13 +585,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Start the OIDC login redirect (ARCH §6.4 step 1-2)
-         * @description Generates state (CSRF), nonce, and a PKCE S256 challenge; stores them server-side in Redis keyed by a transient cookie; redirects the browser to Authentik's authorize endpoint. No response body — always a 302. `prompt_login`/`login_hint` are for post-invite and post-signup flows that need to force a fresh login pre-filled with the verified email, rather than silently reusing an unrelated existing SSO session.
-         */
-        get: operations["auth_login"];
+        get?: never;
         put?: never;
-        post?: never;
+        /** Email + password login */
+        post: operations["auth_login_password"];
         delete?: never;
         options?: never;
         head?: never;
@@ -593,10 +604,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Server-side logout (ARCH §6.8)
-         * @description Revokes the refresh token at Authentik, clears both session cookies, and blacklists the access token's jti until it would have naturally expired. Works even with an already-expired or invalid access cookie — logout must always succeed. No request body, no response body.
-         */
+        /** Logout — destroy server session */
         post: operations["auth_logout"];
         delete?: never;
         options?: never;
@@ -611,10 +619,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Current user's display state (T-245)
-         * @description Tokens are HttpOnly cookies now — the frontend can't decode them for display state. Returns the same claims AuthMiddleware already enriched from the DB on every authenticated request.
-         */
+        /** Current user display state */
         get: operations["auth_me"];
         put?: never;
         post?: never;
@@ -633,10 +638,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Post-OIDC-login handler
-         * @description Called by the frontend after every successful Authentik OIDC callback. Creates a User row on first login. Returns ToS acceptance status so the frontend can show the acceptance modal if needed.
-         */
+        /** Post-login ToS / provisioning (legacy session callers) */
         post: operations["post_login"];
         delete?: never;
         options?: never;
@@ -644,7 +646,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/refresh": {
+    "/api/v1/auth/resend-verification": {
         parameters: {
             query?: never;
             header?: never;
@@ -653,11 +655,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Refresh the access token from the iqbalai_refresh cookie (ARCH §6.9)
-         * @description Reads the opaque iqbalai_refresh reference, resolves it to the real Authentik refresh token server-side, exchanges it for a new access token, and rotates the reference (single-use). No request body.
-         */
-        post: operations["auth_refresh"];
+        /** Resend email verification */
+        post: operations["auth_resend_verification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset password with single-use token */
+        post: operations["auth_reset_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify email with token */
+        post: operations["auth_verify_email"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4953,6 +4986,13 @@ export interface components {
             /** Sector */
             sector: string;
         };
+        /** ChangePasswordRequest */
+        ChangePasswordRequest: {
+            /** Current Password */
+            current_password: string;
+            /** New Password */
+            new_password: string;
+        };
         /**
          * ClusterSkipCreate
          * @description Exclude a cluster from mini-lecture regeneration (Flow 7 §3.6).
@@ -5416,6 +5456,11 @@ export interface components {
             /** Id */
             id: string;
         };
+        /** EmailTokenRequest */
+        EmailTokenRequest: {
+            /** Token */
+            token: string;
+        };
         /** EnrolledStudentRead */
         EnrolledStudentRead: {
             /** Display Name */
@@ -5593,6 +5638,14 @@ export interface components {
             /** Topic */
             topic: string;
         };
+        /** ForgotPasswordRequest */
+        ForgotPasswordRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
         /**
          * FrameworkRejectRequest
          * @description Payload to reject a pending plan back to DRAFT with reviewer notes (T-094).
@@ -5679,6 +5732,14 @@ export interface components {
             status: components["schemas"]["StudyPlanStatus"];
             /** Version */
             version: number;
+        };
+        /** GenericMessageResponse */
+        GenericMessageResponse: {
+            /**
+             * Message
+             * @default If your request was valid, you will receive an email shortly.
+             */
+            message: string;
         };
         /**
          * GoogleCalendarConfigRead
@@ -6639,6 +6700,52 @@ export interface components {
             /** Upload Id */
             upload_id: string;
         };
+        /** LoginRequest */
+        LoginRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /**
+         * LoginResponse
+         * @description Response from POST /api/v1/auth/login (M-24).
+         */
+        LoginResponse: {
+            /**
+             * Account Status
+             * @default active
+             */
+            account_status: string;
+            /** Current Tos Version Id */
+            current_tos_version_id: string | null;
+            /** District Id */
+            district_id?: string | null;
+            /** Email */
+            email: string;
+            /** Is First Login */
+            is_first_login: boolean;
+            /** Parent State */
+            parent_state?: string | null;
+            /** Redirect Path */
+            redirect_path: string;
+            /** Role */
+            role: string;
+            /** School Id */
+            school_id?: string | null;
+            /**
+             * Tenant Type
+             * @default school
+             */
+            tenant_type: string;
+            /** Tos Acceptance Required */
+            tos_acceptance_required: boolean;
+            /** User Id */
+            user_id: string;
+        };
         /**
          * MeResponse
          * @description Response from GET /api/v1/auth/me (T-245).
@@ -7253,6 +7360,21 @@ export interface components {
          * @enum {string}
          */
         ResearchJobStatus: "running" | "succeeded" | "partial" | "research_failed";
+        /** ResendVerificationRequest */
+        ResendVerificationRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
+        /** ResetPasswordRequest */
+        ResetPasswordRequest: {
+            /** Password */
+            password: string;
+            /** Token */
+            token: string;
+        };
         /** ReviewClusterView */
         ReviewClusterView: {
             /** Cluster Ref */
@@ -8831,6 +8953,15 @@ export interface components {
              */
             message: string;
         };
+        /** SuccessEnvelope[GenericMessageResponse] */
+        SuccessEnvelope_GenericMessageResponse_: {
+            data: components["schemas"]["GenericMessageResponse"];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
         /** SuccessEnvelope[GoogleCalendarConfigRead] */
         SuccessEnvelope_GoogleCalendarConfigRead_: {
             data: components["schemas"]["GoogleCalendarConfigRead"];
@@ -9077,6 +9208,15 @@ export interface components {
         /** SuccessEnvelope[LibraryBookRead] */
         SuccessEnvelope_LibraryBookRead_: {
             data: components["schemas"]["LibraryBookRead"];
+            /**
+             * Message
+             * @default ok
+             */
+            message: string;
+        };
+        /** SuccessEnvelope[LoginResponse] */
+        SuccessEnvelope_LoginResponse_: {
+            data: components["schemas"]["LoginResponse"];
             /**
              * Message
              * @default ok
@@ -12059,18 +12199,18 @@ export interface operations {
             };
         };
     };
-    auth_callback: {
+    auth_change_password: {
         parameters: {
-            query?: {
-                code?: string | null;
-                state?: string | null;
-                error?: string | null;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -12078,15 +12218,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["SuccessEnvelope_GenericMessageResponse_"];
                 };
-            };
-            /** @description Redirect to the dashboard, or to a login error page */
-            302: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -12099,18 +12232,18 @@ export interface operations {
             };
         };
     };
-    auth_login: {
+    auth_forgot_password: {
         parameters: {
-            query?: {
-                next?: string | null;
-                prompt_login?: boolean;
-                login_hint?: string | null;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -12118,15 +12251,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["SuccessEnvelope_GenericMessageResponse_"];
                 };
             };
-            /** @description Redirect to Authentik's authorize endpoint */
-            302: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    auth_login_password: {
+        parameters: {
+            query?: {
+                next?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_LoginResponse_"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -12197,21 +12358,102 @@ export interface operations {
             };
         };
     };
-    auth_refresh: {
+    auth_resend_verification: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResendVerificationRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GenericMessageResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    auth_reset_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GenericMessageResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    auth_verify_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope_GenericMessageResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

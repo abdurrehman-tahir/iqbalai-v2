@@ -14,9 +14,9 @@ from httpx import ASGITransport, AsyncClient
 from app.api.v1.router import router as v1_router
 from app.core.dependencies import get_db
 from app.core.exceptions import setup_exception_handlers
+from app.features.auth.dev_identity import DevIdentityClient
 from app.features.parent_signup.models import ParentProfile
 from app.features.users.models import User, UserAccountStatus, UserRole
-from app.infrastructure.authentik.client import DevAuthentikClient
 
 
 class _FakeUserRepo:
@@ -105,8 +105,8 @@ def _patch_backend(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.features.parent_signup.service.audit", AsyncMock())
     monkeypatch.setattr("app.features.parent_signup.service.send_account_email", AsyncMock())
     monkeypatch.setattr(
-        "app.features.parent_signup.service.get_authentik_client",
-        lambda: DevAuthentikClient(),
+        "app.features.parent_signup.service.get_identity_service",
+        lambda _s: DevIdentityClient(),
     )
 
 

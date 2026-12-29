@@ -15,12 +15,12 @@ from app.core.exceptions import (
     ValidationError,
 )
 from app.core.tests.test_idempotency import FakeRedis
+from app.features.auth.dev_identity import DevIdentityClient
 from app.features.invites.models import UserInvite, UserInviteStatus
 from app.features.invites.schemas import AcceptInviteRequest, AdminUserInviteCreate
 from app.features.invites.service import InviteService, _hash_token, _new_token_pair
 from app.features.schools.models import District, School
 from app.features.users.models import User, UserRole
-from app.infrastructure.authentik.client import DevAuthentikClient
 
 
 class _FakeInviteRepo:
@@ -144,7 +144,7 @@ def _setup(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _svc() -> InviteService:
-    return InviteService(session=AsyncMock(), authentik=DevAuthentikClient())
+    return InviteService(session=AsyncMock(), identity=DevIdentityClient())
 
 
 async def test_create_invite_success() -> None:

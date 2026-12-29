@@ -5,7 +5,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   getLoginRedirectUrl,
   getPostLoginPath,
-  getLogoutUrl,
   performLogout,
   ALL_ROLES,
   type Role,
@@ -27,19 +26,17 @@ describe("no sessionStorage token usage (T-245, ARCH §6.4/§6.17)", () => {
 });
 
 describe("getLoginRedirectUrl", () => {
-  it("points at the API's own /auth/login, not Authentik directly (T-245, ARCH §6.4)", () => {
+  it("points at the in-app /login page (M-24)", () => {
     const url = getLoginRedirectUrl();
-    expect(url).toContain("/auth/login");
+    expect(url).toBe("/login");
     expect(url).not.toContain("authentik");
   });
 
-  it("adds prompt_login and login_hint for post-invite sign-in", () => {
+  it("adds email hint for post-invite sign-in", () => {
     const url = getLoginRedirectUrl({
-      promptLogin: true,
       loginHint: "district@school.edu",
     });
-    expect(url).toContain("prompt_login=true");
-    expect(url).toContain("login_hint=district%40school.edu");
+    expect(url).toContain("email=district%40school.edu");
   });
 
   it("adds next when provided", () => {
@@ -49,8 +46,7 @@ describe("getLoginRedirectUrl", () => {
 
   it("omits optional params when not requested", () => {
     const url = getLoginRedirectUrl();
-    expect(url).not.toContain("prompt_login");
-    expect(url).not.toContain("login_hint");
+    expect(url).not.toContain("email=");
     expect(url).not.toContain("next=");
   });
 });
@@ -84,18 +80,7 @@ describe("getPostLoginPath", () => {
   });
 });
 
-describe("getLogoutUrl", () => {
-  it("targets the iqbalai application slug from ARCH §6.3, not the OAuth client_id", () => {
-    const url = getLogoutUrl();
-    expect(url).toContain("/application/o/iqbalai/end-session/");
-    expect(url).not.toContain("iqbalai-frontend");
-    expect(url).toContain("redirect_uri=");
-  });
-});
-
-// T-246: server-side logout must run before the Authentik end-session
-// redirect, and a backend failure must never strand the user mid-logout.
-describe("performLogout (T-246, ARCH §6.8)", () => {
+describe("performLogout (M-24)", () => {
   const replace = vi.fn();
 
   beforeEach(() => {
@@ -107,16 +92,16 @@ describe("performLogout (T-246, ARCH §6.8)", () => {
     });
   });
 
-  it("calls the backend logout endpoint before redirecting to Authentik end-session", async () => {
+  it("calls the backend logout endpoint then navigates to /login", async () => {
     mockLogout.mockResolvedValue(undefined);
     await performLogout();
     expect(mockLogout).toHaveBeenCalledTimes(1);
-    expect(replace).toHaveBeenCalledWith(getLogoutUrl());
+    expect(replace).toHaveBeenCalledWith("/login");
   });
 
-  it("still redirects to Authentik end-session when the backend call fails", async () => {
+  it("still navigates to /login when the backend call fails", async () => {
     mockLogout.mockRejectedValue(new Error("network error"));
     await performLogout();
-    expect(replace).toHaveBeenCalledWith(getLogoutUrl());
+    expect(replace).toHaveBeenCalledWith("/login");
   });
 });

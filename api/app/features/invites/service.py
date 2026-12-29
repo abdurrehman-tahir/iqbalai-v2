@@ -16,6 +16,10 @@ from app.core.exceptions import (
     PreconditionFailedError,
     ValidationError,
 )
+from app.features.auth.identity_service import (
+    IdentityServiceProtocol,
+    get_identity_service,
+)
 from app.features.invites.models import UserInvite, UserInviteStatus
 from app.features.invites.repository import UserInviteRepository
 from app.features.invites.schemas import AcceptInviteRequest, AdminUserInviteCreate
@@ -23,7 +27,6 @@ from app.features.schools.repository import DistrictRepository, SchoolRepository
 from app.features.users.models import User, UserAccountStatus, UserRole
 from app.features.users.repository import UserRepository
 from app.infrastructure.audit.log import audit
-from app.infrastructure.authentik.client import AuthentikClientProtocol, get_authentik_client
 from app.infrastructure.cache.client import get_redis
 from app.infrastructure.notifications.account import notify_account_event
 from app.infrastructure.notifications.email import send_invite_email
@@ -58,14 +61,14 @@ class InviteService:
     def __init__(
         self,
         session: AsyncSession,
-        authentik: AuthentikClientProtocol | None = None,
+        identity: IdentityServiceProtocol | None = None,
     ) -> None:
         self._session = session
         self._repo = UserInviteRepository(session)
         self._users = UserRepository(session)
         self._districts = DistrictRepository(session)
         self._schools = SchoolRepository(session)
-        self._authentik = authentik or get_authentik_client()
+        self._identity = identity or get_identity_service(session)
 
     async def _check_rate_limit(self, actor_id: str) -> None:
         redis = get_redis()
@@ -173,12 +176,11 @@ class InviteService:
         raw_token, token_hash = _new_token_pair()
         expires_at = datetime.now(timezone.utc) + timedelta(days=INVITE_TTL_DAYS)
 
-        authentik_id = await self._authentik.create_user(
+        authentik_id = await self._identity.create_user(
             email=email,
             name=payload.display_name,
             is_active=False,
         )
-        await self._authentik.add_to_group(authentik_id, f"role:{payload.role.value}")
 
         invite = UserInvite(
             email=email,
@@ -379,8 +381,8 @@ class InviteService:
         if not invite.authentik_id:
             raise ValidationError("Invite is missing Authentik user reference")
 
-        await self._authentik.set_password(invite.authentik_id, payload.password)
-        await self._authentik.activate_user(invite.authentik_id)
+        await self._identity.set_password(invite.authentik_id, payload.password)
+        await self._identity.activate_user(invite.authentik_id)
 
         display_name = payload.display_name or invite.display_name
         if invite.invited_role == UserRole.STUDENT:

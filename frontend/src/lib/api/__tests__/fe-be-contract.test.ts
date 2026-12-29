@@ -64,7 +64,7 @@ describe("Phase 1 — API client error envelope contract", () => {
     const { ApiError, authApi } = await import("@/lib/api/index");
 
     try {
-      await authApi.postLogin("tok");
+      await authApi.postLogin();
       expect.unreachable("expected ApiError");
     } catch (err) {
       expect(err).toBeInstanceOf(ApiError);

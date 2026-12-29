@@ -24,7 +24,43 @@
     "login": {
       "title": "Welcome back",
       "subtitle": "Sign in to access the IqbalAI platform",
-      "cta": "Sign in with Authentik"
+      "cta": "Sign in",
+      "email": "Email",
+      "password": "Password",
+      "loading": "Signing in…",
+      "forgotPassword": "Forgot your password?",
+      "errorEmail": "Enter a valid email address.",
+      "errorPassword": "Enter your password.",
+      "errorInvalid": "Invalid email or password."
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "subtitle": "We will email you a reset link if an account exists.",
+      "email": "Email",
+      "cta": "Send reset link",
+      "loading": "Sending…",
+      "success": "If an account exists for that email, we sent reset instructions.",
+      "backToLogin": "Back to login",
+      "errorEmail": "Enter a valid email address."
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "password": "New password",
+      "confirm": "Confirm password",
+      "cta": "Update password",
+      "loading": "Updating…",
+      "success": "Password updated. You can sign in now.",
+      "backToLogin": "Go to login",
+      "errorPassword": "Password must be at least 8 characters.",
+      "errorMismatch": "Passwords do not match.",
+      "errorToken": "This reset link is invalid or expired."
+    },
+    "verifyEmail": {
+      "title": "Verify your email",
+      "loading": "Verifying…",
+      "success": "Email verified. You can sign in now.",
+      "error": "This verification link is invalid or expired.",
+      "backToLogin": "Go to login"
     },
     "callback": {
       "loading": "Completing sign in…",

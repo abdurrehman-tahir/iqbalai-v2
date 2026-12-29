@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
+from app.features.auth.identity_service import IdentityServiceProtocol, get_identity_service
 from app.features.grades.scope import assert_grade_in_scope
 from app.features.grades.service import GradeService
 from app.features.independent_users.repository import IndependentUserRepository
@@ -23,7 +24,6 @@ from app.features.student_enrollments.schemas import StudentEnrollmentCreate
 from app.features.users.models import User, UserAccountStatus, UserRole
 from app.features.users.repository import UserRepository
 from app.infrastructure.audit.log import audit
-from app.infrastructure.authentik.client import AuthentikClientProtocol, get_authentik_client
 from app.infrastructure.notifications.account import notify_account_event
 from app.infrastructure.notifications.email import send_invite_email
 
@@ -34,7 +34,7 @@ class StudentEnrollmentService:
     def __init__(
         self,
         session: AsyncSession,
-        authentik: AuthentikClientProtocol | None = None,
+        identity: IdentityServiceProtocol | None = None,
     ) -> None:
         self._session = session
         self._repo = StudentEnrollmentRepository(session)
@@ -43,7 +43,7 @@ class StudentEnrollmentService:
         self._invites = UserInviteRepository(session)
         self._sections = SectionRepository(session)
         self._grade_svc = GradeService(session)
-        self._authentik = authentik or get_authentik_client()
+        self._identity = identity or get_identity_service(session)
 
     async def _ensure_email_available(self, email: str) -> None:
         normalized = email.lower()
@@ -94,12 +94,11 @@ class StudentEnrollmentService:
         expires_at = datetime.now(timezone.utc) + timedelta(days=INVITE_TTL_DAYS)
         enrolled_at = datetime.now(timezone.utc)
 
-        authentik_id = await self._authentik.create_user(
+        authentik_id = await self._identity.create_user(
             email=email,
             name=payload.display_name,
             is_active=False,
         )
-        await self._authentik.add_to_group(authentik_id, "role:student")
 
         student = User(
             authentik_id=authentik_id,

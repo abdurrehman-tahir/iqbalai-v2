@@ -15,9 +15,9 @@ from app.api.v1.router import router as v1_router
 from app.core.dependencies import get_current_user, get_db
 from app.core.exceptions import setup_exception_handlers
 from app.core.tests.test_idempotency import FakeRedis
+from app.features.auth.dev_identity import DevIdentityClient
 from app.features.invites.models import UserInvite, UserInviteStatus
 from app.features.schools.models import District, School
-from app.infrastructure.authentik.client import DevAuthentikClient
 
 
 class _FakeInviteRepo:
@@ -109,7 +109,7 @@ def _patch_backend(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.features.invites.service.notify_account_event", AsyncMock())
     monkeypatch.setattr("app.features.invites.service.audit", AsyncMock())
     monkeypatch.setattr(
-        "app.features.invites.service.get_authentik_client", lambda: DevAuthentikClient()
+        "app.features.invites.service.get_identity_service", lambda _s: DevIdentityClient()
     )
     monkeypatch.setattr("app.features.invites.service.get_redis", lambda: FakeRedis())
 

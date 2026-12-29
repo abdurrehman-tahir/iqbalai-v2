@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { LoginButton } from "./LoginButton";
+import { LoginClient } from "./LoginClient";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function LoginPage() {
@@ -22,7 +22,7 @@ export default function LoginPage() {
             <p className="text-sm text-gray-500">{t("subtitle")}</p>
           </div>
 
-          <LoginButton label={t("cta")} />
+          <LoginClient />
         </div>
 
         {/* Language switcher */}

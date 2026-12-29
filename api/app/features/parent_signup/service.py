@@ -8,6 +8,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ConflictError, ValidationError
+from app.features.auth.identity_service import IdentityServiceProtocol, get_identity_service
 from app.features.independent_users.repository import IndependentUserRepository
 from app.features.parent_signup.models import ParentProfile
 from app.features.parent_signup.repository import ParentProfileRepository
@@ -19,7 +20,6 @@ from app.features.parent_signup.schemas import (
 from app.features.users.models import User, UserAccountStatus, UserRole
 from app.features.users.repository import UserRepository
 from app.infrastructure.audit.log import audit
-from app.infrastructure.authentik.client import AuthentikClientProtocol, get_authentik_client
 from app.infrastructure.notifications.email import send_account_email
 from app.infrastructure.notifications.templates.account import render_account_template
 
@@ -37,13 +37,13 @@ class ParentSignupService:
     def __init__(
         self,
         session: AsyncSession,
-        authentik: AuthentikClientProtocol | None = None,
+        identity: IdentityServiceProtocol | None = None,
     ) -> None:
         self._session = session
         self._users = UserRepository(session)
         self._profiles = ParentProfileRepository(session)
         self._independent_users = IndependentUserRepository(session)
-        self._authentik = authentik or get_authentik_client()
+        self._identity = identity or get_identity_service(session)
 
     @staticmethod
     def signup_info() -> ParentSignupInfo:
@@ -70,14 +70,13 @@ class ParentSignupService:
         display_name = payload.display_name.strip()
         await self._ensure_email_available(email)
 
-        authentik_id = await self._authentik.create_user(
+        authentik_id = await self._identity.create_user(
             email=email,
             name=display_name,
             is_active=False,
         )
-        await self._authentik.add_to_group(authentik_id, PARENT_USERS_GROUP)
-        await self._authentik.set_password(authentik_id, payload.password)
-        await self._authentik.activate_user(authentik_id)
+        await self._identity.set_password(authentik_id, payload.password)
+        await self._identity.activate_user(authentik_id)
 
         user = User(
             authentik_id=authentik_id,

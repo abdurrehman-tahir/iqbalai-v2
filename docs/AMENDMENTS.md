@@ -75,6 +75,35 @@ Copy this block for every new amendment:
 
 (Append below this line. Newest at the top.)
 
+## A-008 — In-house credentials and Redis sessions (remove Authentik/OIDC)
+
+- **Date:** 2026-12-29
+- **Author:** @shahabkhalid253-dev
+- **Affects:** `ARCHITECTURE.md` §3.12, §5.14, §6.1–§6.12, §6.16–§6.17, §6.22; **A-003** (WS uses shared session resolver, not `decode_jwt`)
+- **Status:** drafted (implementation in progress on M-24)
+
+### What changed
+
+Identity moves from Authentik OIDC/JWT to our API: `public.auth_identities` (email/password, subject = existing `authentik_id`), opaque `iqbalai_access` sessions in Redis, Argon2id hashing, email verify/reset tokens in `public.auth_email_tokens`. Role and tenant scope come only from `school.users` / `independent.users`.
+
+### Why
+
+Branded `/login`, fewer moving parts, no external IDP in the request path; §6.2 already anticipated retaining `authentik_id` as an opaque subject.
+
+### Migration
+
+Idempotent `scripts/migrate_authentik_users.py` (Phase 4); Authentik compose/volumes kept until operator confirms cutover.
+
+### What this DOES NOT change
+
+Column name `authentik_id`; `claims["sub"]` usages; nine roles; dual Postgres schemas.
+
+### Related
+
+- M-24 T-278–T-293
+
+---
+
 ## A-007 — Append plan/adherence `self_study.*` subjects (Flow 8 / M-17)
 
 - **Date:** 2026-10-16

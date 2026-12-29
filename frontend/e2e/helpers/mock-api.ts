@@ -1,7 +1,6 @@
 import type { Page, Route } from "@playwright/test";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
-const AUTHENTIK_BASE = process.env.NEXT_PUBLIC_AUTHENTIK_URL ?? "http://localhost:9000";
 
 interface Syllabus {
   id: string;
@@ -617,14 +616,6 @@ async function handleApiRoute(state: MockState, route: Route) {
 /** Install in-memory API mocks for Platform Admin E2E (no live backend required). */
 export async function installPlatformAdminMocks(page: Page) {
   const state = createInitialState();
-
-  await page.route(`${AUTHENTIK_BASE}/application/o/token/`, async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ access_token: "e2e-test-access-token" }),
-    });
-  });
 
   await page.route((url) => url.pathname.includes("/api/v1/"), (route) =>
     handleApiRoute(state, route),

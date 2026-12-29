@@ -11,8 +11,8 @@ from starlette.responses import JSONResponse, Response
 from starlette.websockets import WebSocket
 
 from app.config import get_settings
+from app.core.access_credentials import AuthServiceUnavailable, resolve_access_credentials
 from app.core.cookies import ACCESS_COOKIE
-from app.core.security import blacklist_id_for, decode_jwt, is_jti_blacklisted
 from app.core.tenant import get_tenant_type
 from app.db.session import async_session_factory
 from app.features.independent_users.models import IndependentUser, IndependentUserAccountStatus
@@ -34,18 +34,17 @@ PUBLIC_PATHS: frozenset[str] = frozenset(
         "/docs",
         "/redoc",
         "/openapi.json",
-        "/api/v1/auth/callback",
         "/api/v1/auth/login",
-        # Called when the access token is expired/missing — by definition can't
-        # require a valid access token itself. Validates the iqbalai_refresh
-        # cookie internally instead (T-244, ARCH §6.9).
-        "/api/v1/auth/refresh",
         # Must work "with a dying session" (T-246, ARCH §6.8) — an expired or
         # already-invalid access cookie can't gate the one request whose job
         # is clearing that exact cookie. The route decodes the token itself
         # (best-effort) to blacklist its jti; a token that's already garbage
         # has nothing to blacklist, but cookies still get cleared either way.
         "/api/v1/auth/logout",
+        "/api/v1/auth/forgot-password",
+        "/api/v1/auth/reset-password",
+        "/api/v1/auth/verify-email",
+        "/api/v1/auth/resend-verification",
         "/api/v1/auth/accept-invite",
         "/api/v1/independent/signup",
         "/api/v1/parents/signup",
@@ -252,11 +251,11 @@ async def authenticate_websocket(websocket: WebSocket) -> dict[str, object] | No
     if token is None:
         return None
 
-    claims = await decode_jwt(token)
-    if claims is None:
+    try:
+        claims = await resolve_access_credentials(token)
+    except AuthServiceUnavailable:
         return None
-
-    if await is_jti_blacklisted(blacklist_id_for(token, claims)):
+    if claims is None:
         return None
 
     claims["tenant_type"] = get_tenant_type(claims)
@@ -338,7 +337,18 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 },
             )
 
-        claims = await decode_jwt(token)
+        try:
+            claims = await resolve_access_credentials(token)
+        except AuthServiceUnavailable:
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "error": {
+                        "code": "AUTH_UNAVAILABLE",
+                        "message": "Authentication service temporarily unavailable",
+                    }
+                },
+            )
         if claims is None:
             return JSONResponse(
                 status_code=401,
@@ -346,20 +356,6 @@ class AuthMiddleware(BaseHTTPMiddleware):
                     "error": {
                         "code": "AUTHENTICATION_REQUIRED",
                         "message": "Invalid or expired token",
-                    }
-                },
-            )
-
-        # Logout blacklists the jti until natural expiry (T-246, ARCH §6.8) —
-        # a signature-valid, unexpired token can still be dead if its owner
-        # already logged out with it.
-        if await is_jti_blacklisted(blacklist_id_for(token, claims)):
-            return JSONResponse(
-                status_code=401,
-                content={
-                    "error": {
-                        "code": "AUTHENTICATION_REQUIRED",
-                        "message": "Session has been logged out",
                     }
                 },
             )

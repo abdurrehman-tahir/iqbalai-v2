@@ -8,11 +8,7 @@
  * Production builds must fail instead of silently defaulting.
  */
 
-export const DEPLOY_CRITICAL_AUTH_ENV_VARS = [
-  "NEXT_PUBLIC_AUTHENTIK_URL",
-  "NEXT_PUBLIC_APP_URL",
-  "NEXT_PUBLIC_AUTHENTIK_CLIENT_ID",
-] as const;
+export const DEPLOY_CRITICAL_AUTH_ENV_VARS = ["NEXT_PUBLIC_APP_URL"] as const;
 
 export function assertAuthEnv(
   nodeEnv: string | undefined,
@@ -25,8 +21,7 @@ export function assertAuthEnv(
   if (nodeEnv === "production") {
     throw new Error(
       `Missing required env var(s) for production: ${missing.join(", ")}. ` +
-        "These must point at the deployed Authentik public /idp URL and app URL " +
-        "(see .env.example) — a production build must never fall back to localhost.",
+        "Set NEXT_PUBLIC_APP_URL to the public app origin (see .env.example).",
     );
   }
 

@@ -32,6 +32,9 @@ const SESSION_COOKIE = "iqbalai_access";
 const PUBLIC_EXACT_PATHS: ReadonlySet<string> = new Set([
   "/",
   "/login",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
   "/accept-invite",
   "/independent/signup",
   "/parent/signup",
