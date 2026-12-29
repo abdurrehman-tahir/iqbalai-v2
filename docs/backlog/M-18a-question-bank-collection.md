@@ -61,7 +61,8 @@ Build the Flow 9 **foundation**: collect every student question, persist the for
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** 5f3e5cc
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.1 / §3.3 / §3.4, §11 data-model sketch (`student_questions`, `question_bank`, `student_question_queue`)
