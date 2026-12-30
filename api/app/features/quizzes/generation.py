@@ -195,6 +195,35 @@ async def run_quiz_generation_for_student(
         )
         quiz.status = QuizStatus.READY
         await session.commit()
+        try:
+            from app.features.intelligence.bank import ingest_quiz_stem
+
+            stored = (
+                (
+                    await session.execute(
+                        select(SchoolQuizQuestion).where(SchoolQuizQuestion.quiz_id == quiz.id)
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            scope = str(lecture.school_id or student_user_id)
+            for item in stored:
+                await ingest_quiz_stem(
+                    session,
+                    tenant_type="school",
+                    tenant_scope=scope,
+                    question_id=item.id,
+                    stem=item.stem,
+                    difficulty=item.difficulty.value,
+                    topic_id=lecture.id,
+                    correct_answer=item.correct_answer,
+                    options=list(item.options_jsonb),
+                )
+            await session.commit()
+        except Exception as ingest_exc:
+            logger.warning("question_bank_quiz_ingest_failed", error=str(ingest_exc))
+            await session.rollback()
         logger.info(
             "quiz_gen_complete",
             quiz_id=quiz.id,

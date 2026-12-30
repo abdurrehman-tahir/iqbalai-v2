@@ -2409,6 +2409,10 @@
       "ask_placeholder": "Ask about your materials…",
       "submitted_voice_or_image": "(voice or image submitted)",
       "last_submit": "You asked: {text}",
+      "ask_saving": "Saving your question…",
+      "ask_error": "Could not save your question.",
+      "ask_empty": "Type or speak a question first.",
+      "ask_empty_state": "No question saved in this session yet.",
       "goal_title": "Daily goal",
       "goal_help": "Say or type today's goal in your own words — one per day, editable until end of day.",
       "goal_placeholder": "What do you want to achieve today?",
@@ -2427,7 +2431,8 @@
       "due_schedule_note": "Scheduling is owned by Flow 9 — this list is read-only for now.",
       "due_loading": "Loading flashcards…",
       "due_error": "Could not load flashcards.",
-      "due_empty": "No flashcards yet."
+      "due_empty": "No flashcards yet.",
+      "due_at": "Due {when}"
     }
   }
 }

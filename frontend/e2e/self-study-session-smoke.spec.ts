@@ -102,6 +102,31 @@ async function installMocks(page: Page) {
       return;
     }
 
+    if (
+      path.startsWith("/self-study/me/sessions/") &&
+      path.endsWith("/questions") &&
+      method === "POST"
+    ) {
+      const body = route.request().postDataJSON() as { question_text?: string };
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: envelope({
+          id: "q-1",
+          tenant_type: "independent",
+          student_user_id: "ind-1",
+          session_id: "sess-1",
+          material_id: null,
+          topic_id: null,
+          question_text: body.question_text ?? "stored",
+          mode: "reference_self_study",
+          content_element_ref: "session:sess-1",
+          asked_at: "2026-12-30T00:00:00Z",
+        }),
+      });
+      return;
+    }
+
     if (path === "/self-study/me/sessions" && method === "POST") {
       await route.fulfill({
         status: 200,
@@ -207,6 +232,11 @@ test.describe("Self-study session @smoke @mock", () => {
     await expect(page.getByTestId("material-tab-pdf")).toBeVisible();
     await page.getByTestId("self-study-start-session").click();
     await expect(page.getByTestId("self-study-hybrid-widget")).toBeVisible();
+    await expect(page.getByTestId("self-study-ask-empty")).toBeVisible();
     await expect(page.getByTestId("live-feedback-daily-goal")).toContainText("Newton");
+    const ask = page.getByTestId("self-study-hybrid-widget");
+    await ask.getByTestId("hybrid-text-input").fill("What is inertia?");
+    await ask.getByTestId("hybrid-send-button").click();
+    await expect(page.getByTestId("self-study-last-submit")).toContainText("What is inertia?");
   });
 });

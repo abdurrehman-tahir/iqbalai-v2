@@ -29,7 +29,7 @@ export default function StudentDiagnosticsPage() {
         subject_name: "Physics",
         grade_label: "Grade 9",
         framework_name: "",
-        generate: false,
+        generate: true,
         question_count: 15,
         language: "en",
         context_json: {},

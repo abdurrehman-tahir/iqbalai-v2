@@ -8,9 +8,17 @@ from unittest.mock import AsyncMock
 import pytest
 
 from app.core.exceptions import ValidationError
+from app.features.diagnostics.question_bank import try_question_bank
 from app.features.diagnostics.question_generation import (
     GENERATION_FAILED_MESSAGE,
     generate_diagnostic_questions,
+)
+from app.features.diagnostics.schemas import DiagnosticQuestion
+from app.features.intelligence.models import (
+    BloomLevel,
+    IntelligenceTenantType,
+    QuestionBankSource,
+    SchoolQuestionBankItem,
 )
 
 
@@ -85,13 +93,132 @@ async def test_independent_generation_calibrated_by_framework_topics(
     assert "Optics" in call_kwargs["messages"][1]["content"]
 
 
+def _bank_row(
+    index: int,
+    *,
+    bloom: BloomLevel | None = None,
+    topic_id: str = "s1",
+    tenant_scope: str = "school-1",
+) -> SchoolQuestionBankItem:
+    return SchoolQuestionBankItem(
+        id=f"qb-{index:02d}",
+        tenant_type=IntelligenceTenantType.SCHOOL,
+        tenant_scope=tenant_scope,
+        topic_id=topic_id,
+        source=QuestionBankSource.QUIZ,
+        question_text=f"Banked question {index}?",
+        answer_jsonb={
+            "correct_key": "A",
+            "options": [
+                {"key": "A", "text": "Yes"},
+                {"key": "B", "text": "No"},
+            ],
+        },
+        content_hash=f"hash-{index}",
+        bloom_level=bloom,
+    )
+
+
+class _BankSession:
+    def __init__(self, rows: list[SchoolQuestionBankItem]) -> None:
+        self.rows = rows
+
+    async def scalars(self, _stmt: object) -> object:
+        rows = self.rows
+
+        class _R:
+            def all(self) -> list[SchoolQuestionBankItem]:
+                return rows
+
+        return _R()
+
+
 @pytest.mark.asyncio
-async def test_question_bank_hook_always_falls_back_today(
+async def test_question_bank_hit_returns_banked_questions() -> None:
+    rows = [_bank_row(i, bloom=BloomLevel.REMEMBER) for i in range(16)]
+    rows[0].bloom_level = BloomLevel.APPLY
+    rows[1].bloom_level = BloomLevel.UNDERSTAND
+    result = await try_question_bank(
+        tenant_kind="school",
+        subject_id="s1",
+        limit=20,
+        session=_BankSession(rows),  # type: ignore[arg-type]
+        tenant_scope="school-1",
+    )
+    assert result is not None
+    assert 15 <= len(result) <= 25
+    assert result[0].id in {"qb-00", "qb-01"}
+    assert all(isinstance(item, DiagnosticQuestion) for item in result)
+    assert result[0].prompt.startswith("Banked question")
+
+
+@pytest.mark.asyncio
+async def test_empty_bank_falls_back_for_llm() -> None:
+    assert (
+        await try_question_bank(
+            tenant_kind="school",
+            subject_id="s1",
+            session=_BankSession([]),  # type: ignore[arg-type]
+            tenant_scope="school-1",
+        )
+        is None
+    )
+
+
+@pytest.mark.asyncio
+async def test_school_hook_does_not_query_independent_rows() -> None:
+    from app.features.intelligence.models import IndependentQuestionBankItem
+
+    captured: list[object] = []
+
+    class _Capture:
+        async def scalars(self, stmt: object) -> object:
+            captured.append(stmt)
+
+            class _R:
+                def all(self) -> list[object]:
+                    return []
+
+            return _R()
+
+    await try_question_bank(
+        tenant_kind="school",
+        session=_Capture(),  # type: ignore[arg-type]
+        tenant_scope="school-1",
+    )
+    compiled = str(captured[0])
+    assert "school.question_bank" in compiled
+    assert "independent.question_bank" not in compiled
+    assert IndependentQuestionBankItem.__table__.schema == "independent"
+
+
+@pytest.mark.asyncio
+async def test_generation_uses_banked_items_without_llm(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from app.features.diagnostics.question_bank import try_question_bank
-
-    assert await try_question_bank(tenant_kind="school", subject_id="s1") is None
+    banked = [
+        DiagnosticQuestion(id=f"b{i}", prompt=f"Bank {i}", choices=["A", "B"], topic="s1")
+        for i in range(18)
+    ]
+    chat_mock = AsyncMock(return_value=_llm_payload(20))
+    monkeypatch.setattr(
+        "app.features.diagnostics.question_generation.try_question_bank",
+        AsyncMock(return_value=banked),
+    )
+    monkeypatch.setattr(
+        "app.features.diagnostics.question_generation.chat",
+        chat_mock,
+    )
+    questions = await generate_diagnostic_questions(
+        tenant_kind="school",
+        subject_id="subj-1",
+        question_count=20,
+    )
+    assert len(questions) == 18
+    first = questions[0]
+    assert isinstance(first, dict)
+    assert first["id"] == "b0"
+    chat_mock.assert_not_called()
 
 
 @pytest.mark.asyncio

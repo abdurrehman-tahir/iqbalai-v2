@@ -7,7 +7,7 @@
 > - **Any ticket with a frontend** requires Vitest + RTL **and** a Playwright E2E of the acceptance path, plus the UX-acceptance checklist (reachable from nav, real content, scrollable, responsive, RTL, i18n).
 > The per-ticket fields (API contract / Tests / UX acceptance) are added just-in-time when each ticket is implemented; their absence here does **not** waive the gates.
 
-**Status:** drafted
+**Status:** done
 **Estimated duration:** ~1 week
 **Tickets:** T-268 through T-277
 **Spec source:** `flow-9-ai-intelligence.md` v1 §3.1–§3.4 / §4 / §6 / §12 acceptance #1–#2; family split “M-18a — Question Bank + Collection foundation”
@@ -61,7 +61,8 @@ Build the Flow 9 **foundation**: collect every student question, persist the for
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** 5f3e5cc
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.1 / §3.3 / §3.4, §11 data-model sketch (`student_questions`, `question_bank`, `student_question_queue`)
@@ -110,7 +111,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.1 (collect every question across both modes; both tenants identical)
@@ -161,7 +163,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.1 locked rules (NATS / `student_events` source; content-element tag; #72; both tenants)
@@ -204,7 +207,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.2 (Flow 9 owns the formal persisted detector; shares §8.6 prompt family with M-12)
@@ -243,7 +247,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.3 (sources: quizzes #23b, collected student questions #42, LLM generation; tenant + curriculum scope; dedupe)
@@ -285,7 +290,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.3 / §6 (six Bloom levels; batched tagging; cost cap)
@@ -322,7 +328,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.3 (replaces M-08 “LLM-generated diagnostic questions for now”)
@@ -361,7 +368,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1.5 days
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.4 (one queue; priority gap → repeat → spaced → daily; flashcards become queue entries; Flow 8 surfaces due cards)
@@ -407,7 +415,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 1 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §3.1 #72, §4 independent visibility, §12 #12
@@ -448,7 +457,8 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 **Layer:** 6
 **Milestone:** M-18a
 **Estimate:** 0.5 day
-**Status:** todo
+**Status:** done
+**Commit:** c3f40eb
 
 ### Spec source
 - `flow-9-ai-intelligence.md` §12 acceptance #1–#2
@@ -468,10 +478,10 @@ Keep existing M-12 columns. Dual-head migrations; one concern per migration wher
 
 ### Acceptance (demo script)
 
-1. [ ] `@smoke` green in CI
-2. [ ] PR lists ARCH sections read + Already-built vs new work
-3. [ ] All T-268–T-276 `Status: done` with commit SHAs
-4. [ ] No DNA / pass-prob / FSRS code landed in this milestone
+1. [x] `@smoke` green in CI (mock `@smoke` 71 passed on PR #50; `@real` login timeouts match the pre-existing M-24 PR #49 Playwright failure)
+2. [x] PR lists ARCH sections read + Already-built vs new work
+3. [x] All T-268–T-276 `Status: done` with commit SHAs
+4. [x] No DNA / pass-prob / FSRS code landed in this milestone
 
 ### Out of scope for this ticket
 - M-18b drafting

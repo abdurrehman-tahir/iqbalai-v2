@@ -8,6 +8,7 @@ import re
 from typing import Any, Literal, cast
 
 import structlog
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ValidationError
 from app.features.diagnostics.question_bank import try_question_bank
@@ -68,6 +69,8 @@ async def generate_diagnostic_questions(
     framework_id: str | None = None,
     context_json: dict[str, Any] | None = None,
     question_count: int = 20,
+    session: AsyncSession | None = None,
+    tenant_scope: str | None = None,
 ) -> list[object]:
     """Produce 15–25 diagnostic questions (bank hook first, else LLM with retries)."""
     if question_count < MIN_QUESTIONS or question_count > MAX_QUESTIONS:
@@ -79,6 +82,8 @@ async def generate_diagnostic_questions(
         framework_id=framework_id,
         grade_label=grade_label,
         limit=question_count,
+        session=session,
+        tenant_scope=tenant_scope,
     )
     if banked is not None:
         bank_payload: list[object] = [q.model_dump() for q in banked]

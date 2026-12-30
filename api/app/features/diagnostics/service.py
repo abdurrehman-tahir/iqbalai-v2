@@ -488,6 +488,13 @@ class DiagnosticService:
         tenant_kind: Literal["school", "independent"] = (
             "independent" if self._tenant_type == "independent" else "school"
         )
+        tenant_scope = student_user_id
+        if tenant_kind == "school":
+            from app.features.users.repository import UserRepository
+
+            school_user = await UserRepository(self._session).get_by_id(student_user_id)
+            if school_user is not None and school_user.school_id:
+                tenant_scope = school_user.school_id
         questions = await generate_diagnostic_questions(
             tenant_kind=tenant_kind,
             target_language=target_language,
@@ -498,6 +505,8 @@ class DiagnosticService:
             framework_id=framework_id,
             context_json=context_json,
             question_count=question_count,
+            session=self._session,
+            tenant_scope=tenant_scope,
         )
         return await self.start(
             student_user_id=student_user_id,
