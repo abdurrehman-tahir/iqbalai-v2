@@ -1,6 +1,8 @@
-# Session scratchpad (M-18a)
+# Session state (live)
 
-- Branch: milestone/M-18a-question-bank-collection
-- Current ticket: T-268 done (5f3e5cc)
-- Status: committed; deploying
-- Next: T-269 after deploy
+**Milestone:** M-17 Self-Study Mode
+**Branch:** milestone/M-17-self-study-mode
+**PR:** https://github.com/abdurrehman-tahir/iqbalai-v2/pull/41
+**Done (ledger):** T-209 → T-222 (SHA 0cdac2d for T-211–T-222)
+**Next:** Push CI fixes (migration headers, i18n, FullCalendar dynamic, e2e profile_complete); wait green
+**gh account:** shahabkhalid253-dev
